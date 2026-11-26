@@ -1,0 +1,142 @@
+# DB 마당 — 브라우저에서 쓰는 SQLite·Flask 실습
+
+웹브라우저에서 32비트 x86 Linux를 부팅해 마당서점 DB(Book, Customer, Orders, Imported_Book)로 실습하는 교육용 환경입니다. [Python Lab](../Python_lab)과 같은 구조(v86 에뮬레이터 + xterm.js + 정적 파일)이며, 정적 파일만으로 동작하므로 GitHub Pages에 그대로 배포됩니다.
+
+| 페이지 | 가상 머신 | 내용 |
+|---|---|---|
+| `sqlite/` | **SQLite 이미지** — BusyBox + sqlite3 3.53 셸 + nano, 128 MB, 2.5 MB | sqlite3 명령줄 셸과 dot 명령, SELECT·집계·조인·부속질의, 변경·트랜잭션, 제약 조건·인덱스·뷰·트리거, 파일·CSV·백업, 연습 문제 |
+| `flask/` | **Flask 이미지** — Python Lab의 이미지 복사 + sqlite3 셸, 256 MB, 17 MB | 가장 작은 앱, 마당서점 웹 앱(Flask + sqlite3), 직접 만드는 앱, VS Code 연결 |
+| `index.html` | — | 두 실습 소개, "VS Code를 연결할 수 있나요?" |
+
+- **▶ 버튼** — 단계마다 명령이 터미널에 입력됩니다. `sqlite>` 단계는 sqlite3 셸 안에서 실행되는 SQL·dot 명령이고, 셸(`$`)에 있을 때 누르면 페이지가 먼저 `sqlite3 madang.db`를 입력합니다. 반대로 `$` 단계를 sqlite3 안에서 누르면 `.quit`를 먼저 입력합니다(`js/lab.js`가 터미널의 마지막 프롬프트를 보고 판단).
+- **한 페이지 = 가상 머신 하나** — 예제를 바꾸면 재부팅 없이 그 디렉터리로 `cd`합니다. 주소의 `#ex=<예제>`로 처음 예제를 고릅니다(예: `sqlite/#ex=join`).
+- **살아 있는 소스, 앱 미리보기, 파일 올리기/받기** — Python Lab과 같습니다(`lab-srcwatch`, `web` 명령과 9p 다리, `/mnt/host`).
+- **로컬 폴더 연결** — 내 컴퓨터의 폴더(VS Code에서 연 폴더)를 가상 머신의 `~/vscode`로 복사하고, 바뀔 때마다 다시 복사합니다. 아래 "VS Code 연결" 참고.
+
+## 로컬 실행
+
+```bash
+python3 -m http.server 8000
+# 브라우저에서 http://localhost:8000
+```
+
+`file://`로 직접 열면 WASM과 이미지를 불러오지 못하므로 반드시 HTTP 서버로 엽니다.
+
+## 구성
+
+```text
+index.html, sqlite/, flask/          생성된 페이지 (scripts/gen-pages.mjs)
+css/style.css, js/lab.js             스타일(Python Lab 기반), v86 + xterm.js + ▶ + 폴더 연결 + 미리보기
+build/, bios/, vendor/xterm/         v86, SeaBIOS/VGA BIOS, xterm.js        (Python Lab에서 복사)
+images/bzImage                       Linux 6.12 i686 커널                    (Python Lab에서 복사)
+images/sqlite/, images/flask/        게스트 이미지: rootfs.cpio.gz + 9p/      (scripts/build-images.py)
+downloads/                           예제 폴더 zip (VS Code에서 열 프로젝트)  (scripts/build-images.py)
+
+content/sqlite.json, flask.json      예제와 실행 순서 (페이지와 테스트가 함께 씀)
+content/notes/*.html                 페이지 아래의 명령 요약 (HTML 조각, 생성기가 태그 검사)
+data/madang.sql                      마당서점 DB (두 이미지에 복사됨)
+rootfs/common/                       두 이미지 공통: /init, inittab, 계정, lab-srcwatch, lab-sync
+rootfs/sqlite/, rootfs/flask/        이미지별 파일: 호스트 이름, 프로필, web·flask 명령, /home/student
+scripts/                             이미지 빌드, 페이지 생성, Alpine 서명 키, v86 9p 도구
+tests/                               Node.js 헤드리스 테스트
+```
+
+## 게스트 환경
+
+| 항목 | SQLite 이미지 | Flask 이미지 |
+|---|---|---|
+| 커널 | Linux 6.12.40 i686, 단일 CPU (Python Lab과 같은 `bzImage`) | 같음 |
+| 메모리 | 128 MB | 256 MB |
+| 사용자 공간 | Alpine 3.24 x86: musl, BusyBox, sqlite 3.53.4(readline), nano | Python Lab의 이미지 그대로(Python 3.14 + 표준 라이브러리, nano) + sqlite 3.53.4 셸 |
+| 9p (`/mnt/9p`) | `host`만 | `host` + `py/flask.zip` (Python Lab의 9p에서 꺼낸 것) |
+| 홈 | `madang.db`, `madang.sql`, `sql/`, `data/`, `vscode/` | `flask_hello/`, `madang_web/`, `my_app/`, `vscode/` |
+| 프롬프트 | `student@sqlite-lab:~$` | `student@flask-lab:~$` |
+| 부팅 | 약 3초 (처음 약 9 MB 내려받음) | 약 4초 (처음 약 25 MB, Flask는 첫 import 때) |
+
+SQLite 3.52부터 sqlite3 셸의 대화형 기본 출력이 머리글이 있는 `qbox`입니다(`.mode` → `qbox --quote relaxed`). 출력이 터미널이 아니면(파일, 파이프) `list` 모드입니다. 실습 내용은 이 동작에 맞춰 썼습니다.
+
+### 마당서점 DB
+
+`data/madang.sql`은 『데이터베이스 개론과 실습』의 마당서점 예제(Book, Customer, Orders, Imported_Book)를 SQLite 문법으로 옮긴 것입니다. 날짜는 `'YYYY-MM-DD'` 문자열이고 외래 키는 테이블 정의에 있습니다. 교재 판에 따라 고객 3번의 이름이나 주문 날짜가 다를 수 있으니, 수업에서 쓰는 판과 다르면 이 파일만 고치고 이미지를 다시 만듭니다(예제 단계의 설명 중 결과값을 말하는 부분도 함께 확인). 실습 중 DB를 처음 상태로 돌리려면:
+
+```sh
+rm -f madang.db && sqlite3 madang.db < madang.sql        # SQLite 실습
+flask --app app init-db                                  # Flask 실습 (madang_web)
+```
+
+## VS Code 연결
+
+**VS Code가 가상 머신에 직접 접속(Remote-SSH, Remote-Tunnels, 포트 포워딩)하는 것은 안 됩니다.**
+
+1. 커널에 네트워크 카드 드라이버(ne2k, virtio-net)가 없어 게스트에는 `127.0.0.1`만 있습니다(Linux Lab 커널 설정: `CONFIG_NET`, 9p용 virtio만 있음). v86은 가상 NIC를 지원하지만 커널을 다시 빌드해야 합니다.
+2. 가상 머신은 브라우저 탭 안에서 돕니다. 탭은 바깥에서 들어오는 TCP 연결을 받을 수 없고, v86의 네트워크(WebSocket 중계, `fetch`, wisp)도 탭에서 나가는 방향입니다. 들어오는 연결을 만들려면 내 PC에 중계 서버를 따로 띄워야 합니다.
+3. Remote-SSH·Remote-Tunnels가 접속한 쪽에 설치하는 VS Code Server는 x64, arm64, armhf(Alpine은 x64, arm64)만 지원합니다. v86은 32비트 x86(i686)이므로 네트워크가 있어도 서버를 실행할 수 없습니다.
+
+**대신 "로컬 폴더 연결"** 로 VS Code에서 고친 파일을 가상 머신에서 바로 실행합니다.
+
+```text
+VS Code에서 저장 ─▶ 페이지(js/lab.js)가 폴더를 1초마다 확인
+                    └▶ /mnt/host/.sync/f<N>, index  (9p 공유 폴더)
+                         └▶ 게스트 lab-sync가 1초마다 ~/vscode/<경로>로 복사
+                              └▶ web start 중이면 파일 변경을 알아채고 앱 재시작 → 미리보기 갱신
+```
+
+- 페이지 쪽: Chrome·Edge는 `showDirectoryPicker()`로 폴더를 계속 지켜봅니다. Safari·Firefox는 `<input webkitdirectory>`로 폴더를 한 번 올립니다(고친 뒤 다시 누름).
+- 게스트 쪽: `rootfs/common/usr/local/bin/lab-sync`(BusyBox 셸 스크립트, inittab에서 시작). 새 파일·바뀐 파일을 복사하고, 폴더에서 사라진 파일을 지웁니다.
+- 한 방향(내 PC → VM)입니다. `.git`, `.venv`, `__pycache__`, `node_modules`, `instance`(Flask의 DB 폴더)는 건너뛰고, 8 MB가 넘는 파일도 건너뜁니다.
+- 시작용 프로젝트: `downloads/madang_web.zip`, `downloads/madang_sqlite.zip` (각 페이지의 "VS Code 연결" 예제와 첫 페이지에 링크).
+- 디버거까지 쓰려면 같은 프로젝트를 내 PC에서 직접 실행합니다(`madang_web/README.md`). 마당서점 앱은 macOS의 AirPlay가 쓰는 5000번을 피해 5050번을 씁니다.
+
+## web 명령 (Flask 이미지)
+
+Python Lab의 `web`을 복사해 두 가지를 더했습니다.
+
+- `web post PATH 'name=value&...'` — 폼 제출(POST)을 터미널에서. 리다이렉트를 따라간 화면을 보여 줍니다.
+- 한글 주소(`web get '/books?q=축구'`)를 UTF-8로 인코딩해 보냅니다.
+- 파일을 저장해 앱이 다시 시작하는 동안 `web get`/`show`가 실패하지 않고 기다립니다. 앱이 오류로 멈춰 있으면 `web log`를 보라고 알려 줍니다.
+
+## 이미지 빌드
+
+**Docker가 필요 없습니다.** Python 3.14(zstd 내장)와 `openssl`만 있으면 됩니다.
+
+```bash
+scripts/build-images.py              # 두 이미지 모두
+scripts/build-images.py sqlite       # 하나만
+```
+
+- **SQLite 이미지**: Alpine 3.24 main/x86의 `APKINDEX.tar.gz`를 받아 서명을 `scripts/alpine-keys/`의 공개 키로 확인하고(`openssl dgst -verify`), 패키지(`musl busybox sqlite nano ncurses-terminfo-base`와 의존성)를 받아 색인의 체크섬(`Q1…`, `datahash`)으로 확인한 뒤 압축만 풀어 cpio를 만듭니다. 설치 스크립트는 실행하지 않으므로 BusyBox 명령 링크는 부팅할 때 `/init`이 만듭니다. 받은 패키지는 `.cache/`에 남습니다. 다른 Alpine 버전: `ALPINE_VERSION=3.23`.
+- **Flask 이미지**: `../Python_lab/images/rootfs.cpio.gz`(다른 위치: `PYTHON_LAB=...`)를 풀어 `/home/student`와 이 저장소가 주는 파일(`rootfs/common`, `rootfs/flask`)을 바꾸고, pandas용 `lab-9p.pth`를 빼고, Alpine의 `sqlite` 패키지에서 `/usr/bin/sqlite3`를 더합니다. 9p에는 Python Lab의 9p에서 꺼낸 `flask.zip` 하나만 둡니다. Python Lab이 없으면 지금의 `images/flask`를 바탕으로 다시 만듭니다(overlay만 바꿀 때).
+- 9p 변환은 Python Lab과 같은 v86 도구(`scripts/v86/fs2json.py`, `copy-to-sha256.py`)를 씁니다. 파일은 각자의 수정 시각을 유지하고, 만들어진 항목은 입력 중 가장 최근 시각을 쓰므로 같은 입력이면 같은 결과가 나옵니다.
+
+예제 파일(`rootfs/*/home/student`, `data/madang.sql`)을 고친 뒤에도 이미지를 다시 만들어야 가상 머신에 반영됩니다. 그다음 페이지를 다시 생성합니다.
+
+## 페이지 생성
+
+```bash
+node scripts/gen-pages.mjs
+```
+
+`content/<실습>.json`의 필드 설명은 `scripts/gen-pages.mjs` 맨 위에 있습니다. 단계는 `{"cmd": "..."}`(셸) 또는 `{"sql": "..."}`(sqlite> 프롬프트)이고, 여러 줄 SQL은 `\n`으로 씁니다. 소스 목록은 이미지에 들어가는 파일(`rootfs/<이미지>/home/student/...`, `madang.sql`은 `data/`)을 읽습니다.
+
+## 테스트
+
+```bash
+node tests/steps-test.mjs            # 모든 예제의 실행 순서 (sqlite, flask 또는 예제 이름으로 좁히기)
+node tests/env-test.mjs              # 환경, 파일 주고받기, 폴더 연결(lab-sync), Flask 미리보기 다리
+```
+
+브라우저 없이 v86으로 이미지를 부팅해 페이지와 같은 직렬 콘솔에 입력합니다. SQL 단계는 실제로 sqlite> 프롬프트에서 실행하고(▶와 같은 방식), 예제의 `expect` 문자열이 출력에 있는지 확인합니다. `VERBOSE=1`이면 게스트 콘솔이 보이고, 전체 기록은 `tests/out/<실습>.log`에 남습니다.
+
+## GitHub Pages 배포
+
+저장소 **Settings → Pages → Deploy from a branch → `main` / `(root)`**. 모든 경로가 상대 경로이고 `.nojekyll`이 있어 파일이 그대로 제공됩니다. `.cache/`, `tests/out/`은 올리지 않습니다(`.gitignore`). "로컬 폴더 연결"의 폴더 지켜보기(`showDirectoryPicker`)는 HTTPS 또는 localhost에서만 동작하는데, GitHub Pages는 HTTPS이므로 그대로 됩니다.
+
+## 제약
+
+- v86은 32비트 단일 코어 에뮬레이터라 실제 PC보다 수십 배 느립니다. Flask 앱 시작에 5~10초가 걸립니다.
+- 네트워크가 없어 `pip install`, 외부 API 호출, 내 브라우저에서 Flask 서버 직접 접속은 할 수 없습니다(앱 미리보기 창으로 대신).
+- 게스트 상태는 브라우저 메모리에만 있으며 새로 고치면 초기화됩니다. 남길 파일은 `/mnt/host`로 복사해 **받기**로 저장합니다.
+
+## 라이선스 및 소스
+
+`images/`에는 Alpine Linux 바이너리 패키지가 들어 있습니다: BusyBox(GPL-2.0), musl(MIT), SQLite(public domain), nano·readline(GPL-3.0), ncurses(MIT), 그리고 Flask 이미지의 Python(PSF-2.0)과 Python Lab이 넣은 패키지들, `images/flask/9p`의 Flask·Werkzeug·Jinja2 등(BSD 계열). 대응 소스는 [Alpine aports](https://gitlab.alpinelinux.org/alpine/aports)의 3.24 브랜치와 Alpine 미러의 소스 패키지로 제공됩니다. `images/bzImage`는 Linux 커널(GPL-2.0)로 Linux Lab의 Buildroot 설정으로 재현할 수 있습니다. v86은 BSD-2-Clause(`build/LICENSE.v86`, `scripts/v86/LICENSE`), xterm.js는 MIT(`vendor/xterm/LICENSE`), SeaBIOS는 LGPL-3.0입니다.

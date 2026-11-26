@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>마당서점</h1>
+    <p class="summary">도서 {{ counts.Book }}권 · 고객 {{ counts.Customer }}명 · 주문 {{ counts.Orders }}건</p>
+    <h2>최근 주문</h2>
+    <table>
+      <thead><tr><th>주문번호</th><th>주문일</th><th>고객</th><th>도서</th><th class="num">판매가</th></tr></thead>
+      <tbody>
+{% for o in recent %}
+        <tr>
+          <td>{{ o.orderid }}</td>
+          <td>{{ o.orderdate }}</td>
+          <td><a href="{{ url_for('customer', custid=o.custid) }}">{{ o.name }}</a></td>
+          <td><a href="{{ url_for('book', bookid=o.bookid) }}">{{ o.bookname }}</a></td>
+          <td class="num">{{ o.saleprice|won }}</td>
+        </tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }} · 마당서점{% endblock %}
+{% block content %}
+    <h1>{{ customer.name }}</h1>
+    <p class="summary">고객번호 {{ customer.custid }} · {{ customer.address }} · {{ customer.phone or '전화번호 없음' }}</p>
+    <h2>주문 {{ orders|length }}건 · 합계 {{ total|won }}</h2>
+    <table>
+      <thead><tr><th>주문번호</th><th>주문일</th><th>도서</th><th class="num">정가</th><th class="num">판매가</th></tr></thead>
+      <tbody>
+{% for o in orders %}
+        <tr>
+          <td>{{ o.orderid }}</td>
+          <td>{{ o.orderdate }}</td>
+          <td><a href="{{ url_for('book', bookid=o.bookid) }}">{{ o.bookname }}</a></td>
+          <td class="num">{{ o.price|won }}</td>
+          <td class="num">{{ o.saleprice|won }}</td>
+        </tr>
+{% else %}
+        <tr><td colspan="5">아직 주문이 없습니다.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <p><a href="{{ url_for('new_order', custid=customer.custid) }}">이 고객의 주문 추가</a> · <a href="{{ url_for('customers') }}">← 고객 목록</a></p>
+{% endblock %}

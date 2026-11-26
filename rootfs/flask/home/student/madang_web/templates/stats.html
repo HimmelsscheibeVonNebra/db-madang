@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}통계 · 마당서점{% endblock %}
+{% block content %}
+    <h1>출판사별 판매</h1>
+    <table>
+      <thead><tr><th>출판사</th><th class="num">도서 수</th><th class="num">주문 수</th><th class="num">판매액</th><th class="num">평균 판매가</th></tr></thead>
+      <tbody>
+{% for r in rows %}
+        <tr>
+          <td>{{ r.publisher }}</td>
+          <td class="num">{{ r.books }}</td>
+          <td class="num">{{ r.orders }}</td>
+          <td class="num">{{ r.sales|won }}</td>
+          <td class="num">{{ r.average|won }}</td>
+        </tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

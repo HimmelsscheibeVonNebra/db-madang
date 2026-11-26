@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}고객 · 마당서점{% endblock %}
+{% block content %}
+    <h1>고객</h1>
+    <table>
+      <thead><tr><th>번호</th><th>이름</th><th>주소</th><th>전화</th><th class="num">주문 수</th><th class="num">구매액</th></tr></thead>
+      <tbody>
+{% for c in customers %}
+        <tr>
+          <td>{{ c.custid }}</td>
+          <td><a href="{{ url_for('customer', custid=c.custid) }}">{{ c.name }}</a></td>
+          <td>{{ c.address }}</td>
+          <td>{{ c.phone or '-' }}</td>
+          <td class="num">{{ c.orders }}</td>
+          <td class="num">{{ c.total|won }}</td>
+        </tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

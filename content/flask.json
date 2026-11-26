@@ -1,0 +1,105 @@
+{
+  "id": "flask",
+  "image": "flask",
+  "memory": 256,
+  "nav": "Flask 웹",
+  "title": "Flask 웹 프로그래밍",
+  "eyebrow": "Python 3.14 · Flask · sqlite3",
+  "lead": "Python Lab과 같은 Flask 가상 머신에 sqlite3 셸을 더했습니다. 앱을 web start로 띄우면 터미널 아래의 앱 미리보기 창이 브라우저 역할을 하고, 링크와 폼도 그 안에서 동작합니다. 파일을 고쳐 저장하면 앱이 저절로 다시 시작합니다.",
+  "notes": "content/notes/flask.html",
+  "examples": [
+    {
+      "name": "flask_hello",
+      "dir": "flask_hello",
+      "title": "가장 작은 앱",
+      "source": "flask_hello/app.py",
+      "summary": "가장 작은 Flask 앱입니다(Python Lab에서 복사). 주소(라우트) 두 개가 각각 함수 하나에 연결되고, 쿼리 문자열로 값을 받습니다. 서버를 띄우고 web 명령으로 요청을 보내는 방법을 먼저 익힙니다.",
+      "steps": [
+        { "cmd": "python3 -c 'import importlib.metadata as m, sqlite3; print(\"Flask\", m.version(\"flask\"), \"/ sqlite3 module\", sqlite3.sqlite_version)'", "note": "Flask는 9p로 처음 import할 때 내려받습니다(몇 초). Python의 sqlite3 모듈과 sqlite3 셸이 모두 들어 있습니다." },
+        { "cmd": "web start app.py", "note": "app.py를 백그라운드 서버로 띄웁니다(5~10초). 준비되면 터미널 아래에 앱 미리보기 창이 열리고 첫 화면이 보입니다." },
+        { "cmd": "web get /", "note": "주소 /로 요청을 보냅니다. @app.get(\"/\")가 붙은 home()이 돌려준 HTML이 글자로 보입니다. HTTP 200은 성공입니다." },
+        { "cmd": "web show '/hello?name=Mina'", "note": "web show는 주소를 미리보기 창에 띄우고, web get은 같은 화면을 터미널에 글자로 보여 줍니다." },
+        { "cmd": "web get '/hello?name=Mina'", "note": "? 뒤의 name=Mina가 쿼리 문자열입니다. hello()가 request.args.get(\"name\")으로 읽어 Hello, Mina!를 만듭니다." },
+        { "cmd": "web get /hello", "note": "name이 없으면 get()의 기본값 \"world\"를 씁니다: Hello, world!" },
+        { "cmd": "web html '/hello?name=<b>Mina</b>'", "note": "web html은 HTML 원문을 보여 줍니다. escape() 덕분에 <b>가 &lt;b&gt;로 바뀌어, 입력한 태그가 실행되지 않고 글자로 표시됩니다." },
+        { "cmd": "web get /nothing", "note": "없는 주소는 Flask가 HTTP 404(Not Found)로 답합니다." },
+        { "cmd": "web log", "note": "서버 로그: 요청마다 주소와 상태 코드(200, 404)가 한 줄씩 남습니다." },
+        { "cmd": "web stop", "note": "서버를 끕니다. 한 번에 앱 하나만 띄울 수 있으므로 다른 예제로 가기 전에 끕니다(예제를 바꾸면 페이지가 대신 web stop을 입력합니다)." }
+      ],
+      "slow": true,
+      "expect": "Hello, Mina!"
+    },
+    {
+      "name": "madang_web",
+      "dir": "madang_web",
+      "title": "마당서점 웹 앱",
+      "source": "madang_web/app.py",
+      "also": [
+        "madang_web/templates/base.html",
+        "madang_web/templates/books.html",
+        "madang_web/templates/order_form.html",
+        "madang_web/madang.sql",
+        "madang_web/README.md"
+      ],
+      "summary": "SQLite 실습의 마당서점 DB를 쓰는 웹 앱입니다. 요청마다 get_db()가 연결을 열고(row_factory, PRAGMA foreign_keys = ON) 요청이 끝나면 닫습니다. 값은 모두 ? 자리표시자로 넘기고, 주문 추가는 트랜잭션(with db:)과 Post/Redirect/Get으로 처리합니다.",
+      "steps": [
+        { "cmd": "ls -R", "note": "app.py(라우트와 DB 연결), madang.sql(SQLite 실습과 같은 파일), templates/(Jinja 템플릿), static/style.css" },
+        { "cmd": "flask --app app init-db", "note": "@app.cli.command(\"init-db\")로 만든 명령입니다. madang.sql을 실행해 instance/madang.db를 만듭니다: Initialized the database. 다시 실행하면 처음 데이터로 돌아갑니다." },
+        { "cmd": "sqlite3 instance/madang.db \"SELECT COUNT(*) AS 도서 FROM Book\"", "note": "앱이 쓰는 DB를 sqlite3 셸로 직접 확인합니다: 도서 10." },
+        { "cmd": "web start", "note": "포트 5050에서 서버를 띄웁니다. 미리보기 창에서 도서·고객·주문 추가·통계 메뉴를 눌러 보세요." },
+        { "cmd": "web get /", "note": "도서 10권 · 고객 5명 · 주문 10건과 최근 주문 5건. 세 테이블을 JOIN한 결과입니다." },
+        { "cmd": "web get '/books?q=축구&sort=price'", "note": "검색어는 LIKE ?로, 정렬은 SORTS 표(화이트리스트)로 SQL에 들어갑니다. 축구 도서 3권이 비싼 순으로 나옵니다." },
+        { "cmd": "web show /customers", "note": "LEFT JOIN + GROUP BY: 주문이 없는 박세리도 0건, 0원으로 나옵니다. 이름을 누르면 그 고객의 주문 화면으로 갑니다." },
+        { "cmd": "web get /customers/1", "note": "/customers/<int:custid>: 주소의 1이 custid 인자로 들어옵니다. 박지성의 주문 3건, 합계 39,000원." },
+        { "cmd": "web post /orders/new 'custid=5&bookid=4&saleprice=33000&orderdate=2014-07-11'", "note": "주문 추가 폼을 제출한 것과 같습니다. INSERT 후 303 리다이렉트로 박세리의 화면으로 갑니다: 주문 1건 · 합계 33,000원. 미리보기 창의 주문 추가 메뉴로 해도 됩니다." },
+        { "cmd": "sqlite3 instance/madang.db \"SELECT * FROM Orders WHERE custid = 5\"", "note": "웹에서 넣은 주문이 DB에 저장되었습니다. orderid 11은 INTEGER PRIMARY KEY가 자동으로 매긴 번호입니다." },
+        { "cmd": "web post /orders/new 'custid=9&bookid=4&saleprice=33000'", "note": "없는 고객(9번): get_db()가 외래 키 검사를 켜 두었으므로 FOREIGN KEY constraint failed. 앱은 HTTP 400과 오류 메시지를 보여 줍니다." },
+        { "cmd": "web get \"/books?q=' OR 1=1 --\"", "note": "SQL 인젝션 시도: 입력은 ? 로 값으로만 전달되므로 그런 이름의 도서가 없어 0권입니다. f-string으로 SQL에 붙였다면 모든 도서가 나왔을 것입니다." },
+        { "cmd": "web get /api/books", "note": "jsonify()가 돌려주는 JSON. sqlite3.Row를 dict로 바꿔 그대로 내보냅니다." },
+        { "cmd": "web get /stats", "note": "출판사별 판매: COUNT, SUM, AVG와 LEFT JOIN. 방금 넣은 주문(골프 바이블 33,000원)으로 대한미디어가 54,000원이 되어 맨 위로 올라갑니다." },
+        { "cmd": "web log", "note": "요청마다 한 줄: POST /orders/new 303(성공) 다음 GET /customers/5 200, 실패한 POST는 400." },
+        { "cmd": "web stop", "note": "서버를 끕니다. DB를 처음 데이터로 돌리려면 flask --app app init-db를 다시 실행합니다." }
+      ],
+      "slow": true,
+      "expect": "FOREIGN KEY constraint failed"
+    },
+    {
+      "name": "my_app",
+      "dir": "my_app",
+      "title": "직접 만들기",
+      "source": "my_app/README.md",
+      "summary": "빈 폴더에서 Flask + sqlite3 앱을 처음부터 만듭니다. 서버를 켜 둔 채로 코드를 고치면 web이 알아채고 앱을 다시 시작합니다. 일부러 문법 오류를 넣어 오류 화면도 확인합니다.",
+      "steps": [
+        { "cmd": "cp ../madang_web/madang.sql . && sqlite3 madang.db < madang.sql && ls", "note": "이 앱이 쓸 DB를 sqlite3 셸로 만듭니다." },
+        { "cmd": "cat > app.py <<'EOF'\nimport sqlite3\n\nfrom flask import Flask, render_template_string\n\napp = Flask(__name__)\n\nPUBLISHERS = \"\"\"<h1>출판사별 도서</h1>\n<ul>\n{% for r in rows %}  <li><a href=\"/publisher/{{ r['publisher'] }}\">{{ r['publisher'] }}</a>: {{ r['n'] }}권</li>\n{% endfor %}</ul>\"\"\"\n\nBOOKS = \"\"\"<h1>{{ name }}</h1>\n<ol>\n{% for b in rows %}  <li>{{ b['bookname'] }} ({{ b['price'] }}원)</li>\n{% endfor %}</ol>\n<p><a href=\"/\">출판사 목록</a></p>\"\"\"\n\n\ndef query(sql, args=()):\n    con = sqlite3.connect(\"madang.db\")\n    con.row_factory = sqlite3.Row\n    try:\n        return con.execute(sql, args).fetchall()\n    finally:\n        con.close()\n\n\n@app.get(\"/\")\ndef home():\n    rows = query(\"SELECT publisher, COUNT(*) AS n FROM Book \"\n                 \"GROUP BY publisher ORDER BY n DESC, publisher\")\n    return render_template_string(PUBLISHERS, rows=rows)\n\n\n@app.get(\"/publisher/<name>\")\ndef publisher(name):\n    rows = query(\"SELECT bookname, price FROM Book WHERE publisher = ? ORDER BY price\", (name,))\n    return render_template_string(BOOKS, name=name, rows=rows)\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"127.0.0.1\", port=8000)\nEOF\nwc -l app.py", "note": "app.py를 만듭니다. 라우트 두 개, 질의 함수 하나, 템플릿 문자열 두 개입니다. 아래 소스 목록에 app.py가 없으니 cat app.py로 읽거나 nano app.py로 엽니다." },
+        { "cmd": "web start app.py", "note": "포트 8000에서 서버를 띄웁니다. 미리보기 창에서 출판사 이름을 누르면 /publisher/굿스포츠처럼 주소의 일부가 name 인자가 됩니다." },
+        { "cmd": "web get /", "note": "굿스포츠 3권, 대한미디어 2권, 이상미디어 2권 … (권수 내림차순, 같으면 이름순)" },
+        { "cmd": "web get /publisher/굿스포츠", "note": "굿스포츠 도서가 싼 순서로: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원." },
+        { "cmd": "sed -i 's/ORDER BY price\"/ORDER BY price DESC\"/' app.py; sleep 3\nweb get /publisher/굿스포츠", "note": "서버를 켠 채로 코드를 고쳤습니다(nano로 저장해도 같습니다). web이 1초 안에 알아채고 앱을 다시 시작하므로, 이제 비싼 순서로 나옵니다. 미리보기 창도 저절로 다시 그려집니다." },
+        { "cmd": "sed -i 's/^def home():/def home()/' app.py; sleep 3\nweb get /", "note": "일부러 콜론(:)을 지웠습니다. 앱이 시작하지 못하므로 web get은 오류를 알리고, 미리보기 창에는 오류 로그가 빨간 글씨로 나옵니다." },
+        { "cmd": "web log | tail -n 5", "note": "SyntaxError: expected ':'와 줄 번호. 오류의 위치는 마지막 몇 줄에서 찾습니다." },
+        { "cmd": "sed -i 's/^def home()$/def home():/' app.py; sleep 3\nweb get /", "note": "고쳐 저장하면 다시 시작해 HTTP 200이 나옵니다. web start를 다시 할 필요가 없습니다." },
+        { "cmd": "nano app.py", "note": "직접 라우트를 하나 더해 보세요. 예: @app.get(\"/customers\")에서 SELECT name, address FROM Customer 결과를 보여 주기. if __name__ == \"__main__\": 줄보다 위에 써야 합니다. 저장(Ctrl+O)하면 앱이 다시 시작합니다.", "manual": true },
+        { "cmd": "web stop", "note": "서버를 끕니다." }
+      ],
+      "slow": true,
+      "expect": ["SyntaxError", "피겨 교본 (8000원)"]
+    },
+    {
+      "name": "vscode",
+      "title": "VS Code 연결",
+      "dir": "vscode",
+      "source": "madang_web/app.py",
+      "summary": "내 컴퓨터의 VS Code에서 고친 코드를 이 가상 머신의 Flask로 바로 실행합니다. ① 아래의 madang_web.zip을 받아 풀고 VS Code로 엽니다. ② 터미널 위의 [로컬 폴더 연결]을 눌러 그 폴더를 고릅니다. ③ 폴더의 파일이 ~/vscode로 복사됩니다. ④ 서버를 띄운 뒤 VS Code에서 저장하면 1~2초 안에 복사되고 앱이 다시 시작합니다.",
+      "steps": [
+        { "cmd": "ls -la ~/vscode", "note": "연결한 폴더의 파일(app.py, madang.sql, templates/ …)이 보입니다. 아직 연결하지 않았으면 비어 있습니다." },
+        { "cmd": "cd ~/vscode && flask --app app init-db", "note": "이 폴더 안에 instance/madang.db를 만듭니다. instance/ 폴더는 내 컴퓨터에서 복사해 오지 않으므로 VM의 DB가 덮어써지지 않습니다." },
+        { "cmd": "web start", "note": "미리보기 창이 열립니다. 이제 VS Code에서 templates/index.html의 제목 등을 고쳐 저장해 보세요." },
+        { "cmd": "web log | tail -n 3", "note": "--- templates/index.html changed: restarting app.py --- 처럼 다시 시작한 기록이 보입니다." },
+        { "cmd": "web stop", "note": "서버를 끕니다." }
+      ],
+      "manual": true,
+      "notes": "폴더를 계속 지켜보는 연결은 Chrome·Edge에서 됩니다(File System Access API). Safari·Firefox에서는 폴더를 한 번 올리는 방식이라, 고친 뒤 [로컬 폴더 연결]을 다시 누릅니다. 복사는 내 컴퓨터 → VM 한 방향이며 .git, .venv, __pycache__, instance 폴더는 건너뜁니다. VS Code의 Remote-SSH로 직접 접속하는 방식은 이 가상 머신에서 쓸 수 없습니다(아래 'VS Code를 연결할 수 있나요?')."
+    }
+  ]
+}

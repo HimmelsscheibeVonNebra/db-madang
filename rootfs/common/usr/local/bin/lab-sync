@@ -1,0 +1,58 @@
+#!/bin/sh
+# Keeps ~/vscode in step with a folder on the student's computer -- the
+# folder open in VS Code (or any editor).
+#
+# The page (js/lab.js, "로컬 폴더 연결") reads that folder in the browser and
+# copies every new or changed file into the shared 9p folder:
+#
+#   /mnt/host/.sync/f<N>     contents of file N                     (page writes)
+#   /mnt/host/.sync/index    "<N> <mtime>.<size> <path>" per file    (page writes, last)
+#   /mnt/host/.sync/ack      "<files> <seconds>" once applied        (we write)
+#
+# Every second this loop compares the index with the one last applied,
+# copies new and changed files to /home/student/vscode/<path> and removes the
+# files that left the folder.  One way only: a file edited in the guest is
+# replaced the next time it changes on the computer.
+# Started by /etc/inittab; BusyBox only (it runs all the time).
+
+H=/mnt/9p/host
+S=$H/.sync
+DEST=/home/student/vscode
+OLD=/tmp/.lab-sync.applied      # "<sig> <path>" lines applied last time
+NEW=/tmp/.lab-sync.next
+FAIL=/tmp/.lab-sync.failed
+[ -d "$H" ] || exit 0
+mkdir -p "$S" && chmod 777 "$S"
+: > "$OLD"
+prev="(none)"           # so that even an empty folder is applied
+while sleep 1; do
+	[ -f "$S/index" ] || continue
+	cur=$(cat "$S/index" 2>/dev/null) || continue
+	[ "$cur" = "$prev" ] && continue
+	mkdir -p "$DEST"
+	: > "$NEW"
+	rm -f "$FAIL"
+	printf '%s\n' "$cur" | while read -r id sig path; do
+		[ -n "$path" ] || continue
+		case "/$path/" in */../*|*/./*|//*) continue ;; esac
+		if grep -Fxq -- "$sig $path" "$OLD"; then
+			echo "$sig $path" >> "$NEW"
+			continue
+		fi
+		mkdir -p "$(dirname "$DEST/$path")"
+		if cp "$S/f$id" "$DEST/$path.sync-tmp" 2>/dev/null && mv -f "$DEST/$path.sync-tmp" "$DEST/$path"; then
+			echo "$sig $path" >> "$NEW"
+		else
+			: > "$FAIL"      # e.g. the page is still writing it: try again next second
+		fi
+	done
+	# Files no longer in the folder
+	printf '%s\n' "$cur" | cut -d' ' -f3- > "$NEW.paths"
+	cut -d' ' -f2- "$OLD" | while read -r path; do
+		[ -n "$path" ] && ! grep -Fxq -- "$path" "$NEW.paths" && rm -f "$DEST/$path"
+	done
+	chown -R student:student "$DEST"
+	mv -f "$NEW" "$OLD"
+	[ -e "$FAIL" ] || prev=$cur
+	printf '%s %s\n' "$(wc -l < "$OLD")" "$(date +%s)" > "$S/ack.tmp" && mv -f "$S/ack.tmp" "$S/ack"
+done

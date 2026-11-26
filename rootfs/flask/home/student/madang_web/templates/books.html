@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}도서 · 마당서점{% endblock %}
+{% block content %}
+    <h1>도서</h1>
+    <form class="search" method="get" action="{{ url_for('books') }}">
+      <input type="search" name="q" value="{{ q }}" placeholder="도서명·출판사 검색">
+      <select name="sort">
+        <option value="id" {% if sort == 'id' %}selected{% endif %}>번호순</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>이름순</option>
+        <option value="price" {% if sort == 'price' %}selected{% endif %}>비싼 순</option>
+      </select>
+      <button type="submit">검색</button>
+    </form>
+    <p class="summary">{{ books|length }}권{% if q %} · 검색어 “{{ q }}”{% endif %}</p>
+    <table>
+      <thead><tr><th>번호</th><th>도서명</th><th>출판사</th><th class="num">가격</th></tr></thead>
+      <tbody>
+{% for b in books %}
+        <tr>
+          <td>{{ b.bookid }}</td>
+          <td><a href="{{ url_for('book', bookid=b.bookid) }}">{{ b.bookname }}</a></td>
+          <td>{{ b.publisher }}</td>
+          <td class="num">{{ b.price|won }}</td>
+        </tr>
+{% else %}
+        <tr><td colspan="4">찾는 도서가 없습니다.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB 마당</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b4f3a'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23f3d35b'%3EDB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-root="">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">DB</span><span>DB 마당</span></a>
+      <nav class="chapnav" aria-label="실습">
+        <a href="sqlite/index.html">SQLite CLI</a>
+        <a href="flask/index.html">Flask 웹</a>
+        <a href="index.html#vscode">VS Code 연결</a>
+      </nav>
+    </div>
+  </div>
+  <div class="page">
+  <header class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">데이터베이스 실습 · 마당서점 DB</p>
+      <h1>브라우저에서 바로 쓰는 SQLite와 Flask</h1>
+      <p class="lead">설치할 것이 없습니다. 페이지를 열면 브라우저 안에서 작은 x86 Linux가 부팅되고, sqlite3 셸로 마당서점 DB에 질의하거나 Flask로 그 DB를 쓰는 웹 앱을 만들어 실행합니다. 예제를 고르고 ▶를 누르면 명령이 터미널에 입력됩니다.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="sqlite/index.html">SQLite CLI 실습</a>
+        <a class="btn" href="flask/index.html">Flask 웹 실습</a>
+      </div>
+    </div>
+    <div class="hero-term" aria-hidden="true">
+      <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span>student@sqlite-lab</span></div>
+      <pre><span class="p">student@sqlite-lab:~$</span> sqlite3 madang.db
+sqlite&gt; .mode column
+sqlite&gt; SELECT custid, COUNT(*) AS orders, SUM(saleprice) AS total
+   ...&gt; FROM Orders GROUP BY custid;
+custid  orders  total
+------  ------  -----
+     1       3  39000
+     2       2  15000
+     3       3  31000
+     4       2  33000
+sqlite&gt; <span class="cursor"> </span></pre>
+    </div>
+  </header>
+
+  <main class="list">
+    <div class="chapter-grid two">
+      <article class="chapter-card">
+        <a class="chapter-card-head" href="sqlite/index.html">
+          <span class="ch-num">SQL</span>
+          <span class="ch-name">SQLite CLI 실습<small>SQLite 3.53 · sqlite3 명령줄 셸</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">sqlite3 명령줄 셸로 마당서점 DB를 엽니다. dot 명령(.tables, .schema, .mode, .import, .dump, .backup), SELECT·집계·조인·부속질의, 데이터 변경과 트랜잭션, 제약 조건·인덱스·뷰·트리거를 단계별로 실행합니다.</p>
+        <ul class="chips">
+          <li><a href="sqlite/index.html#ex=start">시작하기</a></li>
+          <li><a href="sqlite/index.html#ex=mode">출력 형식</a></li>
+          <li><a href="sqlite/index.html#ex=select">SELECT 기본</a></li>
+          <li><a href="sqlite/index.html#ex=aggregate">집계와 GROUP BY</a></li>
+          <li><a href="sqlite/index.html#ex=join">조인과 부속질의</a></li>
+          <li><a href="sqlite/index.html#ex=modify">데이터 변경과 트랜잭션</a></li>
+          <li><a href="sqlite/index.html#ex=schema">테이블·인덱스·뷰·트리거</a></li>
+          <li><a href="sqlite/index.html#ex=files">SQL 파일·CSV·백업</a></li>
+          <li><a href="sqlite/index.html#ex=exercises">연습 문제</a></li>
+          <li><a href="sqlite/index.html#ex=vscode">VS Code 연결</a></li>
+        </ul>
+        <p class="ch-short">BusyBox + sqlite 3.53 · 128 MB · 약 9 MB 내려받기</p>
+      </article>
+      <article class="chapter-card">
+        <a class="chapter-card-head" href="flask/index.html">
+          <span class="ch-num">Py</span>
+          <span class="ch-name">Flask 웹 프로그래밍<small>Python 3.14 · Flask · sqlite3</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum">Python Lab의 Flask 가상 머신에 sqlite3 셸을 더했습니다. 가장 작은 앱부터 마당서점 DB를 쓰는 웹 앱(목록·검색·주문 추가·통계·JSON API), 직접 만드는 앱까지 서버를 띄우고 앱 미리보기 창에서 확인합니다.</p>
+        <ul class="chips">
+          <li><a href="flask/index.html#ex=flask_hello">가장 작은 앱</a></li>
+          <li><a href="flask/index.html#ex=madang_web">마당서점 웹 앱</a></li>
+          <li><a href="flask/index.html#ex=my_app">직접 만들기</a></li>
+          <li><a href="flask/index.html#ex=vscode">VS Code 연결</a></li>
+        </ul>
+        <p class="ch-short">Python 3.14 + Flask · 256 MB · 약 25 MB 내려받기</p>
+      </article>
+    </div>
+  </main>
+
+  <section class="howto" aria-label="사용법">
+    <ol>
+      <li><span class="n">1</span><div><strong>실습 고르기</strong><p>SQLite CLI는 SQL과 sqlite3 셸 명령, Flask 웹은 그 DB를 쓰는 웹 프로그래밍입니다.</p></div></li>
+      <li><span class="n">2</span><div><strong>▶ 누르기</strong><p>단계마다 명령이 터미널에 입력됩니다. <span class="where sql">sqlite&gt;</span> 단계는 sqlite3 셸 안에서, <span class="where shell">$</span> 단계는 셸에서 실행됩니다.</p></div></li>
+      <li><span class="n">3</span><div><strong>고쳐 보기</strong><p><code>nano</code>로 고치거나, [로컬 폴더 연결]로 내 컴퓨터의 VS Code에서 고칩니다. 아래 소스 목록도 고친 대로 바뀝니다.</p></div></li>
+    </ol>
+  </section>
+
+  <article class="notes" id="vscode">
+    <h2 class="notes-title">VS Code를 연결할 수 있나요?</h2>
+    <p><strong>VS Code가 가상 머신에 직접 접속하는 방식(Remote-SSH, 포트 포워딩)은 안 됩니다.</strong> 대신 <strong>로컬 폴더 연결</strong>로 VS Code에서 고친 파일을 가상 머신에서 바로 실행할 수 있습니다.</p>
+    <h3>직접 접속이 안 되는 이유</h3>
+    <ol>
+      <li>이 커널에는 네트워크 카드 드라이버가 없어 게스트에는 <code>127.0.0.1</code>만 있습니다.</li>
+      <li>가상 머신은 브라우저 탭 안에서 돌기 때문에 바깥 프로그램이 탭 안으로 TCP 연결을 걸 수 없습니다. v86의 가상 네트워크도 탭에서 바깥으로 나가는 방향(WebSocket 중계, fetch)뿐입니다.</li>
+      <li>Remote-SSH·Remote-Tunnels가 설치하는 VS Code Server는 x64, arm64, armhf만 지원합니다. v86은 32비트 x86(i686)이므로 네트워크가 있어도 서버를 실행할 수 없습니다.</li>
+    </ol>
+    <h3>로컬 폴더 연결</h3>
+    <ol>
+      <li>예제 폴더를 받아 풀고 VS Code로 엽니다: <a href="downloads/madang_web.zip">madang_web.zip</a> (Flask) · <a href="downloads/madang_sqlite.zip">madang_sqlite.zip</a> (SQLite)</li>
+      <li>실습 페이지의 터미널 위에 있는 <strong>[로컬 폴더 연결]</strong>을 누르고 그 폴더를 고릅니다.</li>
+      <li>페이지가 폴더를 읽어 가상 머신의 <code>~/vscode</code>로 복사하고, 1초마다 확인해 바뀐 파일을 다시 복사합니다.</li>
+      <li>Flask: <code>cd ~/vscode &amp;&amp; flask --app app init-db &amp;&amp; web start</code>. 이후 VS Code에서 저장하면 앱이 저절로 다시 시작하고 미리보기 창이 새로 그려집니다.</li>
+    </ol>
+    <p>Chrome·Edge에서는 폴더를 계속 지켜봅니다(File System Access API). Safari·Firefox에서는 폴더를 한 번 올리는 방식이라 고친 뒤 다시 누릅니다. 복사는 내 컴퓨터 → 가상 머신 한 방향이고, <code>.git</code>, <code>.venv</code>, <code>__pycache__</code>, <code>instance</code> 폴더는 건너뜁니다. 디버거까지 쓰려면 같은 프로젝트를 내 PC에서 직접 실행하세요(<a href="flask/index.html#notes">Flask 페이지의 '내 PC에서 실행하기'</a>).</p>
+  </article>
+  </div>
+</body>
+</html>

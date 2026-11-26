@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}주문 추가 · 마당서점{% endblock %}
+{% block content %}
+    <h1>주문 추가</h1>
+{% if error %}
+    <p class="error">{{ error }}</p>
+{% endif %}
+{% set picked_cust = form.get('custid') or request.args.get('custid', '') %}
+    <form class="order" method="post" action="{{ url_for('new_order') }}">
+      <label>고객
+        <select name="custid">
+{% for c in customers %}
+          <option value="{{ c.custid }}" {% if picked_cust == c.custid|string %}selected{% endif %}>{{ c.custid }} {{ c.name }}</option>
+{% endfor %}
+        </select>
+      </label>
+      <label>도서
+        <select name="bookid">
+{% for b in books %}
+          <option value="{{ b.bookid }}" {% if form.get('bookid') == b.bookid|string %}selected{% endif %}>{{ b.bookid }} {{ b.bookname }} ({{ b.price|won }})</option>
+{% endfor %}
+        </select>
+      </label>
+      <label>판매가 (원)
+        <input type="number" name="saleprice" min="1" step="1" value="{{ form.get('saleprice', '') }}" required>
+      </label>
+      <label>주문일
+        <input type="date" name="orderdate" value="{{ form.get('orderdate', today) }}">
+      </label>
+      <button type="submit">저장</button>
+    </form>
+{% endblock %}

@@ -1,0 +1,24 @@
+/* 마당서점 */
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: #1f2430; background: #f7f6f2; }
+a { color: #2f6ea8; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 10px 20px; background: #2b4f3a; }
+.top .brand { color: #fff; font-weight: 700; font-size: 17px; }
+.top nav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.top nav a { color: #d8ead9; }
+main { max-width: 920px; margin: 0 auto; padding: 18px 20px 40px; }
+h1 { margin: 6px 0 4px; font-size: 24px; }
+h2 { margin: 22px 0 8px; font-size: 17px; }
+.summary { margin: 0 0 14px; color: #5d6575; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e3e0d8; }
+th, td { padding: 7px 10px; border-bottom: 1px solid #ece9e1; text-align: left; }
+th { background: #efede6; font-weight: 600; font-size: 14px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.error { padding: 8px 12px; border: 1px solid #e7b4b4; border-radius: 8px; background: #fdeeee; color: #a12020; }
+form.search { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+form.search input { flex: 1 1 14em; }
+form.order { display: grid; gap: 12px; max-width: 420px; }
+form.order label { display: grid; gap: 4px; font-weight: 600; font-size: 14px; }
+input, select, button { font: inherit; padding: 6px 10px; border: 1px solid #c9c5ba; border-radius: 8px; background: #fff; }
+button { background: #2b4f3a; border-color: #2b4f3a; color: #fff; cursor: pointer; }

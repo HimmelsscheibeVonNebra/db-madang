@@ -1,0 +1,63 @@
+<h2>sqlite3 셸 명령 요약</h2>
+<p>sqlite&gt; 프롬프트에서 점(.)으로 시작하는 줄은 sqlite3 셸의 명령(dot 명령)입니다. 한 줄에 하나만 쓰고 끝에 <code>;</code>를 붙이지 않습니다. 그 밖의 줄은 SQL이며 <code>;</code>를 만날 때까지 여러 줄로 이어집니다.</p>
+<table>
+  <thead><tr><th>할 일</th><th>명령</th><th>설명</th></tr></thead>
+  <tbody>
+    <tr><td>열기·끝내기</td><td><code>sqlite3 madang.db</code> · <code>.quit</code></td><td>셸($)에서 DB 파일을 열고, <code>.quit</code>(또는 <kbd>Ctrl</kbd>+<kbd>D</kbd>)로 셸에 돌아옵니다. 다른 파일로 바꾸기: <code>.open 파일</code></td></tr>
+    <tr><td>도움말</td><td><code>.help</code> · <code>.help mode</code></td><td>dot 명령 목록, 한 명령의 자세한 설명</td></tr>
+    <tr><td>구조 보기</td><td><code>.tables</code> · <code>.schema Book</code></td><td>테이블 목록, CREATE 문(인덱스·트리거 포함). MySQL의 <code>SHOW TABLES</code>, <code>DESC Book</code>에 해당</td></tr>
+    <tr><td>열 정보</td><td><code>PRAGMA table_info(Book);</code></td><td>열 이름, 타입, NOT NULL, 기본값, 기본 키</td></tr>
+    <tr><td>열린 DB</td><td><code>.databases</code></td><td>main(열린 파일)과 ATTACH한 DB</td></tr>
+    <tr><td>출력 모드</td><td><code>.mode box</code></td><td>qbox(기본) · box · table · column · list · csv · json · line · markdown · html · insert. <code>.mode --list</code>로 전체 목록</td></tr>
+    <tr><td>머리글·NULL</td><td><code>.headers on</code> · <code>.nullvalue NULL</code></td><td>열 이름 줄을 보일지, NULL을 어떤 글자로 보일지</td></tr>
+    <tr><td>설정 보기</td><td><code>.show</code> · <code>.mode</code></td><td>지금 설정. 처음 설정으로: <code>.mode qbox --quote relaxed</code></td></tr>
+    <tr><td>파일 실행</td><td><code>.read sql/report.sql</code></td><td>파일 안의 SQL과 dot 명령을 차례로 실행</td></tr>
+    <tr><td>CSV 가져오기</td><td><code>.import --csv --skip 1 data/new_books.csv Book</code></td><td>없는 테이블이면 첫 줄을 열 이름으로 새로 만듭니다(이때는 <code>--skip 1</code> 없이)</td></tr>
+    <tr><td>결과를 파일로</td><td><code>.once 파일</code> · <code>.output 파일</code></td><td><code>.once</code>는 다음 결과 하나만, <code>.output</code>은 <code>.output</code>(인자 없이)을 칠 때까지</td></tr>
+    <tr><td>백업</td><td><code>.dump</code> · <code>.backup 파일</code></td><td>SQL 문으로(텍스트), DB 파일 그대로(바이너리). 되돌리기: <code>.restore 파일</code></td></tr>
+    <tr><td>측정</td><td><code>.timer on</code> · <code>.changes on</code> · <code>.eqp on</code></td><td>실행 시간, 바뀐 행 수, 질의마다 실행 계획 자동 표시</td></tr>
+    <tr><td>셸 명령</td><td><code>.shell ls -l</code> · <code>.cd sql</code></td><td>sqlite3를 끝내지 않고 셸 명령 실행, 작업 디렉터리 바꾸기</td></tr>
+  </tbody>
+</table>
+
+<h2>셸에서 바로 실행하기</h2>
+<p>sqlite&gt; 프롬프트에 들어가지 않고 SQL 하나, 또는 파일 하나를 실행할 수 있습니다. 스크립트나 다른 프로그램과 함께 쓸 때 편합니다.</p>
+<pre><code>sqlite3 madang.db "SELECT * FROM Book"                # SQL 하나
+sqlite3 madang.db .tables                             # dot 명령 하나
+sqlite3 -box madang.db "SELECT * FROM Customer"       # 출력 모드: -box -table -column -csv -json -line -markdown
+sqlite3 -csv -header madang.db "SELECT * FROM Book" &gt; book.csv
+sqlite3 madang.db &lt; sql/report.sql                    # 파일을 표준 입력으로
+sqlite3 -echo -bail madang.db &lt; sql/exercises.sql     # 실행하는 SQL을 보이고, 오류가 나면 멈춤
+sqlite3 -readonly madang.db                           # 읽기 전용으로 열기
+sqlite3                                               # 파일 없이: 메모리 DB (끝내면 사라짐)</code></pre>
+<p>출력이 터미널이 아니면(<code>&gt; 파일</code>, <code>| 명령</code>) 기본 모드가 list(<code>|</code> 구분)로 바뀌므로, 파일로 저장할 때는 <code>-csv</code>처럼 모드를 직접 정합니다.</p>
+
+<h2>MySQL(교재)과 SQLite의 차이</h2>
+<p>마당서점 예제는 MySQL 문법으로 소개되는 경우가 많습니다. SQLite에서 다르게 쓰는 것만 모았습니다.</p>
+<table>
+  <thead><tr><th>MySQL</th><th>SQLite</th></tr></thead>
+  <tbody>
+    <tr><td><code>CREATE DATABASE madangdb; USE madangdb;</code></td><td>DB = 파일. <code>sqlite3 madang.db</code> 또는 <code>.open madang.db</code></td></tr>
+    <tr><td><code>SHOW TABLES;</code> · <code>DESC Book;</code></td><td><code>.tables</code> · <code>.schema Book</code>, <code>PRAGMA table_info(Book);</code></td></tr>
+    <tr><td><code>id INT AUTO_INCREMENT PRIMARY KEY</code></td><td><code>id INTEGER PRIMARY KEY</code> (값을 주지 않으면 번호가 자동으로 매겨짐)</td></tr>
+    <tr><td><code>DATE</code> 타입, <code>STR_TO_DATE('2014-07-01', '%Y-%m-%d')</code></td><td>날짜 타입이 따로 없습니다. <code>'2014-07-01'</code> 문자열로 저장하고 <code>date()</code>, <code>strftime('%Y-%m', orderdate)</code>로 계산</td></tr>
+    <tr><td><code>DATE_FORMAT(orderdate, '%Y')</code> · <code>NOW()</code></td><td><code>strftime('%Y', orderdate)</code> · <code>datetime('now', 'localtime')</code></td></tr>
+    <tr><td><code>CONCAT(a, b)</code></td><td><code>a || b</code> (3.44부터 <code>concat()</code>도 있음)</td></tr>
+    <tr><td>외래 키는 항상 검사</td><td>연결마다 <code>PRAGMA foreign_keys = ON;</code>을 실행해야 검사</td></tr>
+    <tr><td>열 타입을 엄격히 지킴</td><td>타입은 '선호'(affinity)일 뿐이라 INTEGER 열에 <code>'abc'</code>도 들어감. 엄격하게: <code>CREATE TABLE … STRICT</code></td></tr>
+    <tr><td><code>CREATE USER</code>, <code>GRANT</code></td><td>사용자·권한이 없습니다. 파일을 읽고 쓸 수 있으면 DB 전체를 쓸 수 있습니다</td></tr>
+    <tr><td>서버에 접속(<code>mysql -u madang -p</code>)</td><td>서버가 없습니다. 프로그램이 라이브러리로 파일을 직접 엽니다(Python의 <code>sqlite3</code> 모듈)</td></tr>
+  </tbody>
+</table>
+
+<h2>이 가상 머신</h2>
+<table>
+  <thead><tr><th>항목</th><th>내용</th></tr></thead>
+  <tbody>
+    <tr><td>사용자 공간</td><td>Alpine Linux 3.24 x86 패키지: musl, BusyBox, sqlite 3.53.4(readline), nano. Python은 없습니다(Flask 실습에 있음)</td></tr>
+    <tr><td>커널·메모리</td><td>Linux 6.12 i686, 128 MB. 처음 열 때 약 9 MB를 내려받고 2~5초 만에 부팅</td></tr>
+    <tr><td>파일</td><td><code>~/madang.db</code>, <code>~/madang.sql</code>, <code>~/sql/</code>, <code>~/data/</code>. 올린 파일과 받을 파일은 <code>/mnt/host</code></td></tr>
+    <tr><td>VS Code</td><td>[로컬 폴더 연결]로 고른 폴더가 <code>~/vscode</code>로 복사됩니다(한 방향)</td></tr>
+    <tr><td>초기화</td><td>새로 고치거나 재부팅하면 처음 상태로 돌아갑니다. 남길 파일은 <code>cp 파일 /mnt/host/</code> 후 받기</td></tr>
+  </tbody>
+</table>
