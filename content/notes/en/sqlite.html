@@ -1,0 +1,63 @@
+<h2>sqlite3 shell commands</h2>
+<p>At the sqlite&gt; prompt, a line starting with a dot (.) is a command of the sqlite3 shell (a dot command). Write one per line, without a <code>;</code> at the end. Every other line is SQL, which continues over several lines until a <code>;</code>.</p>
+<table>
+  <thead><tr><th>Task</th><th>Command</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Open, quit</td><td><code>sqlite3 madang.db</code> · <code>.quit</code></td><td>Open a database file from the shell ($); <code>.quit</code> (or <kbd>Ctrl</kbd>+<kbd>D</kbd>) returns to the shell. Switch files: <code>.open file</code></td></tr>
+    <tr><td>Help</td><td><code>.help</code> · <code>.help mode</code></td><td>Every dot command; one command in detail</td></tr>
+    <tr><td>Structure</td><td><code>.tables</code> · <code>.schema Book</code></td><td>The tables; the CREATE statements (with indexes and triggers). MySQL's <code>SHOW TABLES</code>, <code>DESC Book</code></td></tr>
+    <tr><td>Columns</td><td><code>PRAGMA table_info(Book);</code></td><td>Name, type, NOT NULL, default value and primary key of each column</td></tr>
+    <tr><td>Open databases</td><td><code>.databases</code></td><td>main (the open file) and any ATTACHed databases</td></tr>
+    <tr><td>Output mode</td><td><code>.mode box</code></td><td>qbox (default) · box · table · column · list · csv · json · line · markdown · html · insert. Every mode: <code>.mode --list</code></td></tr>
+    <tr><td>Headers, NULL</td><td><code>.headers on</code> · <code>.nullvalue NULL</code></td><td>Whether to show the column names; what to show for NULL</td></tr>
+    <tr><td>Settings</td><td><code>.show</code> · <code>.mode</code></td><td>The current settings. Back to the initial ones: <code>.mode qbox --quote relaxed</code></td></tr>
+    <tr><td>Run a file</td><td><code>.read sql/report.sql</code></td><td>Runs the SQL and dot commands of the file in order</td></tr>
+    <tr><td>Import CSV</td><td><code>.import --csv --skip 1 data/new_books.csv Book</code></td><td>Into a table that does not exist yet, the first line becomes the column names (then without <code>--skip 1</code>)</td></tr>
+    <tr><td>Result to a file</td><td><code>.once file</code> · <code>.output file</code></td><td><code>.once</code> for the next result only; <code>.output</code> until <code>.output</code> without a file</td></tr>
+    <tr><td>Backup</td><td><code>.dump</code> · <code>.backup file</code></td><td>As SQL statements (text); as the database file itself (binary). Restore: <code>.restore file</code></td></tr>
+    <tr><td>Measure</td><td><code>.timer on</code> · <code>.changes on</code> · <code>.eqp on</code></td><td>Run time; rows changed; the query plan of every query</td></tr>
+    <tr><td>Shell commands</td><td><code>.shell ls -l</code> · <code>.cd sql</code></td><td>Run a shell command without leaving sqlite3; change the working directory</td></tr>
+  </tbody>
+</table>
+
+<h2>Running from the shell</h2>
+<p>Run one SQL statement, or one file, without entering the sqlite&gt; prompt. Handy in scripts and together with other programs.</p>
+<pre><code>sqlite3 madang.db "SELECT * FROM Book"                # one SQL statement
+sqlite3 madang.db .tables                             # one dot command
+sqlite3 -box madang.db "SELECT * FROM Customer"       # output mode: -box -table -column -csv -json -line -markdown
+sqlite3 -csv -header madang.db "SELECT * FROM Book" &gt; book.csv
+sqlite3 madang.db &lt; sql/report.sql                    # a file as standard input
+sqlite3 -echo -bail madang.db &lt; sql/exercises.sql     # show each statement, stop at the first error
+sqlite3 -readonly madang.db                           # open read-only
+sqlite3                                               # no file: an in-memory database (gone on quit)</code></pre>
+<p>When the output is not a terminal (<code>&gt; file</code>, <code>| command</code>), the default mode becomes list (<code>|</code>-separated), so set the mode yourself, e.g. <code>-csv</code>, when saving to a file.</p>
+
+<h2>MySQL (the textbook) and SQLite</h2>
+<p>The madang bookstore example is often taught with MySQL syntax. Only what is written differently in SQLite:</p>
+<table>
+  <thead><tr><th>MySQL</th><th>SQLite</th></tr></thead>
+  <tbody>
+    <tr><td><code>CREATE DATABASE madangdb; USE madangdb;</code></td><td>A database is a file: <code>sqlite3 madang.db</code> or <code>.open madang.db</code></td></tr>
+    <tr><td><code>SHOW TABLES;</code> · <code>DESC Book;</code></td><td><code>.tables</code> · <code>.schema Book</code>, <code>PRAGMA table_info(Book);</code></td></tr>
+    <tr><td><code>id INT AUTO_INCREMENT PRIMARY KEY</code></td><td><code>id INTEGER PRIMARY KEY</code> (numbered automatically when no value is given)</td></tr>
+    <tr><td>A <code>DATE</code> type, <code>STR_TO_DATE('2014-07-01', '%Y-%m-%d')</code></td><td>No date type: store <code>'2014-07-01'</code> as text and compute with <code>date()</code>, <code>strftime('%Y-%m', orderdate)</code></td></tr>
+    <tr><td><code>DATE_FORMAT(orderdate, '%Y')</code> · <code>NOW()</code></td><td><code>strftime('%Y', orderdate)</code> · <code>datetime('now', 'localtime')</code></td></tr>
+    <tr><td><code>CONCAT(a, b)</code></td><td><code>a || b</code> (<code>concat()</code> exists since 3.44)</td></tr>
+    <tr><td>Foreign keys always checked</td><td>Checked only after <code>PRAGMA foreign_keys = ON;</code> on each connection</td></tr>
+    <tr><td>Column types enforced</td><td>A type is only a preference (affinity), so an INTEGER column accepts <code>'abc'</code>. Strict: <code>CREATE TABLE … STRICT</code></td></tr>
+    <tr><td><code>CREATE USER</code>, <code>GRANT</code></td><td>No users or privileges. Whoever can read and write the file can use the whole database</td></tr>
+    <tr><td>Connect to a server (<code>mysql -u madang -p</code>)</td><td>No server. Programs open the file directly through a library (Python's <code>sqlite3</code> module)</td></tr>
+  </tbody>
+</table>
+
+<h2>This virtual machine</h2>
+<table>
+  <thead><tr><th>Item</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td>User space</td><td>Alpine Linux 3.24 x86 packages: musl, BusyBox, sqlite 3.53.4 (readline), nano. No Python (it is in the Flask lab)</td></tr>
+    <tr><td>Kernel, memory</td><td>Linux 6.12 i686, 128 MB. About 9 MB is downloaded on first visit; boots in 2–5 seconds</td></tr>
+    <tr><td>Files</td><td><code>~/madang.db</code>, <code>~/madang.sql</code>, <code>~/sql/</code>, <code>~/data/</code>. Uploaded files and files to download are in <code>/mnt/host</code></td></tr>
+    <tr><td>VS Code</td><td>The folder chosen with [Connect local folder] is copied to <code>~/vscode</code> (one way)</td></tr>
+    <tr><td>Reset</td><td>Reloading or rebooting returns to the initial state. To keep a file, <code>cp file /mnt/host/</code> and Download it</td></tr>
+  </tbody>
+</table>

@@ -1,6 +1,6 @@
--- 고객별 주문 요약 보고서
---   셸에서:          sqlite3 madang.db < sql/report.sql
---   sqlite3 셸에서:   .read sql/report.sql
+-- 고객별 주문 요약 보고서 / Orders per customer
+--   셸에서 (from the shell):           sqlite3 madang.db < sql/report.sql
+--   sqlite3 셸에서 (in the sqlite3 shell): .read sql/report.sql
 .headers on
 .mode box
 SELECT c.name               AS 고객,

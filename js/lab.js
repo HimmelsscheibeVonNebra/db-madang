@@ -39,15 +39,31 @@
   const labDir = currentPanel ? currentPanel.dataset.dir : body.dataset.labDir || "";
 
   const statusEl = document.getElementById("status");
-  const BOOTING = "부팅 중… (5~30초)";
+  const BOOTING = { en: "Booting… (5–30 s)", ko: "부팅 중… (5~30초)" };
   const termEl = document.getElementById("terminal");
   const runButtons = Array.from(document.querySelectorAll("button[data-cmd]"));
 
+  // Messages come in both languages, { en, ko }; the one the reader chose
+  // (js/lang.js) is shown and redrawn when they switch.
+  const t = (texts) => (window.labLang ? window.labLang.t(texts) : texts.en);
   let ready = false;            // the guest shell is up
-  function setStatus(text) {
+  let lastStatus = null;
+  function setStatus(texts) {
+    lastStatus = texts;
     statusEl.dataset.state = ready ? "ready" : "booting";
-    statusEl.textContent = text;
+    statusEl.textContent = t(texts);
   }
+  function placeholders() {
+    const input = document.getElementById("download-name");
+    const ko = window.labLang && window.labLang.get() === "ko";
+    input.placeholder = ko ? "/mnt/host/파일 이름" : "/mnt/host/file name";
+    input.setAttribute("aria-label", ko ? "받을 파일 이름 (/mnt/host 안)" : "File to download (in /mnt/host)");
+  }
+  document.addEventListener("langchange", () => {
+    if (lastStatus) setStatus(lastStatus);
+    placeholders();
+  });
+  placeholders();
 
   // Size must match "stty rows 30 cols 100" in the guest's /etc/profile.d/lab.sh.
   const term = new Terminal({
@@ -94,7 +110,7 @@
   function markReady() {
     ready = true;
     runButtons.forEach((b) => { b.disabled = false; });
-    setStatus("준비됨 — 터미널에 입력하거나 ▶ 버튼을 누르세요");
+    setStatus({ en: "Ready — type in the terminal or press a ▶ button", ko: "준비됨 — 터미널에 입력하거나 ▶ 버튼을 누르세요" });
     // An example chosen during the boot (or before Reboot) is somewhere else.
     if (currentPanel && currentPanel.dataset.dir !== labDir) {
       waitPrompt(["shell"], 5000).then(() => changeDir(currentPanel));
@@ -170,14 +186,17 @@
       st = promptState();
     }
     if (st.mode !== "shell") {
-      setStatus(`실행 중인 프로그램이 있습니다 — 끝낸 뒤(Ctrl+C, nano는 Ctrl+X) 직접 실행하세요: cd ${dir}`);
+      setStatus({
+        en: `A program is still running — finish it (Ctrl+C, nano: Ctrl+X), then run: cd ${dir}`,
+        ko: `실행 중인 프로그램이 있습니다 — 끝낸 뒤(Ctrl+C, nano는 Ctrl+X) 직접 실행하세요: cd ${dir}`,
+      });
       return;
     }
     // A Flask app of the previous example would keep the preview busy.
     const preview = document.getElementById("preview");
     const appRunning = preview && !preview.hidden && !preview.classList.contains("stopped");
     sendToGuest((appRunning ? "web stop; " : "") + "cd " + dir + "\n");
-    setStatus(`${dir}로 이동했습니다`);
+    setStatus({ en: `Now in ${dir}`, ko: `${dir}로 이동했습니다` });
   }
   function pick(id, fromHash) {
     const panel = panelOf(id);
@@ -206,7 +225,10 @@
       const panel = button.closest(".ex-panel");
       let st = promptState();
       if (st.mode === "more") {
-        setStatus("SQL 문이 아직 끝나지 않았습니다(...> 프롬프트) — 터미널에 ; 를 입력하고 Enter를 누른 뒤 다시 ▶");
+        setStatus({
+          en: "An SQL statement is not finished yet (the ...> prompt) — type ; and Enter in the terminal, then press ▶ again",
+          ko: "SQL 문이 아직 끝나지 않았습니다(...> 프롬프트) — 터미널에 ; 를 입력하고 Enter를 누른 뒤 다시 ▶",
+        });
         return;
       }
       if (where === "sql") {
@@ -215,11 +237,14 @@
           const db = (panel && panel.dataset.db) || body.dataset.db || "";
           sendToGuest((st.cwd === dir ? "" : `cd ${dir} && `) + "sqlite3" + (db ? " " + db : "") + "\n");
           if (!(await waitPrompt(["sqlite"], 8000))) {
-            setStatus("sqlite3가 시작하지 않았습니다 — 터미널을 확인하세요");
+            setStatus({ en: "sqlite3 did not start — look at the terminal", ko: "sqlite3가 시작하지 않았습니다 — 터미널을 확인하세요" });
             return;
           }
         } else if (st.mode === "busy") {
-          setStatus("실행 중인 프로그램이 있습니다 — 끝낸 뒤(Ctrl+C, nano는 Ctrl+X) 다시 ▶");
+          setStatus({
+            en: "A program is still running — finish it (Ctrl+C, nano: Ctrl+X), then press ▶ again",
+            ko: "실행 중인 프로그램이 있습니다 — 끝낸 뒤(Ctrl+C, nano는 Ctrl+X) 다시 ▶",
+          });
           return;
         }
       } else if (st.mode === "sqlite") {
@@ -239,9 +264,12 @@
 
   emulator.add_listener("download-progress", (e) => {
     const name = (e.file_name || "").split("/").pop();
-    setStatus(e.total ? `내려받는 중: ${name} ${Math.floor((e.loaded / e.total) * 100)}%` : `내려받는 중: ${name}`);
+    const pct = e.total ? ` ${Math.floor((e.loaded / e.total) * 100)}%` : "";
+    setStatus({ en: `Downloading: ${name}${pct}`, ko: `내려받는 중: ${name}${pct}` });
   });
-  emulator.add_listener("download-error", (e) => setStatus(`파일을 내려받지 못했습니다: ${e.file_name}`));
+  emulator.add_listener("download-error", (e) => {
+    setStatus({ en: `Could not download: ${e.file_name}`, ko: `파일을 내려받지 못했습니다: ${e.file_name}` });
+  });
   emulator.add_listener("emulator-started", () => {
     if (!ready) setStatus(BOOTING);
   });
@@ -267,9 +295,10 @@
       for (const file of files) {
         await emulator.create_file("/host/" + file.name, new Uint8Array(await file.arrayBuffer()));
       }
-      setStatus(`올림: ${files.map((f) => "/mnt/host/" + f.name).join(", ")}`);
+      const list = files.map((f) => "/mnt/host/" + f.name).join(", ");
+      setStatus({ en: `Uploaded: ${list}`, ko: `올림: ${list}` });
     } catch (err) {
-      setStatus(`파일을 올리지 못했습니다: ${err.message || err}`);
+      setStatus({ en: `Could not upload: ${err.message || err}`, ko: `파일을 올리지 못했습니다: ${err.message || err}` });
     }
   });
 
@@ -279,7 +308,10 @@
     const input = document.getElementById("download-name");
     const name = input.value.trim().replace(/^\/?mnt\/host\//, "").replace(/^\/+/, "");
     if (!name) {
-      setStatus("받을 파일 이름을 입력하세요 (먼저 cp 파일 /mnt/host/)");
+      setStatus({
+        en: "Type the name of the file to download (first: cp file /mnt/host/)",
+        ko: "받을 파일 이름을 입력하세요 (먼저 cp 파일 /mnt/host/)",
+      });
       input.focus();
       return;
     }
@@ -293,10 +325,13 @@
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setStatus(`받음: /mnt/host/${name}`);
+      setStatus({ en: `Downloaded: /mnt/host/${name}`, ko: `받음: /mnt/host/${name}` });
     } catch (err) {
       const base = name.split("/").pop();
-      setStatus(`/mnt/host/${name} 파일이 없습니다 — 터미널에서 cp ${base} /mnt/host/ 후 다시 받으세요`);
+      setStatus({
+        en: `No file /mnt/host/${name} — run cp ${base} /mnt/host/ in the terminal, then try again`,
+        ko: `/mnt/host/${name} 파일이 없습니다 — 터미널에서 cp ${base} /mnt/host/ 후 다시 받으세요`,
+      });
     }
   });
 
@@ -330,7 +365,12 @@
     let skipped = 0;
     let pushing = false;
 
-    const say = (text) => { syncInfo.textContent = text; };
+    let lastSay = null;
+    const say = (texts) => {
+      lastSay = texts;
+      syncInfo.textContent = t(texts);
+    };
+    document.addEventListener("langchange", () => lastSay && say(lastSay));
     const forget = () => {
       ids = new Map();
       sent = new Map();
@@ -392,12 +432,12 @@
         if (index !== lastIndex) {
           await emulator.create_file("/host/.sync/index", encoder.encode(index));
           lastIndex = index;
-          say(`${source.name}: ${changed}개 파일을 VM으로 복사하는 중…`);
+          say({ en: `${source.name}: copying ${changed} file(s) to the VM…`, ko: `${source.name}: ${changed}개 파일을 VM으로 복사하는 중…` });
         }
         await checkAck(items.length);
       } catch (err) {
         if (err && (err.name === "NotAllowedError" || err.name === "NotFoundError")) {
-          stop(`폴더에 접근할 수 없습니다 (${err.name}) — 다시 연결하세요`);
+          stop({ en: `Cannot read the folder (${err.name}) — connect it again`, ko: `폴더에 접근할 수 없습니다 (${err.name}) — 다시 연결하세요` });
         }
         // otherwise (e.g. /host/.sync not created yet): try again next time
       } finally {
@@ -416,9 +456,14 @@
       lastAck = ack;
       const now = new Date();
       const time = [now.getHours(), now.getMinutes(), now.getSeconds()].map((n) => String(n).padStart(2, "0")).join(":");
-      say(`${source.name} → ~/vscode: 파일 ${count}개 반영됨 (${time})` +
+      say({
+        en: `${source.name} → ~/vscode: ${count} file(s) copied (${time})` +
+          (skipped ? ` · ${skipped} file(s) over 8 MB skipped` : "") +
+          (source.handle ? " · saving copies them again" : " · connect again after editing"),
+        ko: `${source.name} → ~/vscode: 파일 ${count}개 반영됨 (${time})` +
           (skipped ? ` · 8 MB가 넘는 파일 ${skipped}개 건너뜀` : "") +
-          (source.handle ? " · 저장하면 다시 복사합니다" : " · 고친 뒤 다시 연결하세요"));
+          (source.handle ? " · 저장하면 다시 복사합니다" : " · 고친 뒤 다시 연결하세요"),
+      });
     }
 
     let timer = null;
@@ -427,7 +472,7 @@
       source = src;
       forget();
       syncStop.hidden = false;
-      say(`${src.name}: 연결됨 — VM이 준비되면 ~/vscode로 복사합니다`);
+      say({ en: `${src.name}: connected — copied to ~/vscode once the VM is ready`, ko: `${src.name}: 연결됨 — VM이 준비되면 ~/vscode로 복사합니다` });
       push();
       // A watched folder is checked every second; a one-off selection only
       // until the guest has applied it.
@@ -438,7 +483,7 @@
       timer = null;
       source = null;
       syncStop.hidden = true;
-      say(message || "연결을 끊었습니다 (~/vscode의 파일은 그대로 남습니다)");
+      say(message || { en: "Disconnected (the files in ~/vscode stay)", ko: "연결을 끊었습니다 (~/vscode의 파일은 그대로 남습니다)" });
     }
 
     syncButton.addEventListener("click", async () => {
@@ -447,7 +492,7 @@
           const handle = await window.showDirectoryPicker({ id: "db-madang", mode: "read" });
           start({ name: handle.name, handle });
         } catch (err) {
-          if (err && err.name !== "AbortError") say(`폴더를 열지 못했습니다: ${err.message || err}`);
+          if (err && err.name !== "AbortError") say({ en: `Could not open the folder: ${err.message || err}`, ko: `폴더를 열지 못했습니다: ${err.message || err}` });
         }
       } else {
         syncInput.click();
@@ -457,7 +502,7 @@
       const files = Array.from(syncInput.files);
       syncInput.value = "";
       if (!files.length) return;
-      const name = (files[0].webkitRelativePath || "").split("/")[0] || "폴더";
+      const name = (files[0].webkitRelativePath || "").split("/")[0] || "folder";
       start({ name, files });
     });
     syncStop.addEventListener("click", () => stop());
@@ -485,7 +530,9 @@
     let lastWatch = null;
     let lastIndex = null;
 
-    const setCount = (el, n) => { el.querySelector(".src-lines").textContent = `${n}줄`; };
+    const setCount = (el, n) => {
+      el.querySelector(".src-lines").innerHTML = `<span lang="en">${n} lines</span><span lang="ko">${n}줄</span>`;
+    };
     function draw(el, text) {
       const code = el.querySelector("pre.code code");
       const badge = el.querySelector(".src-edited");
@@ -496,7 +543,7 @@
         badge.hidden = true;
         setCount(el, orig.count);
       } else {
-        const lines = text === null ? ["(터미널에서 지워짐)"] : text.replace(/\n$/, "").split("\n");
+        const lines = text === null ? ["(deleted in the terminal / 터미널에서 지워짐)"] : text.replace(/\n$/, "").split("\n");
         code.innerHTML = lines.map((l) => `<span class="ln">${escText(l) || " "}</span>`).join("\n");
         badge.hidden = false;
         setCount(el, text === null ? 0 : lines.length);
@@ -579,7 +626,19 @@
     let busy = false;
     let queued = null;          // the latest request made while one was loading
 
-    const setInfo = (text) => { info.textContent = text; };
+    let lastInfo = null;
+    const setInfo = (texts) => {
+      lastInfo = texts;
+      info.textContent = t(texts);
+    };
+    document.addEventListener("langchange", () => lastInfo && setInfo(lastInfo));
+    const shown = (p) => {
+      try {
+        return decodeURIComponent(p);
+      } catch (e) {
+        return p;
+      }
+    };
     const readJson = async (p) => {
       try {
         return JSON.parse(decoder.decode(await emulator.read_file(p)));
@@ -597,7 +656,7 @@
       }
       busy = true;
       const id = `${Date.now()}-${++seq}`;
-      setInfo(`불러오는 중: ${decodeURIComponent(path)} …`);
+      setInfo({ en: `Loading ${shown(path)} …`, ko: `불러오는 중: ${shown(path)} …` });
       try {
         const req = { method, path, body: reqBody, type };
         await emulator.create_file(`/host/.web/req-${id}.json`, encoder.encode(JSON.stringify(req)));
@@ -609,7 +668,7 @@
         if (!res) throw new Error("timeout");
         render(res);
       } catch (err) {
-        setInfo("앱이 응답하지 않습니다 — 서버가 켜져 있나요? (web log)");
+        setInfo({ en: "The app did not answer — is it still running? (web log)", ko: "앱이 응답하지 않습니다 — 서버가 켜져 있나요? (web log)" });
       } finally {
         busy = false;
         if (queued) {
@@ -632,7 +691,10 @@
         frame.srcdoc = `<pre style="white-space:pre-wrap;margin:12px">${escHtml(res.body ?? "(binary data)")}</pre>`;
       }
       const ok = res.status >= 200 && res.status < 400;
-      setInfo(res.status ? `HTTP ${res.status}${ok ? "" : " (오류)"} · ${current}` : res.body);
+      setInfo({
+        en: res.status ? `HTTP ${res.status}${ok ? "" : " (error)"} · ${current}` : res.body,
+        ko: res.status ? `HTTP ${res.status}${ok ? "" : " (오류)"} · ${current}` : res.body,
+      });
     }
 
     // Links and forms inside the preview go back through the bridge.  The
@@ -654,7 +716,7 @@
         if (href.startsWith("#")) return;
         const p = resolve(href);
         if (p) navigate(p);
-        else setInfo(`외부 링크는 여기서 열 수 없습니다: ${href}`);
+        else setInfo({ en: `External links do not open here: ${href}`, ko: `외부 링크는 여기서 열 수 없습니다: ${href}` });
       });
       doc.addEventListener("submit", (ev) => {
         ev.preventDefault();
@@ -693,7 +755,7 @@
             server = now;
             preview.hidden = false;
             preview.classList.add("stopped");
-            setInfo(`${now.message} — 앱을 다시 시작하는 중 …`);
+            setInfo({ en: `${now.message} — restarting the app …`, ko: `${now.message} — 앱을 다시 시작하는 중 …` });
           }
         } else if (now && now.state === "error") {
           // The app did not start (e.g. a SyntaxError): show its log.
@@ -702,7 +764,10 @@
             preview.hidden = false;
             preview.classList.remove("stopped");
             frame.srcdoc = `<pre style="white-space:pre-wrap;color:#b00020;margin:12px">${escHtml(now.message || "")}</pre>`;
-            setInfo("앱이 오류로 멈췄습니다 — 코드를 고쳐 저장하면 저절로 다시 시작합니다.");
+            setInfo({
+              en: "The app stopped with an error — fix the code and save; it restarts by itself.",
+              ko: "앱이 오류로 멈췄습니다 — 코드를 고쳐 저장하면 저절로 다시 시작합니다.",
+            });
           }
         } else if (now && (!prev || now.started !== prev.started || prev.state !== "running")) {
           server = now;
@@ -714,7 +779,7 @@
         } else if (!now && server) {
           server = null;
           preview.classList.add("stopped");
-          setInfo("앱이 꺼졌습니다 (다시 띄우려면 web start)");
+          setInfo({ en: "The app has stopped (web start to run it again)", ko: "앱이 꺼졌습니다 (다시 띄우려면 web start)" });
         }
         const show = server && (await readJson("/host/.web/show.json"));
         if (show && show.seq !== lastShow) {

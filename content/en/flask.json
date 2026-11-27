@@ -1,0 +1,75 @@
+{
+  "nav": "Flask web",
+  "title": "Web Programming with Flask",
+  "eyebrow": "Python 3.14 · Flask · sqlite3",
+  "lead": "The same Flask virtual machine as Python Lab, plus the sqlite3 shell. When an app runs (web start), the app preview panel under the terminal plays the browser's role, links and forms included. Save a file and the app restarts by itself.",
+  "examples": {
+    "flask_hello": {
+      "title": "The smallest app",
+      "summary": "The smallest Flask app (copied from Python Lab): two addresses (routes), each connected to one function, and a value read from the query string. Learn how to start a server and send it requests with the web command first.",
+      "steps": [
+        "Flask comes over 9p and is downloaded on the first import (a few seconds). Both Python's sqlite3 module and the sqlite3 shell are installed.",
+        "Starts app.py as a background server (5–10 seconds). When it is ready, the app preview panel opens under the terminal with the first page.",
+        "Sends a request to the address /. The HTML returned by home(), the function marked @app.get(\"/\"), is shown as text. HTTP 200 means success.",
+        "web show opens the address in the preview panel; web get shows the same page as text in the terminal.",
+        "name=Mina after the ? is the query string. hello() reads it with request.args.get(\"name\") and makes Hello, Mina!",
+        "Without name, get() uses its default \"world\": Hello, world!",
+        "web html shows the raw HTML. Thanks to escape(), <b> became &lt;b&gt;: the tag you typed is shown as text instead of being run.",
+        "An address that does not exist: Flask answers HTTP 404 (Not Found).",
+        "The server log: one line per request with its address and status code (200, 404).",
+        "Stops the server. Only one app can run at a time, so stop it before moving on (when you switch examples, the page types web stop for you)."
+      ]
+    },
+    "madang_web": {
+      "title": "Bookstore web app",
+      "summary": "A web app on the madang bookstore database of the SQLite lab. For every request get_db() opens a connection (row_factory, PRAGMA foreign_keys = ON), closed when the request ends. Every value goes through a ? placeholder; adding an order uses a transaction (with db:) and Post/Redirect/Get.",
+      "steps": [
+        "app.py (routes and the database connection), madang.sql (the same file as in the SQLite lab), templates/ (Jinja templates), static/style.css",
+        "A command made with @app.cli.command(\"init-db\"). It runs madang.sql and creates instance/madang.db: Initialized the database. Run it again to get the initial data back.",
+        "Checks the app's database directly with the sqlite3 shell: 도서 (books) 10.",
+        "Starts the server on port 5050. Try the menus in the preview panel: 도서 (books), 고객 (customers), 주문 추가 (new order), 통계 (statistics).",
+        "10 books, 5 customers, 10 orders and the 5 latest orders: the result of joining three tables.",
+        "The search word goes into the SQL through LIKE ?, the sort order through the SORTS table (a whitelist). The 3 soccer books, most expensive first.",
+        "LEFT JOIN + GROUP BY: 박세리, who has no orders, shows 0 orders and 0 won. Click a name to see that customer's orders.",
+        "/customers/<int:custid>: the 1 in the address arrives as the custid argument. 박지성's 3 orders, 39,000 won in total.",
+        "The same as submitting the new-order form. After the INSERT a 303 redirect leads to 박세리's page: 1 order, 33,000 won. The new-order menu in the preview panel does the same.",
+        "The order entered on the web is in the database. orderid 11 was numbered by INTEGER PRIMARY KEY.",
+        "A customer that does not exist (no. 9): get_db() turned the foreign-key check on, so FOREIGN KEY constraint failed. The app answers HTTP 400 with the error message.",
+        "An SQL injection attempt: the input reaches the SQL only as a value through ?, and no book has that name, so 0 books. Pasted into the SQL with an f-string, it would have listed every book.",
+        "JSON returned by jsonify(): the sqlite3.Row objects turned into dicts.",
+        "Sales per publisher: COUNT, SUM, AVG and LEFT JOIN. The order just added (골프 바이블, 33,000 won) brings 대한미디어 to 54,000 won, now at the top.",
+        "One line per request: POST /orders/new 303 (success) followed by GET /customers/5 200; the failed POST is 400.",
+        "Stops the server. To get the initial data back, run flask --app app init-db again."
+      ]
+    },
+    "my_app": {
+      "title": "Build your own",
+      "summary": "Build a Flask + sqlite3 app from scratch in an empty folder. Change the code while the server runs: web notices and restarts the app. A deliberate syntax error shows the error display too.",
+      "steps": [
+        "Creates this app's database with the sqlite3 shell.",
+        "Creates app.py: two routes, one query function and two template strings. It is not in the source listing below; read it with cat app.py or open it with nano app.py.",
+        "Starts the server on port 8000. Click a publisher in the preview panel: part of the address, as in /publisher/굿스포츠, becomes the name argument.",
+        "굿스포츠 3 books, 대한미디어 2, 이상미디어 2 … (most books first, then by name)",
+        "The 굿스포츠 books, cheapest first: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원.",
+        "The code changed while the server runs (saving in nano is the same). web notices within a second and restarts the app, so the books now come most expensive first. The preview panel redraws by itself.",
+        "The colon (:) is removed on purpose. The app cannot start, so web get reports the error and the preview panel shows the error log in red.",
+        "SyntaxError: expected ':' with its line number. Look for the cause in the last few lines.",
+        "Fixed and saved, the app restarts and answers HTTP 200. No need to web start again.",
+        "Add a route yourself. For example @app.get(\"/customers\") showing SELECT name, address FROM Customer. Write it above the if __name__ == \"__main__\": line. Saving (Ctrl+O) restarts the app.",
+        "Stops the server."
+      ]
+    },
+    "vscode": {
+      "title": "Connect VS Code",
+      "summary": "Run code edited in VS Code on your computer directly in this virtual machine's Flask. ① Download madang_web.zip below, unzip it and open it in VS Code. ② Press [Connect local folder] above the terminal and choose that folder. ③ Its files are copied to ~/vscode. ④ Start the server; every save in VS Code is copied within 1–2 seconds and the app restarts.",
+      "notes": "Watching the folder continuously works in Chrome and Edge (File System Access API). Safari and Firefox upload the folder once, so press [Connect local folder] again after editing. Copies go one way, from your computer to the VM, skipping the .git, .venv, __pycache__ and instance folders. Connecting with VS Code's Remote-SSH does not work with this virtual machine (see 'Can VS Code connect?' below).",
+      "steps": [
+        "The files of the connected folder (app.py, madang.sql, templates/ …). Empty if no folder is connected yet.",
+        "Creates instance/madang.db in this folder. The instance/ folder is never copied from your computer, so the VM's database is not overwritten.",
+        "The preview panel opens. Now change, say, the title in templates/index.html in VS Code and save.",
+        "A line like --- templates/index.html changed: restarting app.py --- records the restart.",
+        "Stops the server."
+      ]
+    }
+  }
+}

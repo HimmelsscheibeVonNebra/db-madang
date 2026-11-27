@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en" data-lang="en" data-title-en="Web Programming with Flask · DB Madang" data-title-ko="Flask 웹 프로그래밍 · DB 마당">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Flask 웹 프로그래밍 · DB 마당</title>
+  <title>Web Programming with Flask · DB Madang</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232b4f3a'/%3E%3Ctext x='4' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%23f3d35b'%3EDB%3C/text%3E%3C/svg%3E">
+  <script src="../js/lang.js"></script>
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../vendor/xterm/xterm.css">
   <script src="../vendor/xterm/xterm.js"></script>
@@ -13,36 +14,39 @@
 <body data-root="../" data-image="flask" data-memory="256" data-lab-dir="flask_hello">
   <div class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">DB</span><span>DB 마당</span></a>
-      <nav class="chapnav" aria-label="실습">
+      <a class="brand" href="../index.html"><span class="logo" aria-hidden="true">DB</span><span lang="en">DB Madang</span><span lang="ko">DB 마당</span></a>
+      <nav class="chapnav" aria-label="Labs / 실습">
         <a href="../sqlite/index.html">SQLite CLI</a>
-        <a href="../flask/index.html" aria-current="page">Flask 웹</a>
-        <a href="../index.html#vscode">VS Code 연결</a>
+        <a href="../flask/index.html" aria-current="page"><span lang="en">Flask web</span><span lang="ko">Flask 웹</span></a>
+        <a href="../index.html#vscode"><span lang="en">VS Code</span><span lang="ko">VS Code 연결</span></a>
       </nav>
+      <div class="lang-switch" role="group" aria-label="Language / 언어">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button><button type="button" data-set-lang="ko" aria-pressed="false">한국어</button>
+      </div>
     </div>
   </div>
   <div class="page">
   <header class="page-head">
-    <p class="eyebrow">Python 3.14 · Flask · sqlite3 · 예제 4개 · 단계 42개</p>
-    <h1>Flask 웹 프로그래밍</h1>
-    <p class="lead">Python Lab과 같은 Flask 가상 머신에 sqlite3 셸을 더했습니다. 앱을 web start로 띄우면 터미널 아래의 앱 미리보기 창이 브라우저 역할을 하고, 링크와 폼도 그 안에서 동작합니다. 파일을 고쳐 저장하면 앱이 저절로 다시 시작합니다. <a href="#notes">명령 요약 ↓</a></p>
+    <p class="eyebrow"><span lang="en">Python 3.14 · Flask · sqlite3 · 4 examples · 42 steps</span><span lang="ko">Python 3.14 · Flask · sqlite3 · 예제 4개 · 단계 42개</span></p>
+    <h1><span lang="en">Web Programming with Flask</span><span lang="ko">Flask 웹 프로그래밍</span></h1>
+    <p class="lead"><span lang="en">The same Flask virtual machine as Python Lab, plus the sqlite3 shell. When an app runs (web start), the app preview panel under the terminal plays the browser's role, links and forms included. Save a file and the app restarts by itself.</span><span lang="ko">Python Lab과 같은 Flask 가상 머신에 sqlite3 셸을 더했습니다. 앱을 web start로 띄우면 터미널 아래의 앱 미리보기 창이 브라우저 역할을 하고, 링크와 폼도 그 안에서 동작합니다. 파일을 고쳐 저장하면 앱이 저절로 다시 시작합니다.</span> <a href="#notes"><span lang="en">Reference ↓</span><span lang="ko">명령 요약 ↓</span></a></p>
   </header>
   <main>
     <section class="machine">
       <div class="toolbar">
-        <button id="reset" type="button">재부팅</button>
-        <label class="upload">파일 올리기<input id="upload" type="file" multiple hidden></label>
+        <button id="reset" type="button"><span lang="en">Reboot</span><span lang="ko">재부팅</span></button>
+        <label class="upload"><span lang="en">Upload files</span><span lang="ko">파일 올리기</span><input id="upload" type="file" multiple hidden></label>
         <form id="download-form" class="download">
-          <input id="download-name" type="text" placeholder="/mnt/host/파일 이름" aria-label="받을 파일 이름 (/mnt/host 안)" spellcheck="false" autocomplete="off">
-          <button type="submit">받기</button>
+          <input id="download-name" type="text" placeholder="/mnt/host/file name" aria-label="File to download (in /mnt/host)" spellcheck="false" autocomplete="off">
+          <button type="submit"><span lang="en">Download</span><span lang="ko">받기</span></button>
         </form>
-        <span id="status" role="status">준비 중…</span>
+        <span id="status" role="status"><span lang="en">Loading…</span><span lang="ko">준비 중…</span></span>
       </div>
       <div class="syncbar">
-        <button id="sync-folder" type="button" title="내 컴퓨터의 폴더(VS Code에서 연 폴더)를 ~/vscode로 복사하고, 바뀔 때마다 다시 복사합니다">로컬 폴더 연결</button>
+        <button id="sync-folder" type="button" title="Copy a folder on your computer (the one open in VS Code) to ~/vscode, and again whenever it changes / 내 컴퓨터의 폴더(VS Code에서 연 폴더)를 ~/vscode로 복사하고, 바뀔 때마다 다시 복사합니다"><span lang="en">Connect local folder</span><span lang="ko">로컬 폴더 연결</span></button>
         <input id="sync-input" type="file" webkitdirectory multiple hidden>
-        <button id="sync-stop" type="button" hidden>연결 끊기</button>
-        <span id="sync-status" class="muted" role="status">VS Code에서 연 폴더를 <code>~/vscode</code>로 복사합니다 (저장할 때마다 다시)</span>
+        <button id="sync-stop" type="button" hidden><span lang="en">Disconnect</span><span lang="ko">연결 끊기</span></button>
+        <span id="sync-status" class="muted" role="status"><span lang="en">Copies the folder open in VS Code to <code>~/vscode</code> (again on every save)</span><span lang="ko">VS Code에서 연 폴더를 <code>~/vscode</code>로 복사합니다 (저장할 때마다 다시)</span></span>
       </div>
       <div class="term-window">
         <div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span>student@flask-lab</span></div>
@@ -50,154 +54,154 @@
       </div>
       <section id="preview" class="preview" hidden>
         <form id="preview-form" class="preview-bar">
-          <strong>앱 미리보기</strong>
+          <strong><span lang="en">App preview</span><span lang="ko">앱 미리보기</span></strong>
           <span id="preview-port" class="muted"></span>
-          <input id="preview-path" type="text" value="/" aria-label="주소" spellcheck="false" autocomplete="off">
-          <button type="submit">열기</button>
+          <input id="preview-path" type="text" value="/" aria-label="Path / 주소" spellcheck="false" autocomplete="off">
+          <button type="submit"><span lang="en">Open</span><span lang="ko">열기</span></button>
           <span id="preview-info" class="muted" role="status"></span>
         </form>
-        <iframe id="preview-frame" title="앱 미리보기" sandbox="allow-same-origin allow-forms"></iframe>
+        <iframe id="preview-frame" title="App preview / 앱 미리보기" sandbox="allow-same-origin allow-forms"></iframe>
       </section>
-      <p class="hint">이 페이지의 예제는 모두 한 가상 머신에서 실행합니다. 다른 예제를 고르면 같은 터미널에서 그 디렉터리로 <code>cd</code>하며, 고친 파일은 그대로 남습니다. 편집기는 <code>nano</code>(저장 <kbd>Ctrl</kbd>+<kbd>O</kbd>, 종료 <kbd>Ctrl</kbd>+<kbd>X</kbd>)와 <code>vi</code>입니다. 올린 파일은 <code>/mnt/host</code>에 나타나고, 결과 파일은 <code>cp 파일 /mnt/host/</code> 후 이름을 입력하고 <b>받기</b>를 누르면 내 컴퓨터에 저장됩니다. 새로 고치거나 재부팅하면 처음 상태로 돌아갑니다.</p>
+      <p class="hint"><span lang="en">One machine for the whole page: choosing another example runs <code>cd</code> to its directory in the same terminal, and the files you changed stay as they are. Editors: <code>nano</code> (save <kbd>Ctrl</kbd>+<kbd>O</kbd>, quit <kbd>Ctrl</kbd>+<kbd>X</kbd>) and <code>vi</code>. Uploaded files appear in <code>/mnt/host</code>. To save a result to your computer, run <code>cp file /mnt/host/</code>, type its name in the box above and press <b>Download</b>. Reloading or rebooting returns the machine to its original state.</span><span lang="ko">이 페이지의 예제는 모두 한 가상 머신에서 실행합니다. 다른 예제를 고르면 같은 터미널에서 그 디렉터리로 <code>cd</code>하며, 고친 파일은 그대로 남습니다. 편집기는 <code>nano</code>(저장 <kbd>Ctrl</kbd>+<kbd>O</kbd>, 종료 <kbd>Ctrl</kbd>+<kbd>X</kbd>)와 <code>vi</code>입니다. 올린 파일은 <code>/mnt/host</code>에 나타나고, 결과 파일은 <code>cp 파일 /mnt/host/</code> 후 이름을 입력하고 <b>받기</b>를 누르면 내 컴퓨터에 저장됩니다. 새로 고치거나 재부팅하면 처음 상태로 돌아갑니다.</span></p>
     </section>
     <aside class="guide">
-      <nav class="ex-picker" aria-label="예제">
-        <h2>예제</h2>
+      <nav class="ex-picker" aria-label="Examples / 예제">
+        <h2><span lang="en">Examples</span><span lang="ko">예제</span></h2>
         <div class="ex-buttons">
-          <button type="button" data-pick="flask_hello" aria-pressed="true">가장 작은 앱</button>
-          <button type="button" data-pick="madang_web" aria-pressed="false">마당서점 웹 앱</button>
-          <button type="button" data-pick="my_app" aria-pressed="false">직접 만들기</button>
-          <button type="button" data-pick="vscode" aria-pressed="false">VS Code 연결</button>
+          <button type="button" data-pick="flask_hello" aria-pressed="true"><span lang="en">The smallest app</span><span lang="ko">가장 작은 앱</span></button>
+          <button type="button" data-pick="madang_web" aria-pressed="false"><span lang="en">Bookstore web app</span><span lang="ko">마당서점 웹 앱</span></button>
+          <button type="button" data-pick="my_app" aria-pressed="false"><span lang="en">Build your own</span><span lang="ko">직접 만들기</span></button>
+          <button type="button" data-pick="vscode" aria-pressed="false"><span lang="en">Connect VS Code</span><span lang="ko">VS Code 연결</span></button>
         </div>
       </nav>
       <section class="ex-panel" data-ex="flask_hello" data-dir="flask_hello">
-        <h2>가장 작은 앱 <span class="muted">~/flask_hello</span></h2>
-        <p>가장 작은 Flask 앱입니다(Python Lab에서 복사). 주소(라우트) 두 개가 각각 함수 하나에 연결되고, 쿼리 문자열로 값을 받습니다. 서버를 띄우고 web 명령으로 요청을 보내는 방법을 먼저 익힙니다.</p>
-        <h3>실행 순서</h3>
+        <h2><span lang="en">The smallest app</span><span lang="ko">가장 작은 앱</span> <span class="muted">~/flask_hello</span></h2>
+        <p><span lang="en">The smallest Flask app (copied from Python Lab): two addresses (routes), each connected to one function, and a value read from the query string. Learn how to start a server and send it requests with the web command first.</span><span lang="ko">가장 작은 Flask 앱입니다(Python Lab에서 복사). 주소(라우트) 두 개가 각각 함수 하나에 연결되고, 쿼리 문자열로 값을 받습니다. 서버를 띄우고 web 명령으로 요청을 보내는 방법을 먼저 익힙니다.</span></p>
+        <h3><span lang="en">Steps</span><span lang="ko">실행 순서</span></h3>
         <ol class="steps">
           <li>
-            <div class="cmd"><button type="button" data-cmd="python3 -c 'import importlib.metadata as m, sqlite3; print(&quot;Flask&quot;, m.version(&quot;flask&quot;), &quot;/ sqlite3 module&quot;, sqlite3.sqlite_version)'" title="터미널에서 실행" aria-label="실행: python3 -c 'import importlib.metadata as m, sqlite3; print(&quot;Flask&quot;, m.version(&quot;flask&quot;), &quot;/ sqlite3 module&quot;, sqlite3.sqlite_version)'">▶</button><code><span class="where shell" aria-hidden="true">$</span>python3 -c 'import importlib.metadata as m, sqlite3; print(&quot;Flask&quot;, m.version(&quot;flask&quot;), &quot;/ sqlite3 module&quot;, sqlite3.sqlite_version)'</code></div>
-            <p>Flask는 9p로 처음 import할 때 내려받습니다(몇 초). Python의 sqlite3 모듈과 sqlite3 셸이 모두 들어 있습니다.</p>
+            <div class="cmd"><button type="button" data-cmd="python3 -c 'import importlib.metadata as m, sqlite3; print(&quot;Flask&quot;, m.version(&quot;flask&quot;), &quot;/ sqlite3 module&quot;, sqlite3.sqlite_version)'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: python3 -c 'import importlib.metadata as m, sqlite3; print(&quot;Flask&quot;, m.version(&quot;flask&quot;), &quot;/ sqlite3 module&quot;, sqlite3.sqlite_version)'">▶</button><code><span class="where shell" aria-hidden="true">$</span>python3 -c 'import importlib.metadata as m, sqlite3; print(&quot;Flask&quot;, m.version(&quot;flask&quot;), &quot;/ sqlite3 module&quot;, sqlite3.sqlite_version)'</code></div>
+            <p><span lang="en">Flask comes over 9p and is downloaded on the first import (a few seconds). Both Python's sqlite3 module and the sqlite3 shell are installed.</span><span lang="ko">Flask는 9p로 처음 import할 때 내려받습니다(몇 초). Python의 sqlite3 모듈과 sqlite3 셸이 모두 들어 있습니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web start app.py" title="터미널에서 실행" aria-label="실행: web start app.py">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start app.py</code></div>
-            <p>app.py를 백그라운드 서버로 띄웁니다(5~10초). 준비되면 터미널 아래에 앱 미리보기 창이 열리고 첫 화면이 보입니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web start app.py" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web start app.py">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start app.py</code></div>
+            <p><span lang="en">Starts app.py as a background server (5–10 seconds). When it is ready, the app preview panel opens under the terminal with the first page.</span><span lang="ko">app.py를 백그라운드 서버로 띄웁니다(5~10초). 준비되면 터미널 아래에 앱 미리보기 창이 열리고 첫 화면이 보입니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /" title="터미널에서 실행" aria-label="실행: web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /</code></div>
-            <p>주소 /로 요청을 보냅니다. @app.get(&quot;/&quot;)가 붙은 home()이 돌려준 HTML이 글자로 보입니다. HTTP 200은 성공입니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /</code></div>
+            <p><span lang="en">Sends a request to the address /. The HTML returned by home(), the function marked @app.get(&quot;/&quot;), is shown as text. HTTP 200 means success.</span><span lang="ko">주소 /로 요청을 보냅니다. @app.get(&quot;/&quot;)가 붙은 home()이 돌려준 HTML이 글자로 보입니다. HTTP 200은 성공입니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web show '/hello?name=Mina'" title="터미널에서 실행" aria-label="실행: web show '/hello?name=Mina'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web show '/hello?name=Mina'</code></div>
-            <p>web show는 주소를 미리보기 창에 띄우고, web get은 같은 화면을 터미널에 글자로 보여 줍니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web show '/hello?name=Mina'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web show '/hello?name=Mina'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web show '/hello?name=Mina'</code></div>
+            <p><span lang="en">web show opens the address in the preview panel; web get shows the same page as text in the terminal.</span><span lang="ko">web show는 주소를 미리보기 창에 띄우고, web get은 같은 화면을 터미널에 글자로 보여 줍니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get '/hello?name=Mina'" title="터미널에서 실행" aria-label="실행: web get '/hello?name=Mina'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get '/hello?name=Mina'</code></div>
-            <p>? 뒤의 name=Mina가 쿼리 문자열입니다. hello()가 request.args.get(&quot;name&quot;)으로 읽어 Hello, Mina!를 만듭니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get '/hello?name=Mina'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get '/hello?name=Mina'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get '/hello?name=Mina'</code></div>
+            <p><span lang="en">name=Mina after the ? is the query string. hello() reads it with request.args.get(&quot;name&quot;) and makes Hello, Mina!</span><span lang="ko">? 뒤의 name=Mina가 쿼리 문자열입니다. hello()가 request.args.get(&quot;name&quot;)으로 읽어 Hello, Mina!를 만듭니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /hello" title="터미널에서 실행" aria-label="실행: web get /hello">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /hello</code></div>
-            <p>name이 없으면 get()의 기본값 &quot;world&quot;를 씁니다: Hello, world!</p>
+            <div class="cmd"><button type="button" data-cmd="web get /hello" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /hello">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /hello</code></div>
+            <p><span lang="en">Without name, get() uses its default &quot;world&quot;: Hello, world!</span><span lang="ko">name이 없으면 get()의 기본값 &quot;world&quot;를 씁니다: Hello, world!</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web html '/hello?name=&lt;b&gt;Mina&lt;/b&gt;'" title="터미널에서 실행" aria-label="실행: web html '/hello?name=&lt;b&gt;Mina&lt;/b&gt;'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web html '/hello?name=&lt;b&gt;Mina&lt;/b&gt;'</code></div>
-            <p>web html은 HTML 원문을 보여 줍니다. escape() 덕분에 &lt;b&gt;가 &amp;lt;b&amp;gt;로 바뀌어, 입력한 태그가 실행되지 않고 글자로 표시됩니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web html '/hello?name=&lt;b&gt;Mina&lt;/b&gt;'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web html '/hello?name=&lt;b&gt;Mina&lt;/b&gt;'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web html '/hello?name=&lt;b&gt;Mina&lt;/b&gt;'</code></div>
+            <p><span lang="en">web html shows the raw HTML. Thanks to escape(), &lt;b&gt; became &amp;lt;b&amp;gt;: the tag you typed is shown as text instead of being run.</span><span lang="ko">web html은 HTML 원문을 보여 줍니다. escape() 덕분에 &lt;b&gt;가 &amp;lt;b&amp;gt;로 바뀌어, 입력한 태그가 실행되지 않고 글자로 표시됩니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /nothing" title="터미널에서 실행" aria-label="실행: web get /nothing">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /nothing</code></div>
-            <p>없는 주소는 Flask가 HTTP 404(Not Found)로 답합니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /nothing" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /nothing">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /nothing</code></div>
+            <p><span lang="en">An address that does not exist: Flask answers HTTP 404 (Not Found).</span><span lang="ko">없는 주소는 Flask가 HTTP 404(Not Found)로 답합니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web log" title="터미널에서 실행" aria-label="실행: web log">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log</code></div>
-            <p>서버 로그: 요청마다 주소와 상태 코드(200, 404)가 한 줄씩 남습니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web log" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web log">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log</code></div>
+            <p><span lang="en">The server log: one line per request with its address and status code (200, 404).</span><span lang="ko">서버 로그: 요청마다 주소와 상태 코드(200, 404)가 한 줄씩 남습니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web stop" title="터미널에서 실행" aria-label="실행: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
-            <p>서버를 끕니다. 한 번에 앱 하나만 띄울 수 있으므로 다른 예제로 가기 전에 끕니다(예제를 바꾸면 페이지가 대신 web stop을 입력합니다).</p>
+            <div class="cmd"><button type="button" data-cmd="web stop" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
+            <p><span lang="en">Stops the server. Only one app can run at a time, so stop it before moving on (when you switch examples, the page types web stop for you).</span><span lang="ko">서버를 끕니다. 한 번에 앱 하나만 띄울 수 있으므로 다른 예제로 가기 전에 끕니다(예제를 바꾸면 페이지가 대신 web stop을 입력합니다).</span></p>
           </li>
         </ol>
-        <p class="callout">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</p>
+        <p class="callout"><span lang="en">Flask is downloaded the first time it is used, and loading it inside the emulator takes 5–10 seconds. Wait until the prompt comes back.</span><span lang="ko">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</span></p>
       </section>
       <section class="ex-panel" data-ex="madang_web" data-dir="madang_web" hidden>
-        <h2>마당서점 웹 앱 <span class="muted">~/madang_web</span></h2>
-        <p>SQLite 실습의 마당서점 DB를 쓰는 웹 앱입니다. 요청마다 get_db()가 연결을 열고(row_factory, PRAGMA foreign_keys = ON) 요청이 끝나면 닫습니다. 값은 모두 ? 자리표시자로 넘기고, 주문 추가는 트랜잭션(with db:)과 Post/Redirect/Get으로 처리합니다.</p>
-        <h3>실행 순서</h3>
+        <h2><span lang="en">Bookstore web app</span><span lang="ko">마당서점 웹 앱</span> <span class="muted">~/madang_web</span></h2>
+        <p><span lang="en">A web app on the madang bookstore database of the SQLite lab. For every request get_db() opens a connection (row_factory, PRAGMA foreign_keys = ON), closed when the request ends. Every value goes through a ? placeholder; adding an order uses a transaction (with db:) and Post/Redirect/Get.</span><span lang="ko">SQLite 실습의 마당서점 DB를 쓰는 웹 앱입니다. 요청마다 get_db()가 연결을 열고(row_factory, PRAGMA foreign_keys = ON) 요청이 끝나면 닫습니다. 값은 모두 ? 자리표시자로 넘기고, 주문 추가는 트랜잭션(with db:)과 Post/Redirect/Get으로 처리합니다.</span></p>
+        <h3><span lang="en">Steps</span><span lang="ko">실행 순서</span></h3>
         <ol class="steps">
           <li>
-            <div class="cmd"><button type="button" data-cmd="ls -R" title="터미널에서 실행" aria-label="실행: ls -R">▶</button><code><span class="where shell" aria-hidden="true">$</span>ls -R</code></div>
-            <p>app.py(라우트와 DB 연결), madang.sql(SQLite 실습과 같은 파일), templates/(Jinja 템플릿), static/style.css</p>
+            <div class="cmd"><button type="button" data-cmd="ls -R" title="Run in the terminal / 터미널에서 실행" aria-label="Run: ls -R">▶</button><code><span class="where shell" aria-hidden="true">$</span>ls -R</code></div>
+            <p><span lang="en">app.py (routes and the database connection), madang.sql (the same file as in the SQLite lab), templates/ (Jinja templates), static/style.css</span><span lang="ko">app.py(라우트와 DB 연결), madang.sql(SQLite 실습과 같은 파일), templates/(Jinja 템플릿), static/style.css</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="flask --app app init-db" title="터미널에서 실행" aria-label="실행: flask --app app init-db">▶</button><code><span class="where shell" aria-hidden="true">$</span>flask --app app init-db</code></div>
-            <p>@app.cli.command(&quot;init-db&quot;)로 만든 명령입니다. madang.sql을 실행해 instance/madang.db를 만듭니다: Initialized the database. 다시 실행하면 처음 데이터로 돌아갑니다.</p>
+            <div class="cmd"><button type="button" data-cmd="flask --app app init-db" title="Run in the terminal / 터미널에서 실행" aria-label="Run: flask --app app init-db">▶</button><code><span class="where shell" aria-hidden="true">$</span>flask --app app init-db</code></div>
+            <p><span lang="en">A command made with @app.cli.command(&quot;init-db&quot;). It runs madang.sql and creates instance/madang.db: Initialized the database. Run it again to get the initial data back.</span><span lang="ko">@app.cli.command(&quot;init-db&quot;)로 만든 명령입니다. madang.sql을 실행해 instance/madang.db를 만듭니다: Initialized the database. 다시 실행하면 처음 데이터로 돌아갑니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="sqlite3 instance/madang.db &quot;SELECT COUNT(*) AS 도서 FROM Book&quot;" title="터미널에서 실행" aria-label="실행: sqlite3 instance/madang.db &quot;SELECT COUNT(*) AS 도서 FROM Book&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>sqlite3 instance/madang.db &quot;SELECT COUNT(*) AS 도서 FROM Book&quot;</code></div>
-            <p>앱이 쓰는 DB를 sqlite3 셸로 직접 확인합니다: 도서 10.</p>
+            <div class="cmd"><button type="button" data-cmd="sqlite3 instance/madang.db &quot;SELECT COUNT(*) AS 도서 FROM Book&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: sqlite3 instance/madang.db &quot;SELECT COUNT(*) AS 도서 FROM Book&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>sqlite3 instance/madang.db &quot;SELECT COUNT(*) AS 도서 FROM Book&quot;</code></div>
+            <p><span lang="en">Checks the app's database directly with the sqlite3 shell: 도서 (books) 10.</span><span lang="ko">앱이 쓰는 DB를 sqlite3 셸로 직접 확인합니다: 도서 10.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web start" title="터미널에서 실행" aria-label="실행: web start">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start</code></div>
-            <p>포트 5050에서 서버를 띄웁니다. 미리보기 창에서 도서·고객·주문 추가·통계 메뉴를 눌러 보세요.</p>
+            <div class="cmd"><button type="button" data-cmd="web start" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web start">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start</code></div>
+            <p><span lang="en">Starts the server on port 5050. Try the menus in the preview panel: 도서 (books), 고객 (customers), 주문 추가 (new order), 통계 (statistics).</span><span lang="ko">포트 5050에서 서버를 띄웁니다. 미리보기 창에서 도서·고객·주문 추가·통계 메뉴를 눌러 보세요.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /" title="터미널에서 실행" aria-label="실행: web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /</code></div>
-            <p>도서 10권 · 고객 5명 · 주문 10건과 최근 주문 5건. 세 테이블을 JOIN한 결과입니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /</code></div>
+            <p><span lang="en">10 books, 5 customers, 10 orders and the 5 latest orders: the result of joining three tables.</span><span lang="ko">도서 10권 · 고객 5명 · 주문 10건과 최근 주문 5건. 세 테이블을 JOIN한 결과입니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get '/books?q=축구&amp;sort=price'" title="터미널에서 실행" aria-label="실행: web get '/books?q=축구&amp;sort=price'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get '/books?q=축구&amp;sort=price'</code></div>
-            <p>검색어는 LIKE ?로, 정렬은 SORTS 표(화이트리스트)로 SQL에 들어갑니다. 축구 도서 3권이 비싼 순으로 나옵니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get '/books?q=축구&amp;sort=price'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get '/books?q=축구&amp;sort=price'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get '/books?q=축구&amp;sort=price'</code></div>
+            <p><span lang="en">The search word goes into the SQL through LIKE ?, the sort order through the SORTS table (a whitelist). The 3 soccer books, most expensive first.</span><span lang="ko">검색어는 LIKE ?로, 정렬은 SORTS 표(화이트리스트)로 SQL에 들어갑니다. 축구 도서 3권이 비싼 순으로 나옵니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web show /customers" title="터미널에서 실행" aria-label="실행: web show /customers">▶</button><code><span class="where shell" aria-hidden="true">$</span>web show /customers</code></div>
-            <p>LEFT JOIN + GROUP BY: 주문이 없는 박세리도 0건, 0원으로 나옵니다. 이름을 누르면 그 고객의 주문 화면으로 갑니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web show /customers" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web show /customers">▶</button><code><span class="where shell" aria-hidden="true">$</span>web show /customers</code></div>
+            <p><span lang="en">LEFT JOIN + GROUP BY: 박세리, who has no orders, shows 0 orders and 0 won. Click a name to see that customer's orders.</span><span lang="ko">LEFT JOIN + GROUP BY: 주문이 없는 박세리도 0건, 0원으로 나옵니다. 이름을 누르면 그 고객의 주문 화면으로 갑니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /customers/1" title="터미널에서 실행" aria-label="실행: web get /customers/1">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /customers/1</code></div>
-            <p>/customers/&lt;int:custid&gt;: 주소의 1이 custid 인자로 들어옵니다. 박지성의 주문 3건, 합계 39,000원.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /customers/1" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /customers/1">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /customers/1</code></div>
+            <p><span lang="en">/customers/&lt;int:custid&gt;: the 1 in the address arrives as the custid argument. 박지성's 3 orders, 39,000 won in total.</span><span lang="ko">/customers/&lt;int:custid&gt;: 주소의 1이 custid 인자로 들어옵니다. 박지성의 주문 3건, 합계 39,000원.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web post /orders/new 'custid=5&amp;bookid=4&amp;saleprice=33000&amp;orderdate=2014-07-11'" title="터미널에서 실행" aria-label="실행: web post /orders/new 'custid=5&amp;bookid=4&amp;saleprice=33000&amp;orderdate=2014-07-11'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /orders/new 'custid=5&amp;bookid=4&amp;saleprice=33000&amp;orderdate=2014-07-11'</code></div>
-            <p>주문 추가 폼을 제출한 것과 같습니다. INSERT 후 303 리다이렉트로 박세리의 화면으로 갑니다: 주문 1건 · 합계 33,000원. 미리보기 창의 주문 추가 메뉴로 해도 됩니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web post /orders/new 'custid=5&amp;bookid=4&amp;saleprice=33000&amp;orderdate=2014-07-11'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web post /orders/new 'custid=5&amp;bookid=4&amp;saleprice=33000&amp;orderdate=2014-07-11'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /orders/new 'custid=5&amp;bookid=4&amp;saleprice=33000&amp;orderdate=2014-07-11'</code></div>
+            <p><span lang="en">The same as submitting the new-order form. After the INSERT a 303 redirect leads to 박세리's page: 1 order, 33,000 won. The new-order menu in the preview panel does the same.</span><span lang="ko">주문 추가 폼을 제출한 것과 같습니다. INSERT 후 303 리다이렉트로 박세리의 화면으로 갑니다: 주문 1건 · 합계 33,000원. 미리보기 창의 주문 추가 메뉴로 해도 됩니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="sqlite3 instance/madang.db &quot;SELECT * FROM Orders WHERE custid = 5&quot;" title="터미널에서 실행" aria-label="실행: sqlite3 instance/madang.db &quot;SELECT * FROM Orders WHERE custid = 5&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>sqlite3 instance/madang.db &quot;SELECT * FROM Orders WHERE custid = 5&quot;</code></div>
-            <p>웹에서 넣은 주문이 DB에 저장되었습니다. orderid 11은 INTEGER PRIMARY KEY가 자동으로 매긴 번호입니다.</p>
+            <div class="cmd"><button type="button" data-cmd="sqlite3 instance/madang.db &quot;SELECT * FROM Orders WHERE custid = 5&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: sqlite3 instance/madang.db &quot;SELECT * FROM Orders WHERE custid = 5&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>sqlite3 instance/madang.db &quot;SELECT * FROM Orders WHERE custid = 5&quot;</code></div>
+            <p><span lang="en">The order entered on the web is in the database. orderid 11 was numbered by INTEGER PRIMARY KEY.</span><span lang="ko">웹에서 넣은 주문이 DB에 저장되었습니다. orderid 11은 INTEGER PRIMARY KEY가 자동으로 매긴 번호입니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web post /orders/new 'custid=9&amp;bookid=4&amp;saleprice=33000'" title="터미널에서 실행" aria-label="실행: web post /orders/new 'custid=9&amp;bookid=4&amp;saleprice=33000'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /orders/new 'custid=9&amp;bookid=4&amp;saleprice=33000'</code></div>
-            <p>없는 고객(9번): get_db()가 외래 키 검사를 켜 두었으므로 FOREIGN KEY constraint failed. 앱은 HTTP 400과 오류 메시지를 보여 줍니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web post /orders/new 'custid=9&amp;bookid=4&amp;saleprice=33000'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web post /orders/new 'custid=9&amp;bookid=4&amp;saleprice=33000'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /orders/new 'custid=9&amp;bookid=4&amp;saleprice=33000'</code></div>
+            <p><span lang="en">A customer that does not exist (no. 9): get_db() turned the foreign-key check on, so FOREIGN KEY constraint failed. The app answers HTTP 400 with the error message.</span><span lang="ko">없는 고객(9번): get_db()가 외래 키 검사를 켜 두었으므로 FOREIGN KEY constraint failed. 앱은 HTTP 400과 오류 메시지를 보여 줍니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get &quot;/books?q=' OR 1=1 --&quot;" title="터미널에서 실행" aria-label="실행: web get &quot;/books?q=' OR 1=1 --&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get &quot;/books?q=' OR 1=1 --&quot;</code></div>
-            <p>SQL 인젝션 시도: 입력은 ? 로 값으로만 전달되므로 그런 이름의 도서가 없어 0권입니다. f-string으로 SQL에 붙였다면 모든 도서가 나왔을 것입니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get &quot;/books?q=' OR 1=1 --&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get &quot;/books?q=' OR 1=1 --&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get &quot;/books?q=' OR 1=1 --&quot;</code></div>
+            <p><span lang="en">An SQL injection attempt: the input reaches the SQL only as a value through ?, and no book has that name, so 0 books. Pasted into the SQL with an f-string, it would have listed every book.</span><span lang="ko">SQL 인젝션 시도: 입력은 ? 로 값으로만 전달되므로 그런 이름의 도서가 없어 0권입니다. f-string으로 SQL에 붙였다면 모든 도서가 나왔을 것입니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /api/books" title="터미널에서 실행" aria-label="실행: web get /api/books">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /api/books</code></div>
-            <p>jsonify()가 돌려주는 JSON. sqlite3.Row를 dict로 바꿔 그대로 내보냅니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /api/books" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /api/books">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /api/books</code></div>
+            <p><span lang="en">JSON returned by jsonify(): the sqlite3.Row objects turned into dicts.</span><span lang="ko">jsonify()가 돌려주는 JSON. sqlite3.Row를 dict로 바꿔 그대로 내보냅니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /stats" title="터미널에서 실행" aria-label="실행: web get /stats">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /stats</code></div>
-            <p>출판사별 판매: COUNT, SUM, AVG와 LEFT JOIN. 방금 넣은 주문(골프 바이블 33,000원)으로 대한미디어가 54,000원이 되어 맨 위로 올라갑니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /stats" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /stats">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /stats</code></div>
+            <p><span lang="en">Sales per publisher: COUNT, SUM, AVG and LEFT JOIN. The order just added (골프 바이블, 33,000 won) brings 대한미디어 to 54,000 won, now at the top.</span><span lang="ko">출판사별 판매: COUNT, SUM, AVG와 LEFT JOIN. 방금 넣은 주문(골프 바이블 33,000원)으로 대한미디어가 54,000원이 되어 맨 위로 올라갑니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web log" title="터미널에서 실행" aria-label="실행: web log">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log</code></div>
-            <p>요청마다 한 줄: POST /orders/new 303(성공) 다음 GET /customers/5 200, 실패한 POST는 400.</p>
+            <div class="cmd"><button type="button" data-cmd="web log" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web log">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log</code></div>
+            <p><span lang="en">One line per request: POST /orders/new 303 (success) followed by GET /customers/5 200; the failed POST is 400.</span><span lang="ko">요청마다 한 줄: POST /orders/new 303(성공) 다음 GET /customers/5 200, 실패한 POST는 400.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web stop" title="터미널에서 실행" aria-label="실행: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
-            <p>서버를 끕니다. DB를 처음 데이터로 돌리려면 flask --app app init-db를 다시 실행합니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web stop" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
+            <p><span lang="en">Stops the server. To get the initial data back, run flask --app app init-db again.</span><span lang="ko">서버를 끕니다. DB를 처음 데이터로 돌리려면 flask --app app init-db를 다시 실행합니다.</span></p>
           </li>
         </ol>
-        <p class="callout">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</p>
+        <p class="callout"><span lang="en">Flask is downloaded the first time it is used, and loading it inside the emulator takes 5–10 seconds. Wait until the prompt comes back.</span><span lang="ko">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</span></p>
       </section>
       <section class="ex-panel" data-ex="my_app" data-dir="my_app" hidden>
-        <h2>직접 만들기 <span class="muted">~/my_app</span></h2>
-        <p>빈 폴더에서 Flask + sqlite3 앱을 처음부터 만듭니다. 서버를 켜 둔 채로 코드를 고치면 web이 알아채고 앱을 다시 시작합니다. 일부러 문법 오류를 넣어 오류 화면도 확인합니다.</p>
-        <h3>실행 순서</h3>
+        <h2><span lang="en">Build your own</span><span lang="ko">직접 만들기</span> <span class="muted">~/my_app</span></h2>
+        <p><span lang="en">Build a Flask + sqlite3 app from scratch in an empty folder. Change the code while the server runs: web notices and restarts the app. A deliberate syntax error shows the error display too.</span><span lang="ko">빈 폴더에서 Flask + sqlite3 앱을 처음부터 만듭니다. 서버를 켜 둔 채로 코드를 고치면 web이 알아채고 앱을 다시 시작합니다. 일부러 문법 오류를 넣어 오류 화면도 확인합니다.</span></p>
+        <h3><span lang="en">Steps</span><span lang="ko">실행 순서</span></h3>
         <ol class="steps">
           <li>
-            <div class="cmd"><button type="button" data-cmd="cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql &amp;&amp; ls" title="터미널에서 실행" aria-label="실행: cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql &amp;&amp; ls">▶</button><code><span class="where shell" aria-hidden="true">$</span>cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql &amp;&amp; ls</code></div>
-            <p>이 앱이 쓸 DB를 sqlite3 셸로 만듭니다.</p>
+            <div class="cmd"><button type="button" data-cmd="cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql &amp;&amp; ls" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql &amp;&amp; ls">▶</button><code><span class="where shell" aria-hidden="true">$</span>cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql &amp;&amp; ls</code></div>
+            <p><span lang="en">Creates this app's database with the sqlite3 shell.</span><span lang="ko">이 앱이 쓸 DB를 sqlite3 셸로 만듭니다.</span></p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="cat &gt; app.py &lt;&lt;'EOF'
@@ -244,7 +248,7 @@ def publisher(name):
 if __name__ == &quot;__main__&quot;:
     app.run(host=&quot;127.0.0.1&quot;, port=8000)
 EOF
-wc -l app.py" title="터미널에서 실행" aria-label="실행: cat &gt; app.py &lt;&lt;'EOF'
+wc -l app.py" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cat &gt; app.py &lt;&lt;'EOF'
 import sqlite3
 
 from flask import Flask, render_template_string
@@ -333,94 +337,94 @@ if __name__ == &quot;__main__&quot;:
     app.run(host=&quot;127.0.0.1&quot;, port=8000)
 EOF
 wc -l app.py</code></div>
-            <p>app.py를 만듭니다. 라우트 두 개, 질의 함수 하나, 템플릿 문자열 두 개입니다. 아래 소스 목록에 app.py가 없으니 cat app.py로 읽거나 nano app.py로 엽니다.</p>
+            <p><span lang="en">Creates app.py: two routes, one query function and two template strings. It is not in the source listing below; read it with cat app.py or open it with nano app.py.</span><span lang="ko">app.py를 만듭니다. 라우트 두 개, 질의 함수 하나, 템플릿 문자열 두 개입니다. 아래 소스 목록에 app.py가 없으니 cat app.py로 읽거나 nano app.py로 엽니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web start app.py" title="터미널에서 실행" aria-label="실행: web start app.py">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start app.py</code></div>
-            <p>포트 8000에서 서버를 띄웁니다. 미리보기 창에서 출판사 이름을 누르면 /publisher/굿스포츠처럼 주소의 일부가 name 인자가 됩니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web start app.py" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web start app.py">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start app.py</code></div>
+            <p><span lang="en">Starts the server on port 8000. Click a publisher in the preview panel: part of the address, as in /publisher/굿스포츠, becomes the name argument.</span><span lang="ko">포트 8000에서 서버를 띄웁니다. 미리보기 창에서 출판사 이름을 누르면 /publisher/굿스포츠처럼 주소의 일부가 name 인자가 됩니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /" title="터미널에서 실행" aria-label="실행: web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /</code></div>
-            <p>굿스포츠 3권, 대한미디어 2권, 이상미디어 2권 … (권수 내림차순, 같으면 이름순)</p>
+            <div class="cmd"><button type="button" data-cmd="web get /" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /</code></div>
+            <p><span lang="en">굿스포츠 3 books, 대한미디어 2, 이상미디어 2 … (most books first, then by name)</span><span lang="ko">굿스포츠 3권, 대한미디어 2권, 이상미디어 2권 … (권수 내림차순, 같으면 이름순)</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web get /publisher/굿스포츠" title="터미널에서 실행" aria-label="실행: web get /publisher/굿스포츠">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /publisher/굿스포츠</code></div>
-            <p>굿스포츠 도서가 싼 순서로: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원.</p>
+            <div class="cmd"><button type="button" data-cmd="web get /publisher/굿스포츠" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /publisher/굿스포츠">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /publisher/굿스포츠</code></div>
+            <p><span lang="en">The 굿스포츠 books, cheapest first: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원.</span><span lang="ko">굿스포츠 도서가 싼 순서로: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원.</span></p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="sed -i 's/ORDER BY price&quot;/ORDER BY price DESC&quot;/' app.py; sleep 3
-web get /publisher/굿스포츠" title="터미널에서 실행" aria-label="실행: sed -i 's/ORDER BY price&quot;/ORDER BY price DESC&quot;/' app.py; sleep 3
+web get /publisher/굿스포츠" title="Run in the terminal / 터미널에서 실행" aria-label="Run: sed -i 's/ORDER BY price&quot;/ORDER BY price DESC&quot;/' app.py; sleep 3
 web get /publisher/굿스포츠">▶</button><code><span class="where shell" aria-hidden="true">$</span>sed -i 's/ORDER BY price&quot;/ORDER BY price DESC&quot;/' app.py; sleep 3
 web get /publisher/굿스포츠</code></div>
-            <p>서버를 켠 채로 코드를 고쳤습니다(nano로 저장해도 같습니다). web이 1초 안에 알아채고 앱을 다시 시작하므로, 이제 비싼 순서로 나옵니다. 미리보기 창도 저절로 다시 그려집니다.</p>
+            <p><span lang="en">The code changed while the server runs (saving in nano is the same). web notices within a second and restarts the app, so the books now come most expensive first. The preview panel redraws by itself.</span><span lang="ko">서버를 켠 채로 코드를 고쳤습니다(nano로 저장해도 같습니다). web이 1초 안에 알아채고 앱을 다시 시작하므로, 이제 비싼 순서로 나옵니다. 미리보기 창도 저절로 다시 그려집니다.</span></p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="sed -i 's/^def home():/def home()/' app.py; sleep 3
-web get /" title="터미널에서 실행" aria-label="실행: sed -i 's/^def home():/def home()/' app.py; sleep 3
+web get /" title="Run in the terminal / 터미널에서 실행" aria-label="Run: sed -i 's/^def home():/def home()/' app.py; sleep 3
 web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>sed -i 's/^def home():/def home()/' app.py; sleep 3
 web get /</code></div>
-            <p>일부러 콜론(:)을 지웠습니다. 앱이 시작하지 못하므로 web get은 오류를 알리고, 미리보기 창에는 오류 로그가 빨간 글씨로 나옵니다.</p>
+            <p><span lang="en">The colon (:) is removed on purpose. The app cannot start, so web get reports the error and the preview panel shows the error log in red.</span><span lang="ko">일부러 콜론(:)을 지웠습니다. 앱이 시작하지 못하므로 web get은 오류를 알리고, 미리보기 창에는 오류 로그가 빨간 글씨로 나옵니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web log | tail -n 5" title="터미널에서 실행" aria-label="실행: web log | tail -n 5">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log | tail -n 5</code></div>
-            <p>SyntaxError: expected ':'와 줄 번호. 오류의 위치는 마지막 몇 줄에서 찾습니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web log | tail -n 5" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web log | tail -n 5">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log | tail -n 5</code></div>
+            <p><span lang="en">SyntaxError: expected ':' with its line number. Look for the cause in the last few lines.</span><span lang="ko">SyntaxError: expected ':'와 줄 번호. 오류의 위치는 마지막 몇 줄에서 찾습니다.</span></p>
           </li>
           <li>
             <div class="cmd"><button type="button" data-cmd="sed -i 's/^def home()$/def home():/' app.py; sleep 3
-web get /" title="터미널에서 실행" aria-label="실행: sed -i 's/^def home()$/def home():/' app.py; sleep 3
+web get /" title="Run in the terminal / 터미널에서 실행" aria-label="Run: sed -i 's/^def home()$/def home():/' app.py; sleep 3
 web get /">▶</button><code><span class="where shell" aria-hidden="true">$</span>sed -i 's/^def home()$/def home():/' app.py; sleep 3
 web get /</code></div>
-            <p>고쳐 저장하면 다시 시작해 HTTP 200이 나옵니다. web start를 다시 할 필요가 없습니다.</p>
+            <p><span lang="en">Fixed and saved, the app restarts and answers HTTP 200. No need to web start again.</span><span lang="ko">고쳐 저장하면 다시 시작해 HTTP 200이 나옵니다. web start를 다시 할 필요가 없습니다.</span></p>
           </li>
           <li class="manual">
-            <div class="cmd"><button type="button" data-cmd="nano app.py" title="터미널에서 실행" aria-label="실행: nano app.py">▶</button><code><span class="where shell" aria-hidden="true">$</span>nano app.py</code></div>
-            <p>직접 라우트를 하나 더해 보세요. 예: @app.get(&quot;/customers&quot;)에서 SELECT name, address FROM Customer 결과를 보여 주기. if __name__ == &quot;__main__&quot;: 줄보다 위에 써야 합니다. 저장(Ctrl+O)하면 앱이 다시 시작합니다.</p>
+            <div class="cmd"><button type="button" data-cmd="nano app.py" title="Run in the terminal / 터미널에서 실행" aria-label="Run: nano app.py">▶</button><code><span class="where shell" aria-hidden="true">$</span>nano app.py</code></div>
+            <p><span lang="en">Add a route yourself. For example @app.get(&quot;/customers&quot;) showing SELECT name, address FROM Customer. Write it above the if __name__ == &quot;__main__&quot;: line. Saving (Ctrl+O) restarts the app.</span><span lang="ko">직접 라우트를 하나 더해 보세요. 예: @app.get(&quot;/customers&quot;)에서 SELECT name, address FROM Customer 결과를 보여 주기. if __name__ == &quot;__main__&quot;: 줄보다 위에 써야 합니다. 저장(Ctrl+O)하면 앱이 다시 시작합니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web stop" title="터미널에서 실행" aria-label="실행: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
-            <p>서버를 끕니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web stop" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
+            <p><span lang="en">Stops the server.</span><span lang="ko">서버를 끕니다.</span></p>
           </li>
         </ol>
-        <p class="callout">직접 입력하거나 페이지 밖에서 해야 하는 단계가 있습니다. 터미널을 클릭한 뒤 입력하세요 (중단: <kbd>Ctrl</kbd>+<kbd>C</kbd>).</p>
-        <p class="callout">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</p>
+        <p class="callout"><span lang="en">Some steps need your own typing, or happen outside the page. Click the terminal and type (stop: <kbd>Ctrl</kbd>+<kbd>C</kbd>).</span><span lang="ko">직접 입력하거나 페이지 밖에서 해야 하는 단계가 있습니다. 터미널을 클릭한 뒤 입력하세요 (중단: <kbd>Ctrl</kbd>+<kbd>C</kbd>).</span></p>
+        <p class="callout"><span lang="en">Flask is downloaded the first time it is used, and loading it inside the emulator takes 5–10 seconds. Wait until the prompt comes back.</span><span lang="ko">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</span></p>
       </section>
       <section class="ex-panel" data-ex="vscode" data-dir="vscode" hidden>
-        <h2>VS Code 연결 <span class="muted">~/vscode</span></h2>
-        <p>내 컴퓨터의 VS Code에서 고친 코드를 이 가상 머신의 Flask로 바로 실행합니다. ① 아래의 madang_web.zip을 받아 풀고 VS Code로 엽니다. ② 터미널 위의 [로컬 폴더 연결]을 눌러 그 폴더를 고릅니다. ③ 폴더의 파일이 ~/vscode로 복사됩니다. ④ 서버를 띄운 뒤 VS Code에서 저장하면 1~2초 안에 복사되고 앱이 다시 시작합니다.</p>
-        <p class="download-zip"><a class="btn primary" href="../downloads/madang_web.zip" download>madang_web.zip 받기</a> <span class="muted">예제 폴더 (VS Code로 열기)</span></p>
-        <h3>실행 순서</h3>
+        <h2><span lang="en">Connect VS Code</span><span lang="ko">VS Code 연결</span> <span class="muted">~/vscode</span></h2>
+        <p><span lang="en">Run code edited in VS Code on your computer directly in this virtual machine's Flask. ① Download madang_web.zip below, unzip it and open it in VS Code. ② Press [Connect local folder] above the terminal and choose that folder. ③ Its files are copied to ~/vscode. ④ Start the server; every save in VS Code is copied within 1–2 seconds and the app restarts.</span><span lang="ko">내 컴퓨터의 VS Code에서 고친 코드를 이 가상 머신의 Flask로 바로 실행합니다. ① 아래의 madang_web.zip을 받아 풀고 VS Code로 엽니다. ② 터미널 위의 [로컬 폴더 연결]을 눌러 그 폴더를 고릅니다. ③ 폴더의 파일이 ~/vscode로 복사됩니다. ④ 서버를 띄운 뒤 VS Code에서 저장하면 1~2초 안에 복사되고 앱이 다시 시작합니다.</span></p>
+        <p class="download-zip"><a class="btn primary" href="../downloads/madang_web.zip" download><span lang="en">Download madang_web.zip</span><span lang="ko">madang_web.zip 받기</span></a> <span class="muted"><span lang="en">the example folder, to open in VS Code</span><span lang="ko">예제 폴더 (VS Code로 열기)</span></span></p>
+        <h3><span lang="en">Steps</span><span lang="ko">실행 순서</span></h3>
         <ol class="steps">
           <li>
-            <div class="cmd"><button type="button" data-cmd="ls -la ~/vscode" title="터미널에서 실행" aria-label="실행: ls -la ~/vscode">▶</button><code><span class="where shell" aria-hidden="true">$</span>ls -la ~/vscode</code></div>
-            <p>연결한 폴더의 파일(app.py, madang.sql, templates/ …)이 보입니다. 아직 연결하지 않았으면 비어 있습니다.</p>
+            <div class="cmd"><button type="button" data-cmd="ls -la ~/vscode" title="Run in the terminal / 터미널에서 실행" aria-label="Run: ls -la ~/vscode">▶</button><code><span class="where shell" aria-hidden="true">$</span>ls -la ~/vscode</code></div>
+            <p><span lang="en">The files of the connected folder (app.py, madang.sql, templates/ …). Empty if no folder is connected yet.</span><span lang="ko">연결한 폴더의 파일(app.py, madang.sql, templates/ …)이 보입니다. 아직 연결하지 않았으면 비어 있습니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="cd ~/vscode &amp;&amp; flask --app app init-db" title="터미널에서 실행" aria-label="실행: cd ~/vscode &amp;&amp; flask --app app init-db">▶</button><code><span class="where shell" aria-hidden="true">$</span>cd ~/vscode &amp;&amp; flask --app app init-db</code></div>
-            <p>이 폴더 안에 instance/madang.db를 만듭니다. instance/ 폴더는 내 컴퓨터에서 복사해 오지 않으므로 VM의 DB가 덮어써지지 않습니다.</p>
+            <div class="cmd"><button type="button" data-cmd="cd ~/vscode &amp;&amp; flask --app app init-db" title="Run in the terminal / 터미널에서 실행" aria-label="Run: cd ~/vscode &amp;&amp; flask --app app init-db">▶</button><code><span class="where shell" aria-hidden="true">$</span>cd ~/vscode &amp;&amp; flask --app app init-db</code></div>
+            <p><span lang="en">Creates instance/madang.db in this folder. The instance/ folder is never copied from your computer, so the VM's database is not overwritten.</span><span lang="ko">이 폴더 안에 instance/madang.db를 만듭니다. instance/ 폴더는 내 컴퓨터에서 복사해 오지 않으므로 VM의 DB가 덮어써지지 않습니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web start" title="터미널에서 실행" aria-label="실행: web start">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start</code></div>
-            <p>미리보기 창이 열립니다. 이제 VS Code에서 templates/index.html의 제목 등을 고쳐 저장해 보세요.</p>
+            <div class="cmd"><button type="button" data-cmd="web start" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web start">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start</code></div>
+            <p><span lang="en">The preview panel opens. Now change, say, the title in templates/index.html in VS Code and save.</span><span lang="ko">미리보기 창이 열립니다. 이제 VS Code에서 templates/index.html의 제목 등을 고쳐 저장해 보세요.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web log | tail -n 3" title="터미널에서 실행" aria-label="실행: web log | tail -n 3">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log | tail -n 3</code></div>
-            <p>--- templates/index.html changed: restarting app.py --- 처럼 다시 시작한 기록이 보입니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web log | tail -n 3" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web log | tail -n 3">▶</button><code><span class="where shell" aria-hidden="true">$</span>web log | tail -n 3</code></div>
+            <p><span lang="en">A line like --- templates/index.html changed: restarting app.py --- records the restart.</span><span lang="ko">--- templates/index.html changed: restarting app.py --- 처럼 다시 시작한 기록이 보입니다.</span></p>
           </li>
           <li>
-            <div class="cmd"><button type="button" data-cmd="web stop" title="터미널에서 실행" aria-label="실행: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
-            <p>서버를 끕니다.</p>
+            <div class="cmd"><button type="button" data-cmd="web stop" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
+            <p><span lang="en">Stops the server.</span><span lang="ko">서버를 끕니다.</span></p>
           </li>
         </ol>
-        <p class="callout">직접 입력하거나 페이지 밖에서 해야 하는 단계가 있습니다. 터미널을 클릭한 뒤 입력하세요 (중단: <kbd>Ctrl</kbd>+<kbd>C</kbd>).</p>
-        <p class="callout">폴더를 계속 지켜보는 연결은 Chrome·Edge에서 됩니다(File System Access API). Safari·Firefox에서는 폴더를 한 번 올리는 방식이라, 고친 뒤 [로컬 폴더 연결]을 다시 누릅니다. 복사는 내 컴퓨터 → VM 한 방향이며 .git, .venv, __pycache__, instance 폴더는 건너뜁니다. VS Code의 Remote-SSH로 직접 접속하는 방식은 이 가상 머신에서 쓸 수 없습니다(아래 'VS Code를 연결할 수 있나요?').</p>
+        <p class="callout"><span lang="en">Some steps need your own typing, or happen outside the page. Click the terminal and type (stop: <kbd>Ctrl</kbd>+<kbd>C</kbd>).</span><span lang="ko">직접 입력하거나 페이지 밖에서 해야 하는 단계가 있습니다. 터미널을 클릭한 뒤 입력하세요 (중단: <kbd>Ctrl</kbd>+<kbd>C</kbd>).</span></p>
+        <p class="callout"><span lang="en">Watching the folder continuously works in Chrome and Edge (File System Access API). Safari and Firefox upload the folder once, so press [Connect local folder] again after editing. Copies go one way, from your computer to the VM, skipping the .git, .venv, __pycache__ and instance folders. Connecting with VS Code's Remote-SSH does not work with this virtual machine (see 'Can VS Code connect?' below).</span><span lang="ko">폴더를 계속 지켜보는 연결은 Chrome·Edge에서 됩니다(File System Access API). Safari·Firefox에서는 폴더를 한 번 올리는 방식이라, 고친 뒤 [로컬 폴더 연결]을 다시 누릅니다. 복사는 내 컴퓨터 → VM 한 방향이며 .git, .venv, __pycache__, instance 폴더는 건너뜁니다. VS Code의 Remote-SSH로 직접 접속하는 방식은 이 가상 머신에서 쓸 수 없습니다(아래 'VS Code를 연결할 수 있나요?').</span></p>
       </section>
     </aside>
   </main>
   <section class="sources">
-    <h2>소스</h2>
+    <h2><span lang="en">Source</span><span lang="ko">소스</span></h2>
     <div class="ex-sources" data-ex="flask_hello">
     <details class="source" open data-path="/home/student/flask_hello/app.py">
-      <summary>flask_hello/app.py <span class="muted src-lines">21줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>flask_hello/app.py <span class="muted src-lines"><span lang="en">21 lines</span><span lang="ko">21줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">&quot;&quot;&quot;The smallest Flask app: two routes.  Run: web start app.py&quot;&quot;&quot;</span>
 <span class="ln">from flask import Flask, request</span>
 <span class="ln">from markupsafe import escape</span>
@@ -446,7 +450,7 @@ web get /</code></div>
     </div>
     <div class="ex-sources" data-ex="madang_web" hidden>
     <details class="source" open data-path="/home/student/madang_web/app.py">
-      <summary>madang_web/app.py <span class="muted src-lines">214줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/app.py <span class="muted src-lines"><span lang="en">214 lines</span><span lang="ko">214줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">&quot;&quot;&quot;마당서점 웹 앱 — Flask + SQLite (표준 라이브러리 sqlite3)</span>
 <span class="ln"> </span>
 <span class="ln">    flask --app app init-db     madang.sql로 instance/madang.db를 새로 만든다</span>
@@ -663,7 +667,7 @@ web get /</code></div>
 <span class="ln">    app.run(host=&quot;127.0.0.1&quot;, port=5050)</span></code></pre>
     </details>
     <details class="source" data-path="/home/student/madang_web/templates/base.html">
-      <summary>madang_web/templates/base.html <span class="muted src-lines">24줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/templates/base.html <span class="muted src-lines"><span lang="en">24 lines</span><span lang="ko">24줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">&lt;!doctype html&gt;</span>
 <span class="ln">&lt;html lang=&quot;ko&quot;&gt;</span>
 <span class="ln">&lt;head&gt;</span>
@@ -690,7 +694,7 @@ web get /</code></div>
 <span class="ln">&lt;/html&gt;</span></code></pre>
     </details>
     <details class="source" data-path="/home/student/madang_web/templates/books.html">
-      <summary>madang_web/templates/books.html <span class="muted src-lines">30줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/templates/books.html <span class="muted src-lines"><span lang="en">30 lines</span><span lang="ko">30줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">{% extends &quot;base.html&quot; %}</span>
 <span class="ln">{% block title %}도서 · 마당서점{% endblock %}</span>
 <span class="ln">{% block content %}</span>
@@ -723,7 +727,7 @@ web get /</code></div>
 <span class="ln">{% endblock %}</span></code></pre>
     </details>
     <details class="source" data-path="/home/student/madang_web/templates/order_form.html">
-      <summary>madang_web/templates/order_form.html <span class="muted src-lines">32줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/templates/order_form.html <span class="muted src-lines"><span lang="en">32 lines</span><span lang="ko">32줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">{% extends &quot;base.html&quot; %}</span>
 <span class="ln">{% block title %}주문 추가 · 마당서점{% endblock %}</span>
 <span class="ln">{% block content %}</span>
@@ -758,7 +762,7 @@ web get /</code></div>
 <span class="ln">{% endblock %}</span></code></pre>
     </details>
     <details class="source" data-path="/home/student/madang_web/madang.sql">
-      <summary>madang_web/madang.sql <span class="muted src-lines">81줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/madang.sql <span class="muted src-lines"><span lang="en">81 lines</span><span lang="ko">81줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">-- 마당서점(madang) 예제 데이터베이스 — SQLite용</span>
 <span class="ln">--</span>
 <span class="ln">-- 도서(Book), 고객(Customer), 주문(Orders), 수입도서(Imported_Book) 네 테이블.</span>
@@ -842,7 +846,7 @@ web get /</code></div>
 <span class="ln">COMMIT;</span></code></pre>
     </details>
     <details class="source" data-path="/home/student/madang_web/README.md">
-      <summary>madang_web/README.md <span class="muted src-lines">34줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/README.md <span class="muted src-lines"><span lang="en">54 lines</span><span lang="ko">54줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln"># 마당서점 웹 앱 (Flask + SQLite)</span>
 <span class="ln"> </span>
 <span class="ln">## 웹 실습(가상 머신)에서</span>
@@ -876,24 +880,45 @@ web get /</code></div>
 <span class="ln">| `madang.sql` | 테이블 정의와 예제 데이터 (SQLite 실습과 같은 파일) |</span>
 <span class="ln">| `templates/` | Jinja 템플릿 (`base.html`을 나머지가 상속) |</span>
 <span class="ln">| `static/style.css` | 화면 스타일 |</span>
-<span class="ln">| `instance/madang.db` | `init-db`가 만드는 DB 파일 (제출하지 않음) |</span></code></pre>
+<span class="ln">| `instance/madang.db` | `init-db`가 만드는 DB 파일 (제출하지 않음) |</span>
+<span class="ln"> </span>
+<span class="ln">---</span>
+<span class="ln"> </span>
+<span class="ln"># The madang bookstore web app (Flask + SQLite)</span>
+<span class="ln"> </span>
+<span class="ln">**In the web lab (virtual machine):** `flask --app app init-db` (madang.sql → instance/madang.db), then `web start`; the app appears in the preview panel under the terminal. `web get /books` shows a page as text, `web stop` stops it.</span>
+<span class="ln"> </span>
+<span class="ln">**On your computer (VS Code):**</span>
+<span class="ln"> </span>
+<span class="ln">```sh</span>
+<span class="ln">python3 -m venv .venv</span>
+<span class="ln">source .venv/bin/activate           # Windows: .venv\Scripts\activate</span>
+<span class="ln">pip install -r requirements.txt</span>
+<span class="ln">flask --app app init-db</span>
+<span class="ln">python3 app.py                      # http://127.0.0.1:5050</span>
+<span class="ln">```</span>
+<span class="ln"> </span>
+<span class="ln">To run files edited in VS Code in the lab's virtual machine, choose this folder with **Connect local folder** on the lab page. The files are copied to `~/vscode`, and again on every save (`cd ~/vscode &amp;&amp; flask --app app init-db &amp;&amp; web start`).</span>
+<span class="ln"> </span>
+<span class="ln">Files: `app.py` (routes, the database connection `get_db`, the `init-db` command), `madang.sql` (tables and sample data, the same file as in the SQLite lab), `templates/` (Jinja templates extending `base.html`), `static/style.css`, `instance/madang.db` (made by `init-db`, not submitted).</span></code></pre>
     </details>
     </div>
     <div class="ex-sources" data-ex="my_app" hidden>
     <details class="source" open data-path="/home/student/my_app/README.md">
-      <summary>my_app/README.md <span class="muted src-lines">7줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
-      <pre class="code"><code><span class="ln"># my_app — 직접 만드는 Flask 앱</span>
+      <summary>my_app/README.md <span class="muted src-lines"><span lang="en">8 lines</span><span lang="ko">8줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
+      <pre class="code"><code><span class="ln"># my_app — 직접 만드는 Flask 앱 / a Flask app of your own</span>
 <span class="ln"> </span>
 <span class="ln">이 폴더에서 app.py를 새로 만들어 실행해 봅니다 (실습 페이지의 my_app 예제).</span>
+<span class="ln">Create app.py in this folder and run it (the my_app example of the lab page).</span>
 <span class="ln"> </span>
 <span class="ln">    cp ../madang_web/madang.sql . &amp;&amp; sqlite3 madang.db &lt; madang.sql</span>
-<span class="ln">    nano app.py          # 또는 페이지의 ▶ 단계가 만들어 주는 app.py</span>
-<span class="ln">    web start app.py     # 저장할 때마다 저절로 다시 시작</span></code></pre>
+<span class="ln">    nano app.py          # 또는 페이지의 ▶ 단계가 만들어 주는 app.py / or the app.py a ▶ step writes</span>
+<span class="ln">    web start app.py     # 저장할 때마다 저절로 다시 시작 / restarts by itself on every save</span></code></pre>
     </details>
     </div>
     <div class="ex-sources" data-ex="vscode" hidden>
     <details class="source" open data-path="/home/student/madang_web/app.py">
-      <summary>madang_web/app.py <span class="muted src-lines">214줄</span><span class="src-edited" hidden>터미널에서 수정됨</span></summary>
+      <summary>madang_web/app.py <span class="muted src-lines"><span lang="en">214 lines</span><span lang="ko">214줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
       <pre class="code"><code><span class="ln">&quot;&quot;&quot;마당서점 웹 앱 — Flask + SQLite (표준 라이브러리 sqlite3)</span>
 <span class="ln"> </span>
 <span class="ln">    flask --app app init-db     madang.sql로 instance/madang.db를 새로 만든다</span>
@@ -1112,6 +1137,84 @@ web get /</code></div>
     </div>
   </section>
   <article class="notes" id="notes">
+<div lang="en">
+<h2>The Flask lab</h2>
+<table>
+  <thead><tr><th>Item</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td>Virtual machine</td><td>Copied from Python Lab's image: Linux 6.12 i686, 256 MB, Python 3.14 of Alpine 3.24 (the full standard library with the <code>sqlite3</code> module) and nano. The sqlite3 shell is added</td></tr>
+    <tr><td>Flask</td><td>One file, <code>/opt/py/flask.zip</code> on the 9p share (Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker), downloaded on the first <code>import flask</code></td></tr>
+    <tr><td>Network</td><td>Only <code>127.0.0.1</code> inside the guest. See the app with the <code>web</code> command and the page's app preview panel</td></tr>
+    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
+    <tr><td>Reset</td><td>Reloading or rebooting returns to the initial state. To keep a file, copy it to <code>/mnt/host</code> and Download it</td></tr>
+  </tbody>
+</table>
+
+<h2>The web command</h2>
+<p>There is no network between the virtual machine and your browser, so <code>web</code> starts the app and exchanges requests and answers with the page through the 9p shared folder (<code>/mnt/host/.web</code>). Links and forms in the preview panel travel the same way.</p>
+<table>
+  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>web start [app.py]</code></td><td>Starts the app in the background and waits until it is ready (the same as <code>python3 app.py</code>). The preview panel opens</td></tr>
+    <tr><td><code>web get /books</code> · <code>web html /books</code></td><td>The page as text (tables one row per line) · the raw HTML</td></tr>
+    <tr><td><code>web post /orders/new 'custid=5&amp;bookid=1&amp;saleprice=7000'</code></td><td>Submits a form (POST) and shows the page reached after the redirect</td></tr>
+    <tr><td><code>web show /customers</code></td><td>Opens the address in the preview panel</td></tr>
+    <tr><td><code>web save page.html [/address]</code></td><td>Saves the page with its CSS as one HTML file in <code>/mnt/host</code> → Download</td></tr>
+    <tr><td><code>web log</code> · <code>web restart</code> · <code>web stop</code></td><td>The server log, restart, stop</td></tr>
+  </tbody>
+</table>
+<p>While the server runs, saving a <code>.py</code>, template, CSS or JS file restarts the app within a second. On an error the preview panel shows the log; fix and save, and it starts again.</p>
+
+<h2>The basic shape of Flask + sqlite3</h2>
+<p>What <code>madang_web/app.py</code> does, the same structure as the official Flask tutorial.</p>
+<pre><code>def get_db():
+    if "db" not in g:                         # one connection per request
+        g.db = sqlite3.connect(DATABASE)
+        g.db.row_factory = sqlite3.Row        # row["bookname"]
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+@app.teardown_appcontext                      # closed when the request ends
+def close_db(exc):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+@app.get("/books")
+def books():
+    q = request.args.get("q", "")
+    rows = get_db().execute("SELECT * FROM Book WHERE bookname LIKE ?", (f"%{q}%",)).fetchall()
+    return render_template("books.html", books=rows)
+
+with db:                                      # a transaction: commit on success, rollback on an exception
+    db.execute("INSERT INTO Orders (custid, bookid, saleprice, orderdate) VALUES (?, ?, ?, ?)", values)</code></pre>
+<ul>
+  <li>Values from outside always go through <code>?</code> placeholders. What placeholders cannot carry, such as column names or <code>ORDER BY</code>, is picked only from a fixed table (a whitelist).</li>
+  <li>INSERT, UPDATE and DELETE are saved only after <code>commit()</code>. A <code>with db:</code> block does it for you.</li>
+  <li>After handling a form, show another address with <code>redirect(…, code=303)</code> (Post/Redirect/Get). Reloading then cannot add the same order twice.</li>
+</ul>
+
+<h2>Running on your own computer</h2>
+<pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+flask --app app init-db
+python3 app.py                                         # open http://127.0.0.1:5050 in your browser</code></pre>
+<p>On macOS, port 5000 may be taken by AirPlay Receiver, so the bookstore app uses 5050.</p>
+
+<h2>Can VS Code connect?</h2>
+<p><strong>A direct connection (Remote-SSH, port forwarding) does not work</strong>, for three reasons.</p>
+<ol>
+  <li><strong>There is no network card.</strong> This kernel (Linux Lab's 6.12 i686) has no network card driver (ne2k, virtio-net), so the guest has only <code>127.0.0.1</code>. v86 itself can emulate a network card, but using it means rebuilding the kernel.</li>
+  <li><strong>A browser tab cannot accept connections.</strong> The virtual machine runs inside a browser tab, and programs outside (VS Code, ssh) cannot open a TCP connection into the tab. v86's networking also only goes out of the tab (a WebSocket relay, fetch). Incoming connections would need a separate relay server on your computer.</li>
+  <li><strong>VS Code Server does not support 32-bit x86.</strong> Remote-SSH and Remote-Tunnels install and run VS Code Server on the remote side, which supports only x64, arm64 and armhf (on Alpine: x64, arm64). v86 emulates only 32-bit x86 (i686), so the server could not run even with a network.</li>
+</ol>
+<p><strong>What works instead</strong></p>
+<ul>
+  <li><strong>Connect local folder</strong> (this page): choose the folder open in VS Code with [Connect local folder] above the terminal. The page reads it, copies it to <code>~/vscode</code> in the virtual machine, and copies files again when they change (checked every second). <code>web start</code> notices the changed files and restarts the app, so the loop becomes <strong>edit and save in VS Code → check in the preview panel</strong>. Chrome and Edge keep watching the folder; other browsers upload it once per click.</li>
+  <li><strong>Upload and Download</strong>: for a few files, Upload files (→ <code>/mnt/host</code>) and Download are enough.</li>
+  <li><strong>Run on your own computer</strong>: the same project runs as it is in VS Code's terminal (see 'Running on your own computer' above). For the debugger and every extension, this is the best way.</li>
+</ul>
+</div><div lang="ko">
 <h2>Flask 실습 환경</h2>
 <table>
   <thead><tr><th>항목</th><th>내용</th></tr></thead>
@@ -1188,6 +1291,7 @@ python3 app.py                                         # 브라우저에서 http
   <li><strong>파일 올리기·받기</strong>: 파일 몇 개라면 올리기(→ <code>/mnt/host</code>)와 받기로 충분합니다.</li>
   <li><strong>내 PC에서 실행</strong>: 같은 프로젝트를 VS Code의 터미널에서 그대로 실행할 수 있습니다(위의 '내 PC에서 실행하기'). 디버거와 확장 기능을 모두 쓰려면 이 방법이 가장 좋습니다.</li>
 </ul>
+</div>
   </article>
   </div>
   <script src="../js/lab.js"></script>

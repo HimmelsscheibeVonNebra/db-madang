@@ -1,6 +1,8 @@
 # DB 마당 — 브라우저에서 쓰는 SQLite·Flask 실습
 
-웹브라우저에서 32비트 x86 Linux를 부팅해 마당서점 DB(Book, Customer, Orders, Imported_Book)로 실습하는 교육용 환경입니다. [Python Lab](../Python_lab)과 같은 구조(v86 에뮬레이터 + xterm.js + 정적 파일)이며, 정적 파일만으로 동작하므로 GitHub Pages에 그대로 배포됩니다.
+웹브라우저에서 32비트 x86 Linux를 부팅해 마당서점 DB(Book, Customer, Orders, Imported_Book)로 실습하는 교육용 환경입니다. [Python Lab](../Python_lab)과 같은 구조(v86 에뮬레이터 + xterm.js + 정적 파일)이며, 정적 파일만으로 동작하므로 GitHub Pages에 그대로 배포됩니다. 모든 페이지는 영어/한국어를 고를 수 있으며 기본은 영어입니다(Python Lab과 같음).
+
+배포: https://himmelsscheibevonnebra.github.io/db-madang/
 
 | 페이지 | 가상 머신 | 내용 |
 |---|---|---|
@@ -12,6 +14,15 @@
 - **한 페이지 = 가상 머신 하나** — 예제를 바꾸면 재부팅 없이 그 디렉터리로 `cd`합니다. 주소의 `#ex=<예제>`로 처음 예제를 고릅니다(예: `sqlite/#ex=join`).
 - **살아 있는 소스, 앱 미리보기, 파일 올리기/받기** — Python Lab과 같습니다(`lab-srcwatch`, `web` 명령과 9p 다리, `/mnt/host`).
 - **로컬 폴더 연결** — 내 컴퓨터의 폴더(VS Code에서 연 폴더)를 가상 머신의 `~/vscode`로 복사하고, 바뀔 때마다 다시 복사합니다. 아래 "VS Code 연결" 참고.
+
+## 언어 (영어/한국어)
+
+Python Lab과 같은 방식입니다. 모든 페이지는 두 언어를 함께 담고(`<span lang="en">`, `<span lang="ko">`), `js/lang.js`가 `<html data-lang>`으로 하나만 보입니다. 기본은 영어이고, 오른쪽 위의 EN/한국어 버튼으로 바꾼 선택은 그 브라우저에 저장됩니다(`db-madang-lang`). GitHub Pages에서는 Python Lab과 주소(origin)가 같으므로, 이 사이트에서 아직 고르지 않았으면 Python Lab에서 고른 언어(`python-lab-lang`)를 따릅니다. 터미널 상태 표시, 폴더 연결, 앱 미리보기의 메시지(`js/lab.js`)도 같은 선택을 따릅니다.
+
+- 한국어 `content/<실습>.json`이 명령·테스트의 기준이고, `content/en/<실습>.json`에는 영어 문장(제목·요약·단계 설명)만 있습니다. 단계 수가 다르면 생성기가 멈춥니다. 실행 순서를 고치면 두 파일을 함께 고칩니다.
+- 명령 요약은 `content/notes/<실습>.html`과 `content/notes/en/<실습>.html`.
+- 영어 파일이 없는 부분도 생성은 되며(한국어가 두 언어 모두에 표시됨), 생성기가 마지막에 `no English yet:`으로 알려 줍니다.
+- 마당서점 데이터(도서명, 고객 이름)와 웹 앱 화면, SQL 출력은 두 언어에서 같습니다(한국어). 영어 설명은 터미널에 나오는 값을 그대로 인용합니다. 가상 머신 안의 안내 파일(`sql/exercises.sql`의 질문, `my_app/README.md`, `madang_web/README.md`)은 두 언어로 적었습니다.
 
 ## 로컬 실행
 
@@ -27,13 +38,15 @@ python3 -m http.server 8000
 ```text
 index.html, sqlite/, flask/          생성된 페이지 (scripts/gen-pages.mjs)
 css/style.css, js/lab.js             스타일(Python Lab 기반), v86 + xterm.js + ▶ + 폴더 연결 + 미리보기
+js/lang.js                           영어/한국어 선택 (Python Lab과 같은 방식)
 build/, bios/, vendor/xterm/         v86, SeaBIOS/VGA BIOS, xterm.js        (Python Lab에서 복사)
 images/bzImage                       Linux 6.12 i686 커널                    (Python Lab에서 복사)
 images/sqlite/, images/flask/        게스트 이미지: rootfs.cpio.gz + 9p/      (scripts/build-images.py)
 downloads/                           예제 폴더 zip (VS Code에서 열 프로젝트)  (scripts/build-images.py)
 
-content/sqlite.json, flask.json      예제와 실행 순서 (페이지와 테스트가 함께 씀)
-content/notes/*.html                 페이지 아래의 명령 요약 (HTML 조각, 생성기가 태그 검사)
+content/sqlite.json, flask.json      예제와 실행 순서, 한국어 (페이지와 테스트가 함께 씀)
+content/en/*.json                    같은 내용의 영어 문장 (명령은 한국어 파일 것을 씀)
+content/notes/[en/]*.html            페이지 아래의 명령 요약, 한국어/영어 (HTML 조각, 생성기가 태그 검사)
 data/madang.sql                      마당서점 DB (두 이미지에 복사됨)
 rootfs/common/                       두 이미지 공통: /init, inittab, 계정, lab-srcwatch, lab-sync
 rootfs/sqlite/, rootfs/flask/        이미지별 파일: 호스트 이름, 프로필, web·flask 명령, /home/student
@@ -116,7 +129,7 @@ scripts/build-images.py sqlite       # 하나만
 node scripts/gen-pages.mjs
 ```
 
-`content/<실습>.json`의 필드 설명은 `scripts/gen-pages.mjs` 맨 위에 있습니다. 단계는 `{"cmd": "..."}`(셸) 또는 `{"sql": "..."}`(sqlite> 프롬프트)이고, 여러 줄 SQL은 `\n`으로 씁니다. 소스 목록은 이미지에 들어가는 파일(`rootfs/<이미지>/home/student/...`, `madang.sql`은 `data/`)을 읽습니다.
+`content/<실습>.json`과 `content/en/<실습>.json`의 필드 설명은 `scripts/gen-pages.mjs` 맨 위에 있습니다. 단계는 `{"cmd": "..."}`(셸) 또는 `{"sql": "..."}`(sqlite> 프롬프트)이고, 여러 줄 SQL은 `\n`으로 씁니다. 소스 목록은 이미지에 들어가는 파일(`rootfs/<이미지>/home/student/...`, `madang.sql`은 `data/`)을 읽습니다.
 
 ## 테스트
 

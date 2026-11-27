@@ -1,0 +1,76 @@
+<h2>The Flask lab</h2>
+<table>
+  <thead><tr><th>Item</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td>Virtual machine</td><td>Copied from Python Lab's image: Linux 6.12 i686, 256 MB, Python 3.14 of Alpine 3.24 (the full standard library with the <code>sqlite3</code> module) and nano. The sqlite3 shell is added</td></tr>
+    <tr><td>Flask</td><td>One file, <code>/opt/py/flask.zip</code> on the 9p share (Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker), downloaded on the first <code>import flask</code></td></tr>
+    <tr><td>Network</td><td>Only <code>127.0.0.1</code> inside the guest. See the app with the <code>web</code> command and the page's app preview panel</td></tr>
+    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
+    <tr><td>Reset</td><td>Reloading or rebooting returns to the initial state. To keep a file, copy it to <code>/mnt/host</code> and Download it</td></tr>
+  </tbody>
+</table>
+
+<h2>The web command</h2>
+<p>There is no network between the virtual machine and your browser, so <code>web</code> starts the app and exchanges requests and answers with the page through the 9p shared folder (<code>/mnt/host/.web</code>). Links and forms in the preview panel travel the same way.</p>
+<table>
+  <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><code>web start [app.py]</code></td><td>Starts the app in the background and waits until it is ready (the same as <code>python3 app.py</code>). The preview panel opens</td></tr>
+    <tr><td><code>web get /books</code> · <code>web html /books</code></td><td>The page as text (tables one row per line) · the raw HTML</td></tr>
+    <tr><td><code>web post /orders/new 'custid=5&amp;bookid=1&amp;saleprice=7000'</code></td><td>Submits a form (POST) and shows the page reached after the redirect</td></tr>
+    <tr><td><code>web show /customers</code></td><td>Opens the address in the preview panel</td></tr>
+    <tr><td><code>web save page.html [/address]</code></td><td>Saves the page with its CSS as one HTML file in <code>/mnt/host</code> → Download</td></tr>
+    <tr><td><code>web log</code> · <code>web restart</code> · <code>web stop</code></td><td>The server log, restart, stop</td></tr>
+  </tbody>
+</table>
+<p>While the server runs, saving a <code>.py</code>, template, CSS or JS file restarts the app within a second. On an error the preview panel shows the log; fix and save, and it starts again.</p>
+
+<h2>The basic shape of Flask + sqlite3</h2>
+<p>What <code>madang_web/app.py</code> does, the same structure as the official Flask tutorial.</p>
+<pre><code>def get_db():
+    if "db" not in g:                         # one connection per request
+        g.db = sqlite3.connect(DATABASE)
+        g.db.row_factory = sqlite3.Row        # row["bookname"]
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+@app.teardown_appcontext                      # closed when the request ends
+def close_db(exc):
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+@app.get("/books")
+def books():
+    q = request.args.get("q", "")
+    rows = get_db().execute("SELECT * FROM Book WHERE bookname LIKE ?", (f"%{q}%",)).fetchall()
+    return render_template("books.html", books=rows)
+
+with db:                                      # a transaction: commit on success, rollback on an exception
+    db.execute("INSERT INTO Orders (custid, bookid, saleprice, orderdate) VALUES (?, ?, ?, ?)", values)</code></pre>
+<ul>
+  <li>Values from outside always go through <code>?</code> placeholders. What placeholders cannot carry, such as column names or <code>ORDER BY</code>, is picked only from a fixed table (a whitelist).</li>
+  <li>INSERT, UPDATE and DELETE are saved only after <code>commit()</code>. A <code>with db:</code> block does it for you.</li>
+  <li>After handling a form, show another address with <code>redirect(…, code=303)</code> (Post/Redirect/Get). Reloading then cannot add the same order twice.</li>
+</ul>
+
+<h2>Running on your own computer</h2>
+<pre><code>python3 -m venv .venv &amp;&amp; source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+flask --app app init-db
+python3 app.py                                         # open http://127.0.0.1:5050 in your browser</code></pre>
+<p>On macOS, port 5000 may be taken by AirPlay Receiver, so the bookstore app uses 5050.</p>
+
+<h2>Can VS Code connect?</h2>
+<p><strong>A direct connection (Remote-SSH, port forwarding) does not work</strong>, for three reasons.</p>
+<ol>
+  <li><strong>There is no network card.</strong> This kernel (Linux Lab's 6.12 i686) has no network card driver (ne2k, virtio-net), so the guest has only <code>127.0.0.1</code>. v86 itself can emulate a network card, but using it means rebuilding the kernel.</li>
+  <li><strong>A browser tab cannot accept connections.</strong> The virtual machine runs inside a browser tab, and programs outside (VS Code, ssh) cannot open a TCP connection into the tab. v86's networking also only goes out of the tab (a WebSocket relay, fetch). Incoming connections would need a separate relay server on your computer.</li>
+  <li><strong>VS Code Server does not support 32-bit x86.</strong> Remote-SSH and Remote-Tunnels install and run VS Code Server on the remote side, which supports only x64, arm64 and armhf (on Alpine: x64, arm64). v86 emulates only 32-bit x86 (i686), so the server could not run even with a network.</li>
+</ol>
+<p><strong>What works instead</strong></p>
+<ul>
+  <li><strong>Connect local folder</strong> (this page): choose the folder open in VS Code with [Connect local folder] above the terminal. The page reads it, copies it to <code>~/vscode</code> in the virtual machine, and copies files again when they change (checked every second). <code>web start</code> notices the changed files and restarts the app, so the loop becomes <strong>edit and save in VS Code → check in the preview panel</strong>. Chrome and Edge keep watching the folder; other browsers upload it once per click.</li>
+  <li><strong>Upload and Download</strong>: for a few files, Upload files (→ <code>/mnt/host</code>) and Download are enough.</li>
+  <li><strong>Run on your own computer</strong>: the same project runs as it is in VS Code's terminal (see 'Running on your own computer' above). For the debugger and every extension, this is the best way.</li>
+</ul>

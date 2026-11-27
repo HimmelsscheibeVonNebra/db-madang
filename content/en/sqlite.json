@@ -1,0 +1,169 @@
+{
+  "nav": "SQLite CLI",
+  "title": "SQLite CLI Lab",
+  "eyebrow": "SQLite 3.53 · the sqlite3 command-line shell",
+  "lead": "A small x86 Linux boots inside your browser and opens the madang bookstore database (madang.db) with the sqlite3 command-line shell. Pick an example and press ▶ to type its commands into the terminal. SQL steps run at the sqlite> prompt; if you are at the shell prompt, ▶ types sqlite3 madang.db first.",
+  "examples": {
+    "start": {
+      "title": "Getting started",
+      "summary": "Opening a database file with the sqlite3 command at the shell prompt ($) gives you the sqlite> prompt. A line starting with a dot (.) is a command of the sqlite3 shell itself (a dot command); every other line is SQL, ending with a semicolon (;).",
+      "steps": [
+        "madang.db is the bookstore database file, and madang.sql is the SQL that creates it. sql/ holds example scripts and data/ a CSV file. SQLite has no server: one database is one file.",
+        "3.53.4 (32-bit): the sqlite3 of the Alpine Linux x86 package, as it is.",
+        "Opens the database and enters the sqlite> prompt. A file name that does not exist creates a new, empty database, so type the name exactly.",
+        "The open databases: main: /home/student/madang.db r/w",
+        "Four tables: Book, Customer, Orders and Imported_Book.",
+        "The CREATE statement that made the table. custid and bookid of Orders point to Customer and Book as FOREIGN KEYs.",
+        "Ten books. In this version the interactive default output is a qbox table with headers, and Korean text is aligned by its display width.",
+        "SQL continues over several lines until it meets a ;. The prompt of the next lines changes to ...>. Result: 축구의 이해, 골프 바이블, 야구의 추억. If you forgot the ; and are stuck at ...>, type just ; and press Enter.",
+        ".help lists every dot command; .help word explains one command in detail.",
+        "Leaves sqlite3 and returns to the shell ($). Ctrl+D does the same."
+      ]
+    },
+    "mode": {
+      "title": "Output modes",
+      "summary": "Print the same result as a table, CSV, JSON or Markdown. Different modes suit reading on screen and saving to a file. When the output is not a terminal (a pipe, a file), the default is list mode.",
+      "steps": [
+        "The current mode: qbox --quote relaxed … (the interactive default since 3.52). .show lists every setting, including headers and how NULL is shown.",
+        "list: columns separated by | (the default of older versions). 박세리's phone is NULL, so it is empty.",
+        "column: the .headers on + .mode column layout seen in textbooks and older material.",
+        "box: a table with borders, strings without quotes. NULL is an empty cell.",
+        "Sets the text shown in place of NULL, to tell an empty string ('') from NULL.",
+        "markdown: paste the result straight into a README or a report.",
+        "csv: the first line holds the headers and strings are wrapped in \"…\". Use it to make files for Excel or pandas.",
+        "json: one object per row. [{\"bookid\":1,\"bookname\":\"축구의 역사\",…}]. The same shape a web API returns.",
+        "line: one column per line. Good for looking closely at one row with many columns.",
+        "With .headers off only the values are printed, for handing them to another program.",
+        "Back to the initial settings. (.mode --reset only resets the options of the current mode.)"
+      ]
+    },
+    "select": {
+      "title": "SELECT basics",
+      "summary": "Choose the columns you need (SELECT), filter rows (WHERE: comparisons, BETWEEN, IN, LIKE, IS NULL), sort (ORDER BY) and limit the number of rows (LIMIT).",
+      "steps": [
+        "Only the two named columns, in the order written.",
+        "DISTINCT removes duplicates: 6 publishers, not 10.",
+        "The 7 books under 20,000 won.",
+        "BETWEEN includes both ends, the same as price >= 10000 AND price <= 20000. 야구의 추억 at exactly 20,000 won is included.",
+        "IN checks whether the value is in the list. Strings take single quotes ('…'); double quotes are for column names.",
+        "% means any number of characters (also none). The 3 books with '축구' (soccer) in the title.",
+        "_ means exactly one character. Books whose second character is '구': 축구… and 야구…, 5 books.",
+        "AND combines conditions. One book: 축구의 이해 (22,000 won).",
+        "By price, highest first; equal prices by publisher. The three 13,000-won books come as Pearson, 나무수, 이상미디어 (Latin letters sort before Hangul).",
+        "LIMIT 3: the first three rows after sorting. The three most expensive books.",
+        "The customer without a phone number: 박세리.",
+        "Nothing comes out. A comparison (=) with NULL is neither true nor false but NULL, so always write IS NULL."
+      ]
+    },
+    "aggregate": {
+      "title": "Aggregates and GROUP BY",
+      "summary": "Aggregate functions (SUM, AVG, COUNT, MIN, MAX) sum up many rows into one value, GROUP BY does that per group, and HAVING filters the groups.",
+      "steps": [
+        "The total sale price of the 10 orders: 118000. AS gives the result column a name (an alias).",
+        "118000, 11800.0, 6000, 21000. AVG always returns a real number (11800.0).",
+        "COUNT(*) counts rows (5); COUNT(column) counts the rows where that column is not NULL (4).",
+        "Grouped by customer: no. 1 3 books 39000, no. 2 2 books 15000, no. 3 3 books 31000, no. 4 2 books 33000. Customer 5 has no orders and does not appear.",
+        "Keep only orders of 8,000 won or more (WHERE), count them per customer, and keep customers with two or more (HAVING): 1, 3 and 4. WHERE filters rows, HAVING filters groups.",
+        "Number of books and average price per publisher. 굿스포츠 has the most, 3. ORDER BY can use the alias (권수).",
+        "Dates with two or more orders: 2014-07-03 and 2014-07-07.",
+        "A trap: integer / integer drops the fraction (3). If either side is real, the result is 3.5."
+      ]
+    },
+    "join": {
+      "title": "Joins and subqueries",
+      "summary": "Connect tables through their keys (JOIN) and put a query inside a query (a subquery) to answer questions. Also LEFT JOIN, which keeps customers without orders, NOT EXISTS and UNION.",
+      "steps": [
+        "The textbook-style join: two tables in FROM and the join condition in WHERE. Each of the 10 orders gets its customer's columns.",
+        "With JOIN … ON the join condition stays apart from the filter (WHERE), which reads more easily. o, c and b are table aliases.",
+        "Total purchases per customer name: 김연아 15000, 박지성 39000, 장미란 31000, 추신수 33000.",
+        "LEFT JOIN keeps left rows without a match: 박세리, who has no orders, appears with saleprice NULL (11 rows).",
+        "The subquery in parentheses returns one value (35000) and the outer query compares with it: 골프 바이블.",
+        "The 4 customers who have ordered. When a subquery returns a list of values, compare with IN.",
+        "Nested subqueries find 'customers who bought a book published by 대한미디어': 박지성.",
+        "A correlated subquery: the average of the publisher is computed again for each outer row (b1). Books dearer than their publisher's average: 골프 바이블, 피겨 교본, 야구의 추억.",
+        "Customers without a single order: 박세리. LEFT JOIN … WHERE o.orderid IS NULL works too.",
+        "The union of two results with the same number and order of columns (duplicates removed): 1 domestic book and 2 imported books."
+      ]
+    },
+    "modify": {
+      "title": "Changing data, transactions",
+      "summary": "Change data with INSERT, UPDATE and DELETE, and undo with BEGIN … ROLLBACK. SQLite does not check foreign keys by default: PRAGMA foreign_keys = ON must be run on every connection. The last step restores the database.",
+      "steps": [
+        "Shows after each statement the rows it changed (changes) and the total since the connection was opened (total_changes). After a statement that changes no rows, such as SELECT, the numbers of the last change are shown again.",
+        "One new book. changes: 1",
+        "price, missing from the column list, becomes NULL.",
+        "Inserts the result of a SELECT instead of VALUES (bulk insert). changes: 2",
+        "Books 11, 14, 21 and 22 are in. The price of 14 is NULL.",
+        "Only the rows chosen by WHERE change. changes: 1",
+        "Without WHERE every row changes (changes: 5). The transaction opened with BEGIN can still be undone.",
+        "ROLLBACK cancels every change since BEGIN. Only 박세리 is in 부산 (Busan); the others have their old addresses. COMMIT would make them permanent.",
+        "Deletes the 4 books added above. changes: 4",
+        "0: foreign keys are not checked. SQLite keeps this default OFF for backward compatibility.",
+        "With the check off, a customer who still has orders can be deleted, leaving 3 orders without a customer. ROLLBACK undid it.",
+        "Now it is refused: FOREIGN KEY constraint failed. The setting must be turned on for every connection (the Flask app's get_db() does so).",
+        "An order of a customer that does not exist (no. 9) is refused with the same error.",
+        "Restores the database. This is a shell command, so ▶ first leaves sqlite3 (.quit). madang.sql creates the tables again and inserts the data: 도서 (books) 10."
+      ]
+    },
+    "schema": {
+      "title": "Tables, indexes, views, triggers",
+      "summary": "Create a table with constraints (PRIMARY KEY, NOT NULL, DEFAULT, CHECK) and break them. Also SQLite's type rules (flexible types and STRICT), indexes and query plans (EXPLAIN QUERY PLAN), views and triggers.",
+      "steps": [
+        "Creates a table with rules on its columns.",
+        "Without a price the DEFAULT 10000 is used; publisher is NULL.",
+        "CHECK constraint failed: price > 1000",
+        "NOT NULL constraint failed: NewBook.bookname",
+        "UNIQUE constraint failed: NewBook.bookid (a primary key cannot repeat)",
+        "Adds a column: .schema now ends with isbn TEXT.",
+        "SQLite treats a column type only as a preference (affinity). '12' becomes the integer 12, but 'abc' is stored as text. A difference from MySQL and PostgreSQL.",
+        "A STRICT table enforces the types: cannot store TEXT value in INTEGER column StrictBook.n",
+        "No index yet, so SCAN Book: every row is read from the first to the last.",
+        "A composite index on (publisher, price). .schema shows the CREATE INDEX too.",
+        "SEARCH Book USING INDEX ix_Book (publisher=? AND price>?): the index leads straight to the rows.",
+        "SCAN Book again. Without a condition on the first column of the index (publisher) the index cannot be used.",
+        "A view is a named SELECT. It is queried like a table but stores no data of its own: 김연아, 장미란, 박세리.",
+        "A trigger that writes to Book_log whenever a row goes into Book. NEW is the row just inserted.",
+        "The INSERT went into Book only, but the trigger left a line in Book_log as well (the time is Korea time).",
+        "Every object in the database (tables, indexes, views, triggers). sqlite_schema is itself a table.",
+        "Restores the database: the tables, view and index made above are gone."
+      ]
+    },
+    "files": {
+      "title": "SQL files, CSV, backups",
+      "summary": "Save SQL in a file and run it (<, .read), import CSV (.import) and export it (-csv, .once), back up as text (.dump) and as a database file (.backup). Files saved in /mnt/host can be saved to your computer with Download above.",
+      "steps": [
+        "A script with dot commands and SQL together.",
+        "The shell hands the file to sqlite3 as standard input and runs it at once. 박지성 39000 at the top, 박세리 0 (no orders) at the bottom.",
+        "Inside the sqlite3 shell, .read runs the same file.",
+        "Puts a CSV file into an existing table. --skip 1 skips the first line (the headers). Books 11 to 13 are in.",
+        "Command-line options set the mode and run one SQL statement directly. The result is saved as /mnt/host/book.csv: type book.csv in the box above and press Download to save it.",
+        ".once file sends only the next result to the file instead of the screen. (.output file keeps sending to the file until .output alone.)",
+        "The 10 orders saved as a Markdown table.",
+        "Prints a table as SQL statements (CREATE TABLE and INSERT). Together with .output file it makes a text backup.",
+        "Copies the open database into one file. Download it and open it with DB Browser for SQLite or a SQLite extension of VS Code.",
+        "The backup is a database you can open at once: 도서 (books) 13. .db, .sql and .csv files uploaded with Upload files appear in the same /mnt/host.",
+        "Removes the imported books and restores the database (10 books)."
+      ]
+    },
+    "exercises": {
+      "title": "Exercises",
+      "summary": "Write SQL under the questions of sql/exercises.sql and run them all at once. Edit with nano, or in VS Code on your computer as in the VS Code example.",
+      "steps": [
+        "Only Q1 has an answer; Q2 to Q10 are questions only (each in Korean and English).",
+        "Write SQL under each question. Save with Ctrl+O → Enter, quit with Ctrl+X. The source listing below follows your edits.",
+        "One result table per question, in order. An error is reported with its line number: Error near line N.",
+        "-echo prints each SQL statement before its result, so you can tell which result belongs to which question."
+      ]
+    },
+    "vscode": {
+      "title": "Connect VS Code",
+      "summary": "Edit .sql files in VS Code on your computer and run them in this virtual machine. ① Download madang_sqlite.zip below, unzip it and open it in VS Code. ② Press [Connect local folder] above the terminal and choose that folder. ③ Its files are copied to ~/vscode, and again within 1–2 seconds every time you save in VS Code.",
+      "notes": "Watching the folder continuously works in Chrome and Edge (File System Access API). Safari and Firefox upload the folder once, so press [Connect local folder] again after editing. Copies go one way, from your computer to the VM: files changed in the VM do not come back, and saving the same file in VS Code again overwrites them.",
+      "steps": [
+        "The files of the connected folder. Empty if no folder is connected yet.",
+        "Creates a database in this folder from the madang.sql of the zip. Files made inside the VM (madang.db) are not copied to your computer.",
+        "Edit exercises.sql in VS Code, save, and run this step again: the edited SQL runs."
+      ]
+    }
+  }
+}

@@ -95,7 +95,12 @@ button:focus-visible, .upload:focus-within, a:focus-visible, input:focus-visible
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
 
-/* ---- top bar: brand and the labs ---- */
+/* ---- language switch (js/lang.js) ---- */
+
+html[data-lang="en"] body [lang="ko"],
+html[data-lang="ko"] body [lang="en"] { display: none !important; }
+
+/* ---- top bar: brand, the labs, language ---- */
 
 .topbar {
   position: sticky;
@@ -151,9 +156,15 @@ button:focus-visible, .upload:focus-within, a:focus-visible, input:focus-visible
 .chapnav a:hover { background: var(--bg-soft); color: var(--text); text-decoration: none; }
 .chapnav a[aria-current="page"] { background: var(--accent); color: var(--accent-text); }
 
+.lang-switch { flex: none; display: inline-flex; padding: 2px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); }
+.lang-switch button { border: 0; border-radius: 7px; padding: 2px 10px; font-size: 13px; background: transparent; color: var(--muted); }
+.lang-switch button[aria-pressed="true"] { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+
 @media (max-width: 720px) {
   .topbar-inner { flex-wrap: wrap; gap: 6px 12px; padding: 8px 16px; }
-  .chapnav { flex-basis: 100%; }
+  .brand { order: 1; }
+  .lang-switch { order: 2; margin-left: auto; }
+  .chapnav { order: 3; flex-basis: 100%; }
   .page { padding: 18px 16px 56px; }
 }
 
@@ -552,3 +563,5 @@ pre.code .ln::before {
 .ex-panel h2 { font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
 .eyebrow { text-transform: none; letter-spacing: 0.02em; }
 .chips a { font: 12.5px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+/* notes in both languages: each language is a <div lang> inside .notes */
+.notes > div > h2:first-child { border-top: 0; padding-top: 0; }

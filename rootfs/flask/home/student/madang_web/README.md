@@ -32,3 +32,23 @@ VS Code에서 고친 파일을 웹 실습의 가상 머신에서 바로 실행�
 | `templates/` | Jinja 템플릿 (`base.html`을 나머지가 상속) |
 | `static/style.css` | 화면 스타일 |
 | `instance/madang.db` | `init-db`가 만드는 DB 파일 (제출하지 않음) |
+
+---
+
+# The madang bookstore web app (Flask + SQLite)
+
+**In the web lab (virtual machine):** `flask --app app init-db` (madang.sql → instance/madang.db), then `web start`; the app appears in the preview panel under the terminal. `web get /books` shows a page as text, `web stop` stops it.
+
+**On your computer (VS Code):**
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate           # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+flask --app app init-db
+python3 app.py                      # http://127.0.0.1:5050
+```
+
+To run files edited in VS Code in the lab's virtual machine, choose this folder with **Connect local folder** on the lab page. The files are copied to `~/vscode`, and again on every save (`cd ~/vscode && flask --app app init-db && web start`).
+
+Files: `app.py` (routes, the database connection `get_db`, the `init-db` command), `madang.sql` (tables and sample data, the same file as in the SQLite lab), `templates/` (Jinja templates extending `base.html`), `static/style.css`, `instance/madang.db` (made by `init-db`, not submitted).
