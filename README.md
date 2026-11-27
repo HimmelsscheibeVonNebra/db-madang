@@ -7,7 +7,7 @@
 | 페이지 | 가상 머신 | 내용 |
 |---|---|---|
 | `sqlite/` | **SQLite 이미지** — BusyBox + sqlite3 3.53 셸 + nano, 128 MB, 2.5 MB | sqlite3 명령줄 셸과 dot 명령, SELECT·집계·조인·부속질의, 변경·트랜잭션, 제약 조건·인덱스·뷰·트리거, 파일·CSV·백업, 연습 문제 |
-| `flask/` | **Flask 이미지** — Python Lab의 이미지 복사 + sqlite3 셸, 256 MB, 17 MB | 가장 작은 앱, 마당서점 웹 앱(Flask + sqlite3), 직접 만드는 앱, VS Code 연결 |
+| `flask/` | **Flask 이미지** — Python Lab의 이미지 복사 + sqlite3 셸, 256 MB, 17 MB | 가장 작은 앱, 마당서점 웹 앱(Flask + sqlite3), 검색과 페이지 나누기, 도서 관리(CRUD), REST API(JSON), 로그인과 세션, 재고와 트랜잭션, 직접 만드는 앱, VS Code 연결 |
 | `index.html` | — | 두 실습 소개, "VS Code를 연결할 수 있나요?" |
 
 - **▶ 버튼** — 단계마다 명령이 터미널에 입력됩니다. `sqlite>` 단계는 sqlite3 셸 안에서 실행되는 SQL·dot 명령이고, 셸(`$`)에 있을 때 누르면 페이지가 먼저 `sqlite3 madang.db`를 입력합니다. 반대로 `$` 단계를 sqlite3 안에서 누르면 `.quit`를 먼저 입력합니다(`js/lab.js`가 터미널의 마지막 프롬프트를 보고 판단).
@@ -62,7 +62,7 @@ tests/                               Node.js 헤드리스 테스트
 | 메모리 | 128 MB | 256 MB |
 | 사용자 공간 | Alpine 3.24 x86: musl, BusyBox, sqlite 3.53.4(readline), nano | Python Lab의 이미지 그대로(Python 3.14 + 표준 라이브러리, nano) + sqlite 3.53.4 셸 |
 | 9p (`/mnt/9p`) | `host`만 | `host` + `py/flask.zip` (Python Lab의 9p에서 꺼낸 것) |
-| 홈 | `madang.db`, `madang.sql`, `sql/`, `data/`, `vscode/` | `flask_hello/`, `madang_web/`, `my_app/`, `vscode/` |
+| 홈 | `madang.db`, `madang.sql`, `sql/`, `data/`, `vscode/` | `flask_hello/`, `madang_web/`, `search_app/`, `crud_app/`, `rest_api/`, `login_app/`, `shop_app/`, `my_app/`, `vscode/` |
 | 프롬프트 | `student@sqlite-lab:~$` | `student@flask-lab:~$` |
 | 부팅 | 약 3초 (처음 약 9 MB 내려받음) | 약 4초 (처음 약 25 MB, Flask는 첫 import 때) |
 
@@ -102,9 +102,11 @@ VS Code에서 저장 ─▶ 페이지(js/lab.js)가 폴더를 1초마다 확인
 
 ## web 명령 (Flask 이미지)
 
-Python Lab의 `web`을 복사해 두 가지를 더했습니다.
+Python Lab의 `web`을 복사해 다음을 더했습니다.
 
 - `web post PATH 'name=value&...'` — 폼 제출(POST)을 터미널에서. 리다이렉트를 따라간 화면을 보여 줍니다.
+- `web json METHOD PATH ['{...}']` — JSON API 호출. 상태 코드와 JSON 응답을 보기 좋게 출력합니다(`rest_api` 예제).
+- 쿠키 — 앱이 보낸 쿠키(로그인 세션, `flash()` 메시지)를 `/tmp/web-server.cookies`에 두고 다음 요청에 보냅니다. `web` 명령과 미리보기 창이 같은 쿠키를 쓰므로 브라우저 하나처럼 동작합니다(`crud_app`, `login_app`, `shop_app` 예제). `web start`·`web stop`이 지웁니다.
 - 한글 주소(`web get '/books?q=축구'`)를 UTF-8로 인코딩해 보냅니다.
 - 파일을 저장해 앱이 다시 시작하는 동안 `web get`/`show`가 실패하지 않고 기다립니다. 앱이 오류로 멈춰 있으면 `web log`를 보라고 알려 줍니다.
 
@@ -118,7 +120,7 @@ scripts/build-images.py sqlite       # 하나만
 ```
 
 - **SQLite 이미지**: Alpine 3.24 main/x86의 `APKINDEX.tar.gz`를 받아 서명을 `scripts/alpine-keys/`의 공개 키로 확인하고(`openssl dgst -verify`), 패키지(`musl busybox sqlite nano ncurses-terminfo-base`와 의존성)를 받아 색인의 체크섬(`Q1…`, `datahash`)으로 확인한 뒤 압축만 풀어 cpio를 만듭니다. 설치 스크립트는 실행하지 않으므로 BusyBox 명령 링크는 부팅할 때 `/init`이 만듭니다. 받은 패키지는 `.cache/`에 남습니다. 다른 Alpine 버전: `ALPINE_VERSION=3.23`.
-- **Flask 이미지**: `../Python_lab/images/rootfs.cpio.gz`(다른 위치: `PYTHON_LAB=...`)를 풀어 `/home/student`와 이 저장소가 주는 파일(`rootfs/common`, `rootfs/flask`)을 바꾸고, pandas용 `lab-9p.pth`를 빼고, Alpine의 `sqlite` 패키지에서 `/usr/bin/sqlite3`를 더합니다. 9p에는 Python Lab의 9p에서 꺼낸 `flask.zip` 하나만 둡니다. Python Lab이 없으면 지금의 `images/flask`를 바탕으로 다시 만듭니다(overlay만 바꿀 때).
+- **Flask 이미지**: `../Python_lab/images/rootfs.cpio.gz`(다른 위치: `PYTHON_LAB=...`)를 풀어 `/home/student`와 이 저장소가 주는 파일(`rootfs/common`, `rootfs/flask`)을 바꾸고(마당서점 DB를 쓰는 앱 폴더마다 `data/madang.sql`과 `madang_web`의 `style.css`를 복사: `FLASK_DB_APPS`), pandas용 `lab-9p.pth`를 빼고, Alpine의 `sqlite` 패키지에서 `/usr/bin/sqlite3`를 더합니다. 9p에는 Python Lab의 9p에서 꺼낸 `flask.zip` 하나만 둡니다. Python Lab이 없으면 지금의 `images/flask`를 바탕으로 다시 만듭니다(overlay만 바꿀 때).
 - 9p 변환은 Python Lab과 같은 v86 도구(`scripts/v86/fs2json.py`, `copy-to-sha256.py`)를 씁니다. 파일은 각자의 수정 시각을 유지하고, 만들어진 항목은 입력 중 가장 최근 시각을 쓰므로 같은 입력이면 같은 결과가 나옵니다.
 
 예제 파일(`rootfs/*/home/student`, `data/madang.sql`)을 고친 뒤에도 이미지를 다시 만들어야 가상 머신에 반영됩니다. 그다음 페이지를 다시 생성합니다.

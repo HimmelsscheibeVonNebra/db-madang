@@ -14,6 +14,9 @@ and forms work there too), and from the terminal you can use:
     web html [PATH]        print the raw HTML instead
     web post PATH DATA     submit a form: POST DATA ('name=value&...') to PATH
                            and print the answer (after redirects) as text
+    web json METHOD PATH [JSON]
+                           call a JSON API: GET, POST, PUT, PATCH or DELETE,
+                           with an optional JSON body; prints the JSON answer
     web save FILE [PATH]   save the page (CSS included) as /mnt/host/FILE,
                            then download FILE with the page's Download box
     web log                show the server's log (one line per request)
@@ -21,9 +24,15 @@ and forms work there too), and from the terminal you can use:
 
 Examples:  web show /books     web get '/books?q=축구'     web save report.html
            web post /orders/new 'custid=5&bookid=1&saleprice=7000'
+           web json POST /api/books '{"bookname": "SQL", "price": 18000}'
+
+Cookies (a login session, flash messages) are kept between requests, shared by
+these commands and the preview panel like one browser; web start begins anew.
 """
 import base64
 import html.parser
+import http.client
+import http.cookiejar
 import json
 import os
 import re
@@ -38,6 +47,7 @@ import urllib.request
 
 STATE = "/tmp/web-server"          # .pid, .bridge, .port, .log
 LOG = STATE + ".log"
+COOKIES = STATE + ".cookies"       # one cookie jar: the terminal and the preview share it
 # Shared with the page over 9p (js/lab.js reads and writes /host/.web/):
 #   server.json   written while an app runs: {port, app, started}
 #   show.json     "web show": {path, seq}
@@ -97,13 +107,26 @@ def request(base, path, method="GET", body=None, ctype=None):
     req = urllib.request.Request(base + quoted, data=data, method=method)
     if ctype:
         req.add_header("Content-Type", ctype)
+    # Cookies the app sets (Flask's session: a login, flash messages) go back
+    # with the next request, from this command or from the preview panel.
+    jar = http.cookiejar.LWPCookieJar(COOKIES)
     try:
-        with urllib.request.urlopen(req, timeout=120) as r:
+        jar.load(ignore_discard=True, ignore_expires=True)
+    except (OSError, http.cookiejar.LoadError):
+        pass
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    try:
+        with opener.open(req, timeout=120) as r:
             final = urllib.parse.urlsplit(r.geturl())
             shown = urllib.parse.unquote(final.path + (f"?{final.query}" if final.query else ""))
             return r.status, shown, r.headers.get("Content-Type", ""), r.read()
     except urllib.error.HTTPError as e:
         return e.code, path, e.headers.get("Content-Type", ""), e.read()
+    finally:
+        try:
+            jar.save(ignore_discard=True, ignore_expires=True)
+        except OSError:
+            pass
 
 
 def fetch(path):
@@ -396,6 +419,7 @@ def cmd_start(args):
         sys.exit(f"No {app} in {os.getcwd()}")
     app, cwd = os.path.abspath(app), os.getcwd()
     open(LOG, "w").close()
+    remove(COOKIES)                  # a new app: a new browser session
     remove(STATE + ".restart")
     print(f"Starting {os.path.basename(app)} (Flask takes about 10 seconds to load) ...", flush=True)
     proc = launch(app, cwd)
@@ -477,6 +501,27 @@ def cmd_post(args):
     print(view.text())
 
 
+def cmd_json(args):
+    """Calls a JSON API the way a program would, and prints the answer."""
+    if len(args) < 2:
+        sys.exit("usage: web json METHOD PATH ['{\"key\": \"value\"}']")
+    method, path = args[0].upper(), args[1]
+    body = args[2] if len(args) > 2 else None
+    if body is not None:
+        try:
+            json.loads(body)
+        except ValueError as e:
+            sys.exit(f"Not valid JSON ({e}): {body}")
+    status, _, ctype, data = request(base_url(), path, method, body,
+                                     "application/json" if body is not None else None)
+    print(f"HTTP {status} {http.client.responses.get(status, '')}".rstrip())
+    text = data.decode("utf-8", "replace")
+    if "json" in ctype and text.strip():
+        print(json.dumps(json.loads(text), ensure_ascii=False, indent=2))
+    elif text.strip():
+        print(text)
+
+
 def cmd_save(args):
     if not args:
         sys.exit("usage: web save FILE [PATH]")
@@ -516,7 +561,7 @@ def cmd_stop(args):
     else:
         stop_group(pid)
         print("Server stopped.")
-    for name in ("pid", "port", "bridge", "state", "restart"):
+    for name in ("pid", "port", "bridge", "state", "restart", "cookies"):
         remove(f"{STATE}.{name}")
 
 
@@ -525,7 +570,7 @@ def main():
         bridge(sys.argv[2], sys.argv[3], sys.argv[4])
         return
     cmds = {"start": cmd_start, "restart": cmd_restart, "show": cmd_show, "get": cmd_get,
-            "html": lambda a: cmd_get(a, raw=True), "post": cmd_post, "save": cmd_save,
+            "html": lambda a: cmd_get(a, raw=True), "post": cmd_post, "json": cmd_json, "save": cmd_save,
             "log": cmd_log, "stop": cmd_stop}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         print(__doc__.strip())

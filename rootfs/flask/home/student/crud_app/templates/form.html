@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+    <h1>{{ title }}</h1>
+{% for e in errors %}
+    <p class="flash error">{{ e }}</p>
+{% endfor %}
+    <form class="order" method="post" action="{{ action }}">
+      <label>도서명 <input name="bookname" value="{{ book.bookname or '' }}" required></label>
+      <label>출판사 <input name="publisher" value="{{ book.publisher or '' }}"></label>
+      <label>가격 (원) <input type="number" name="price" value="{{ book.price or '' }}" min="1" step="1" required></label>
+      <button type="submit">저장</button>
+    </form>
+    <p><a href="{{ url_for('index') }}">← 목록</a></p>
+{% endblock %}

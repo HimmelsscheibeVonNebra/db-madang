@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}회원{% endblock %} · 마당서점</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('index') }}">마당서점 · 회원</a>
+    <nav>
+{% if g.member %}
+      <a href="{{ url_for('my_orders') }}">내 주문</a>
+      <a href="{{ url_for('logout') }}">로그아웃 ({{ g.member.username }})</a>
+{% else %}
+      <a href="{{ url_for('login') }}">로그인</a>
+      <a href="{{ url_for('register') }}">회원 가입</a>
+{% endif %}
+    </nav>
+  </header>
+  <main>
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="flash {{ category }}">{{ message }}</p>
+{% endfor %}
+{% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}최근 주문{% endblock %}
+{% block content %}
+    <h1>최근 주문</h1>
+    <table>
+      <thead><tr><th>주문번호</th><th>주문일</th><th>고객</th><th>도서</th><th class="num">금액</th></tr></thead>
+      <tbody>
+{% for o in orders %}
+        <tr><td>{{ o.orderid }}</td><td>{{ o.orderdate }}</td><td>{{ o.name }}</td><td>{{ o.bookname }}</td><td class="num">{{ "{:,}".format(o.saleprice) }}원</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

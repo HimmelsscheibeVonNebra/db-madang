@@ -42,6 +42,89 @@
         "Stops the server. To get the initial data back, run flask --app app init-db again."
       ]
     },
+    "search_app": {
+      "title": "Search and pages",
+      "summary": "Builds the WHERE clause from only the conditions given (title word, publisher, price range). SQL pieces and values are collected apart and every value goes through ?, the sort order is picked from a fixed table, and LIMIT ? OFFSET ? shows 4 books per page. The page ends with the SQL that actually ran and its values.",
+      "steps": [
+        "Starts the server on port 5051. On the first request, a missing instance/madang.db is created from madang.sql (init_db). Change the conditions in the preview panel and search.",
+        "Only a search word: one condition, WHERE bookname LIKE ?. 2 books, page 1/1. See the executed SQL below and its values ['%야구%', 4, 0]; the last two are LIMIT and OFFSET.",
+        "Two conditions joined with AND: WHERE publisher = ? AND price <= ?. 축구의 역사 (7,000 won) and 역도 단계별기술 (6,000 won).",
+        "No conditions: no WHERE, all 10 books. 4 per page, so page 1/3: most expensive first, starting with 골프 바이블.",
+        "LIMIT 4 OFFSET 4: four books from the fifth. The last two values became [4, 4].",
+        "A price that is not a number is left out, and an unknown sort becomes 'by number', each with a message. The sort (ORDER BY) cannot go through ?, so it goes into the SQL itself and only values from the SORTS table are accepted (a whitelist).",
+        "Shown in the preview panel: the 6 books of 10,000 won or more on two pages; the page links carry the current conditions (min_price, sort) along.",
+        "Stops the server."
+      ]
+    },
+    "crud_app": {
+      "title": "Book admin (CRUD)",
+      "summary": "An admin page that adds (INSERT), edits (UPDATE) and deletes (DELETE) books. After handling a form it leaves a message with flash() and redirects to the list (Post/Redirect/Get); invalid input shows the form again with HTTP 400. A book with orders cannot be deleted because of the foreign key.",
+      "steps": [
+        "Starts the server on port 5052.",
+        "The 10 books with their order counts (LEFT JOIN + GROUP BY). Each row has an edit link and a delete button (a POST form).",
+        "After the INSERT a 303 leads back to the list, showing the flash() message: 추가했습니다: 데이터베이스 첫걸음 (11번) (added, no. 11). No bookid was given, so INTEGER PRIMARY KEY numbered it 11.",
+        "The message is gone. A flash message is kept in the session cookie and taken out on the next page only.",
+        "UPDATE … WHERE bookid = ?: 고쳤습니다 (changed) 25,000원 → 27,000원.",
+        "Validation fails, so the form comes back with HTTP 400: 도서명을 입력하세요 (enter a title), 가격은 0보다 큰 정수로 (a price above 0). Nothing reaches the database.",
+        "A book with orders. get_db() turned PRAGMA foreign_keys = ON, so the DELETE is refused with FOREIGN KEY constraint failed; the app catches the exception and shows it as a message.",
+        "A book without orders is deleted: 지웠습니다 (deleted): 데이터베이스 첫걸음.",
+        "Checked in the database: 10 books, the last number is 10.",
+        "Try edit and delete in the preview panel. Its forms share the cookie (session) with the web command, so the flash messages appear there too.",
+        "Stops the server."
+      ]
+    },
+    "rest_api": {
+      "title": "REST API (JSON)",
+      "summary": "An API that exchanges JSON instead of pages. The same address (/api/books/<id>) takes GET, PUT and DELETE to read, change and delete, and the result is told by the status code (200, 201, 204, 400, 404, 409). Send requests with web json, and see how a Python program calls it with client.py.",
+      "steps": [
+        "Starts the server on port 5053.",
+        "web json sends a JSON request and prints the answer nicely. The 3 books come as a JSON array, each with its own address (url).",
+        "One resource: /api/books/<id>. 골프 바이블.",
+        "HTTP 404 Not Found with {\"error\": \"99번 도서가 없습니다\"} (book 99 does not exist). An API answers errors in JSON too.",
+        "HTTP 201 Created: book 11 was made. The app also gives the new resource's address (/api/books/11) in the Location header.",
+        "PUT replaces the resource's content as a whole: price 19000. If no row changed (rowcount 0), the answer is 404.",
+        "HTTP 400 Bad Request: fields tells which field is wrong and why.",
+        "HTTP 409 Conflict: a book with 1 order cannot be deleted because of the foreign key.",
+        "HTTP 204 No Content: deleted, with no body to return.",
+        "Orders joined with Book give one customer's orders as nested JSON: total 39000, 3 orders, each with its book.",
+        "The same API called from a Python program (urllib): GET 200, POST 201, PUT 200, DELETE 204, and GET 404 after the delete. On your own computer the requests package makes it shorter.",
+        "Stops the server."
+      ]
+    },
+    "login_app": {
+      "title": "Login and sessions",
+      "summary": "The Member table stores a hash instead of the password, and logging in puts the member number in the session cookie. The 'my orders' page marked @login_required needs a login, and registering inserts the customer (Customer) and the member (Member) in one transaction. Test accounts: jisung / madang1, yuna / madang2.",
+      "notes": "The emulator is slow, so the hash iterations are cut to 20,000 (HASH_METHOD). A real service uses the defaults of generate_password_hash() and keeps a long, random SECRET_KEY outside the code.",
+      "steps": [
+        "Adds the Member table to madang.sql and two test members. The passwords are stored hashed with generate_password_hash().",
+        "No passwords in the database, only hashes: pbkdf2:sha256:20000$salt$…. The salt differs every time, so even equal passwords hash differently.",
+        "Starts the server on port 5054.",
+        "Not logged in, so @login_required redirects to /login?next=/my/orders: 로그인이 필요합니다 (login required).",
+        "아이디 또는 비밀번호가 틀렸습니다 (wrong username or password). It does not tell which of the two was wrong.",
+        "When check_password_hash() agrees, session['memberid'] is stored and the next address follows: 박지성님의 주문 3건 (3 orders of 박지성).",
+        "The session cookie goes with the next request too, so the login lasts: 박지성님, 안녕하세요 (hello). The web command and the preview panel share one cookie jar, like one browser.",
+        "session.clear(): 로그아웃했습니다 (logged out).",
+        "Inserts Customer and Member in one transaction and logs in right away: 홍길동님의 주문 0건 (0 orders).",
+        "The same username is refused by Member's UNIQUE (HTTP 400): 이미 있는 아이디입니다 (username taken). The Customer row (임꺽정) inserted before it is cancelled too.",
+        "임꺽정 is not in Customer, because the transaction cancelled both INSERTs together. Only 홍길동 (no. 6) and newbie remain.",
+        "Stops the server."
+      ]
+    },
+    "shop_app": {
+      "title": "Stock and transactions",
+      "summary": "Ordering several books at once ties lowering the stock (UPDATE) and inserting the orders (INSERT) into one transaction. If even one book is short, everything done so far is cancelled (atomicity). If the app forgets to check the stock, the CHECK (qty >= 0) of the Stock table stops it last.",
+      "steps": [
+        "Starts the server on port 5055.",
+        "A page joining Stock and Book. Books of 20,000 won or more have 1 in stock, the others 3. In the preview panel you can enter quantities and order.",
+        "Two books in one order: 주문했습니다 (ordered): 주문번호 11, 12 → the recent orders page.",
+        "Book 1 went from 3 to 2, book 5 from 3 to 1. Book 4 (골프 바이블) still has 1.",
+        "Book 1 is in stock, so its UPDATE and INSERT ran, but book 4 has only 1 and an exception follows. with db: undoes what was done for book 1 as well: HTTP 409, 재고가 모자랍니다 (out of stock): 골프 바이블.",
+        "Book 1 still has 2 and there are still 12 orders. Nothing is applied halfway.",
+        "With the app's stock check off (safe=0), the database refuses as qty is about to become -1: CHECK constraint failed: qty >= 0. Again the whole order is cancelled.",
+        "Recent orders: only the successful orders 11 and 12.",
+        "Stops the server. To get the initial stock back, run flask --app app init-db."
+      ]
+    },
     "my_app": {
       "title": "Build your own",
       "summary": "Build a Flask + sqlite3 app from scratch in an empty folder. Change the code while the server runs: web notices and restarts the app. A deliberate syntax error shows the error display too.",

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}내 주문{% endblock %}
+{% block content %}
+    <h1>{{ g.member.name }}님의 주문 {{ orders|length }}건</h1>
+    <table>
+      <thead><tr><th>주문번호</th><th>주문일</th><th>도서</th><th class="num">판매가</th></tr></thead>
+      <tbody>
+{% for o in orders %}
+        <tr><td>{{ o.orderid }}</td><td>{{ o.orderdate }}</td><td>{{ o.bookname }}</td><td class="num">{{ "{:,}".format(o.saleprice) }}원</td></tr>
+{% else %}
+        <tr><td colspan="4">아직 주문이 없습니다.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <p class="summary">합계 {{ "{:,}".format(total) }}원</p>
+{% endblock %}

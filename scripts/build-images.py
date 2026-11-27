@@ -57,6 +57,9 @@ PYTHON_LAB = Path(os.environ.get("PYTHON_LAB", REPO.parent / "Python_lab"))
 
 # The SQLite image: a shell, the sqlite3 command-line shell and an editor.
 SQLITE_PACKAGES = ["musl", "busybox", "sqlite", "nano", "ncurses-terminfo-base"]
+# Flask apps (under /home/student) on the bookstore database: {folder: shares madang_web's CSS}
+FLASK_DB_APPS = {"madang_web": False, "search_app": True, "crud_app": True,
+                 "rest_api": False, "login_app": True, "shop_app": True}
 # Never needed in a guest that only runs a terminal
 PRUNE = ["usr/share/man", "usr/share/doc", "usr/share/info", "usr/include",
          "lib/apk", "etc/apk", "var/cache/apk"]
@@ -516,7 +519,15 @@ def build_flask(alpine):
     log(f"  + sqlite-{alpine.version('sqlite')}")
     sql = (REPO / "data/madang.sql").read_bytes()
     mtime = inputs_mtime(REPO / "rootfs/common", REPO / "rootfs/flask", REPO / "data")
-    finish(tree, "flask", mtime, {"madang_web/madang.sql": sql})
+    # Every app that uses the bookstore database gets madang.sql; the apps
+    # with templates share madang_web's stylesheet.
+    css = (REPO / "rootfs/flask/home/student/madang_web/static/style.css").read_bytes()
+    extra = {}
+    for app_dir, styled in FLASK_DB_APPS.items():
+        extra[f"{app_dir}/madang.sql"] = sql
+        if styled:
+            extra[f"{app_dir}/static/style.css"] = css
+    finish(tree, "flask", mtime, extra)
     build_9p("flask", {"py/flask.zip": flask_zip}, mtime)
     write_zip(REPO / "downloads/madang_web.zip", {
         "madang_web": (REPO / "rootfs/flask/home/student/madang_web", {"madang.sql": sql}),

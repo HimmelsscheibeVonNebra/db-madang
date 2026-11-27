@@ -5,7 +5,7 @@
     <tr><td>Virtual machine</td><td>Copied from Python Lab's image: Linux 6.12 i686, 256 MB, Python 3.14 of Alpine 3.24 (the full standard library with the <code>sqlite3</code> module) and nano. The sqlite3 shell is added</td></tr>
     <tr><td>Flask</td><td>One file, <code>/opt/py/flask.zip</code> on the 9p share (Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker), downloaded on the first <code>import flask</code></td></tr>
     <tr><td>Network</td><td>Only <code>127.0.0.1</code> inside the guest. See the app with the <code>web</code> command and the page's app preview panel</td></tr>
-    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
+    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/search_app</code> (search and pages, port 5051), <code>~/crud_app</code> (book admin, 5052), <code>~/rest_api</code> (JSON API, 5053), <code>~/login_app</code> (login and sessions, 5054), <code>~/shop_app</code> (stock and transactions, 5055), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
     <tr><td>Reset</td><td>Reloading or rebooting returns to the initial state. To keep a file, copy it to <code>/mnt/host</code> and Download it</td></tr>
   </tbody>
 </table>
@@ -18,12 +18,14 @@
     <tr><td><code>web start [app.py]</code></td><td>Starts the app in the background and waits until it is ready (the same as <code>python3 app.py</code>). The preview panel opens</td></tr>
     <tr><td><code>web get /books</code> · <code>web html /books</code></td><td>The page as text (tables one row per line) · the raw HTML</td></tr>
     <tr><td><code>web post /orders/new 'custid=5&amp;bookid=1&amp;saleprice=7000'</code></td><td>Submits a form (POST) and shows the page reached after the redirect</td></tr>
+    <tr><td><code>web json POST /api/books '{"bookname": "SQL", "price": 18000}'</code></td><td>Calls a JSON API (GET, POST, PUT, PATCH, DELETE) and prints the status code and the JSON answer nicely</td></tr>
     <tr><td><code>web show /customers</code></td><td>Opens the address in the preview panel</td></tr>
     <tr><td><code>web save page.html [/address]</code></td><td>Saves the page with its CSS as one HTML file in <code>/mnt/host</code> → Download</td></tr>
     <tr><td><code>web log</code> · <code>web restart</code> · <code>web stop</code></td><td>The server log, restart, stop</td></tr>
   </tbody>
 </table>
 <p>While the server runs, saving a <code>.py</code>, template, CSS or JS file restarts the app within a second. On an error the preview panel shows the log; fix and save, and it starts again.</p>
+<p>Cookies the app sets (a login session, <code>flash()</code> messages) go along with the next request. The <code>web</code> command and the preview panel share them, so they behave like one browser; <code>web start</code> begins anew.</p>
 
 <h2>The basic shape of Flask + sqlite3</h2>
 <p>What <code>madang_web/app.py</code> does, the same structure as the official Flask tutorial.</p>

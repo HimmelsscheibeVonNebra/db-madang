@@ -5,7 +5,7 @@
     <tr><td>가상 머신</td><td>Python Lab의 이미지를 복사: Linux 6.12 i686, 256 MB, Alpine 3.24의 Python 3.14(표준 라이브러리 전체, <code>sqlite3</code> 모듈 포함)와 nano. 여기에 sqlite3 셸을 더했습니다</td></tr>
     <tr><td>Flask</td><td>9p 공유 폴더의 <code>/opt/py/flask.zip</code> 하나(Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker). 처음 <code>import flask</code>할 때 내려받습니다</td></tr>
     <tr><td>네트워크</td><td>게스트 안의 <code>127.0.0.1</code>만 있습니다. 앱 화면은 <code>web</code> 명령과 페이지의 앱 미리보기 창으로 봅니다</td></tr>
-    <tr><td>예제</td><td><code>~/flask_hello</code>(Python Lab의 가장 작은 앱), <code>~/madang_web</code>(마당서점 앱), <code>~/my_app</code>(직접 만들기), <code>~/vscode</code>(로컬 폴더 연결)</td></tr>
+    <tr><td>예제</td><td><code>~/flask_hello</code>(Python Lab의 가장 작은 앱), <code>~/madang_web</code>(마당서점 앱), <code>~/search_app</code>(검색과 페이지 나누기, 포트 5051), <code>~/crud_app</code>(도서 관리, 5052), <code>~/rest_api</code>(JSON API, 5053), <code>~/login_app</code>(로그인과 세션, 5054), <code>~/shop_app</code>(재고와 트랜잭션, 5055), <code>~/my_app</code>(직접 만들기), <code>~/vscode</code>(로컬 폴더 연결)</td></tr>
     <tr><td>초기화</td><td>새로 고치거나 재부팅하면 처음 상태로 돌아갑니다. 남길 파일은 <code>/mnt/host</code>에 복사해 받기로 내려받습니다</td></tr>
   </tbody>
 </table>
@@ -18,12 +18,14 @@
     <tr><td><code>web start [app.py]</code></td><td>앱을 백그라운드로 띄우고 준비될 때까지 기다림(<code>python3 app.py</code>와 같음). 미리보기 창이 열립니다</td></tr>
     <tr><td><code>web get /books</code> · <code>web html /books</code></td><td>요청한 화면을 글자로(표는 한 행씩) · HTML 원문으로</td></tr>
     <tr><td><code>web post /orders/new 'custid=5&amp;bookid=1&amp;saleprice=7000'</code></td><td>폼 제출(POST). 리다이렉트를 따라간 뒤의 화면을 보여 줌</td></tr>
+    <tr><td><code>web json POST /api/books '{"bookname": "SQL", "price": 18000}'</code></td><td>JSON API 호출(GET, POST, PUT, PATCH, DELETE). 상태 코드와 JSON 응답을 보기 좋게 출력</td></tr>
     <tr><td><code>web show /customers</code></td><td>미리보기 창에 그 주소를 띄움</td></tr>
     <tr><td><code>web save page.html [/주소]</code></td><td>CSS까지 담은 HTML 한 파일로 <code>/mnt/host</code>에 저장 → 받기</td></tr>
     <tr><td><code>web log</code> · <code>web restart</code> · <code>web stop</code></td><td>서버 로그, 다시 시작, 끄기</td></tr>
   </tbody>
 </table>
 <p>서버가 켜져 있는 동안 <code>.py</code>, 템플릿, CSS, JS 파일을 저장하면 1초 안에 알아채고 앱을 다시 시작합니다. 오류가 있으면 미리보기 창에 로그가 나오고, 고쳐 저장하면 다시 시작합니다.</p>
+<p>앱이 보낸 쿠키(로그인 세션, <code>flash()</code> 메시지)는 다음 요청에 함께 갑니다. <code>web</code> 명령과 미리보기 창이 쿠키를 함께 쓰므로 브라우저 하나처럼 동작하고, <code>web start</code>를 하면 새로 시작합니다.</p>
 
 <h2>Flask + sqlite3의 기본 모양</h2>
 <p><code>madang_web/app.py</code>가 쓰는 방식이며, Flask 공식 튜토리얼과 같은 구조입니다.</p>

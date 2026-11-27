@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>도서 {{ books|length }}권</h1>
+    <table>
+      <thead><tr><th>번호</th><th>도서명</th><th>출판사</th><th class="num">가격</th><th class="num">주문</th><th></th></tr></thead>
+      <tbody>
+{% for b in books %}
+        <tr>
+          <td>{{ b.bookid }}</td>
+          <td>{{ b.bookname }}</td>
+          <td>{{ b.publisher }}</td>
+          <td class="num">{{ "{:,}".format(b.price) }}원</td>
+          <td class="num">{{ b.orders }}</td>
+          <td>
+            <a href="{{ url_for('edit', bookid=b.bookid) }}">수정</a>
+            <form class="inline" method="post" action="{{ url_for('delete', bookid=b.bookid) }}">
+              <button class="danger" type="submit">삭제</button>
+            </form>
+          </td>
+        </tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

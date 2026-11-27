@@ -15,16 +15,46 @@
       "source": "flask_hello/app.py",
       "summary": "가장 작은 Flask 앱입니다(Python Lab에서 복사). 주소(라우트) 두 개가 각각 함수 하나에 연결되고, 쿼리 문자열로 값을 받습니다. 서버를 띄우고 web 명령으로 요청을 보내는 방법을 먼저 익힙니다.",
       "steps": [
-        { "cmd": "python3 -c 'import importlib.metadata as m, sqlite3; print(\"Flask\", m.version(\"flask\"), \"/ sqlite3 module\", sqlite3.sqlite_version)'", "note": "Flask는 9p로 처음 import할 때 내려받습니다(몇 초). Python의 sqlite3 모듈과 sqlite3 셸이 모두 들어 있습니다." },
-        { "cmd": "web start app.py", "note": "app.py를 백그라운드 서버로 띄웁니다(5~10초). 준비되면 터미널 아래에 앱 미리보기 창이 열리고 첫 화면이 보입니다." },
-        { "cmd": "web get /", "note": "주소 /로 요청을 보냅니다. @app.get(\"/\")가 붙은 home()이 돌려준 HTML이 글자로 보입니다. HTTP 200은 성공입니다." },
-        { "cmd": "web show '/hello?name=Mina'", "note": "web show는 주소를 미리보기 창에 띄우고, web get은 같은 화면을 터미널에 글자로 보여 줍니다." },
-        { "cmd": "web get '/hello?name=Mina'", "note": "? 뒤의 name=Mina가 쿼리 문자열입니다. hello()가 request.args.get(\"name\")으로 읽어 Hello, Mina!를 만듭니다." },
-        { "cmd": "web get /hello", "note": "name이 없으면 get()의 기본값 \"world\"를 씁니다: Hello, world!" },
-        { "cmd": "web html '/hello?name=<b>Mina</b>'", "note": "web html은 HTML 원문을 보여 줍니다. escape() 덕분에 <b>가 &lt;b&gt;로 바뀌어, 입력한 태그가 실행되지 않고 글자로 표시됩니다." },
-        { "cmd": "web get /nothing", "note": "없는 주소는 Flask가 HTTP 404(Not Found)로 답합니다." },
-        { "cmd": "web log", "note": "서버 로그: 요청마다 주소와 상태 코드(200, 404)가 한 줄씩 남습니다." },
-        { "cmd": "web stop", "note": "서버를 끕니다. 한 번에 앱 하나만 띄울 수 있으므로 다른 예제로 가기 전에 끕니다(예제를 바꾸면 페이지가 대신 web stop을 입력합니다)." }
+        {
+          "cmd": "python3 -c 'import importlib.metadata as m, sqlite3; print(\"Flask\", m.version(\"flask\"), \"/ sqlite3 module\", sqlite3.sqlite_version)'",
+          "note": "Flask는 9p로 처음 import할 때 내려받습니다(몇 초). Python의 sqlite3 모듈과 sqlite3 셸이 모두 들어 있습니다."
+        },
+        {
+          "cmd": "web start app.py",
+          "note": "app.py를 백그라운드 서버로 띄웁니다(5~10초). 준비되면 터미널 아래에 앱 미리보기 창이 열리고 첫 화면이 보입니다."
+        },
+        {
+          "cmd": "web get /",
+          "note": "주소 /로 요청을 보냅니다. @app.get(\"/\")가 붙은 home()이 돌려준 HTML이 글자로 보입니다. HTTP 200은 성공입니다."
+        },
+        {
+          "cmd": "web show '/hello?name=Mina'",
+          "note": "web show는 주소를 미리보기 창에 띄우고, web get은 같은 화면을 터미널에 글자로 보여 줍니다."
+        },
+        {
+          "cmd": "web get '/hello?name=Mina'",
+          "note": "? 뒤의 name=Mina가 쿼리 문자열입니다. hello()가 request.args.get(\"name\")으로 읽어 Hello, Mina!를 만듭니다."
+        },
+        {
+          "cmd": "web get /hello",
+          "note": "name이 없으면 get()의 기본값 \"world\"를 씁니다: Hello, world!"
+        },
+        {
+          "cmd": "web html '/hello?name=<b>Mina</b>'",
+          "note": "web html은 HTML 원문을 보여 줍니다. escape() 덕분에 <b>가 &lt;b&gt;로 바뀌어, 입력한 태그가 실행되지 않고 글자로 표시됩니다."
+        },
+        {
+          "cmd": "web get /nothing",
+          "note": "없는 주소는 Flask가 HTTP 404(Not Found)로 답합니다."
+        },
+        {
+          "cmd": "web log",
+          "note": "서버 로그: 요청마다 주소와 상태 코드(200, 404)가 한 줄씩 남습니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다. 한 번에 앱 하나만 띄울 수 있으므로 다른 예제로 가기 전에 끕니다(예제를 바꾸면 페이지가 대신 web stop을 입력합니다)."
+        }
       ],
       "slow": true,
       "expect": "Hello, Mina!"
@@ -43,25 +73,372 @@
       ],
       "summary": "SQLite 실습의 마당서점 DB를 쓰는 웹 앱입니다. 요청마다 get_db()가 연결을 열고(row_factory, PRAGMA foreign_keys = ON) 요청이 끝나면 닫습니다. 값은 모두 ? 자리표시자로 넘기고, 주문 추가는 트랜잭션(with db:)과 Post/Redirect/Get으로 처리합니다.",
       "steps": [
-        { "cmd": "ls -R", "note": "app.py(라우트와 DB 연결), madang.sql(SQLite 실습과 같은 파일), templates/(Jinja 템플릿), static/style.css" },
-        { "cmd": "flask --app app init-db", "note": "@app.cli.command(\"init-db\")로 만든 명령입니다. madang.sql을 실행해 instance/madang.db를 만듭니다: Initialized the database. 다시 실행하면 처음 데이터로 돌아갑니다." },
-        { "cmd": "sqlite3 instance/madang.db \"SELECT COUNT(*) AS 도서 FROM Book\"", "note": "앱이 쓰는 DB를 sqlite3 셸로 직접 확인합니다: 도서 10." },
-        { "cmd": "web start", "note": "포트 5050에서 서버를 띄웁니다. 미리보기 창에서 도서·고객·주문 추가·통계 메뉴를 눌러 보세요." },
-        { "cmd": "web get /", "note": "도서 10권 · 고객 5명 · 주문 10건과 최근 주문 5건. 세 테이블을 JOIN한 결과입니다." },
-        { "cmd": "web get '/books?q=축구&sort=price'", "note": "검색어는 LIKE ?로, 정렬은 SORTS 표(화이트리스트)로 SQL에 들어갑니다. 축구 도서 3권이 비싼 순으로 나옵니다." },
-        { "cmd": "web show /customers", "note": "LEFT JOIN + GROUP BY: 주문이 없는 박세리도 0건, 0원으로 나옵니다. 이름을 누르면 그 고객의 주문 화면으로 갑니다." },
-        { "cmd": "web get /customers/1", "note": "/customers/<int:custid>: 주소의 1이 custid 인자로 들어옵니다. 박지성의 주문 3건, 합계 39,000원." },
-        { "cmd": "web post /orders/new 'custid=5&bookid=4&saleprice=33000&orderdate=2014-07-11'", "note": "주문 추가 폼을 제출한 것과 같습니다. INSERT 후 303 리다이렉트로 박세리의 화면으로 갑니다: 주문 1건 · 합계 33,000원. 미리보기 창의 주문 추가 메뉴로 해도 됩니다." },
-        { "cmd": "sqlite3 instance/madang.db \"SELECT * FROM Orders WHERE custid = 5\"", "note": "웹에서 넣은 주문이 DB에 저장되었습니다. orderid 11은 INTEGER PRIMARY KEY가 자동으로 매긴 번호입니다." },
-        { "cmd": "web post /orders/new 'custid=9&bookid=4&saleprice=33000'", "note": "없는 고객(9번): get_db()가 외래 키 검사를 켜 두었으므로 FOREIGN KEY constraint failed. 앱은 HTTP 400과 오류 메시지를 보여 줍니다." },
-        { "cmd": "web get \"/books?q=' OR 1=1 --\"", "note": "SQL 인젝션 시도: 입력은 ? 로 값으로만 전달되므로 그런 이름의 도서가 없어 0권입니다. f-string으로 SQL에 붙였다면 모든 도서가 나왔을 것입니다." },
-        { "cmd": "web get /api/books", "note": "jsonify()가 돌려주는 JSON. sqlite3.Row를 dict로 바꿔 그대로 내보냅니다." },
-        { "cmd": "web get /stats", "note": "출판사별 판매: COUNT, SUM, AVG와 LEFT JOIN. 방금 넣은 주문(골프 바이블 33,000원)으로 대한미디어가 54,000원이 되어 맨 위로 올라갑니다." },
-        { "cmd": "web log", "note": "요청마다 한 줄: POST /orders/new 303(성공) 다음 GET /customers/5 200, 실패한 POST는 400." },
-        { "cmd": "web stop", "note": "서버를 끕니다. DB를 처음 데이터로 돌리려면 flask --app app init-db를 다시 실행합니다." }
+        {
+          "cmd": "ls -R",
+          "note": "app.py(라우트와 DB 연결), madang.sql(SQLite 실습과 같은 파일), templates/(Jinja 템플릿), static/style.css"
+        },
+        {
+          "cmd": "flask --app app init-db",
+          "note": "@app.cli.command(\"init-db\")로 만든 명령입니다. madang.sql을 실행해 instance/madang.db를 만듭니다: Initialized the database. 다시 실행하면 처음 데이터로 돌아갑니다."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT COUNT(*) AS 도서 FROM Book\"",
+          "note": "앱이 쓰는 DB를 sqlite3 셸로 직접 확인합니다: 도서 10."
+        },
+        {
+          "cmd": "web start",
+          "note": "포트 5050에서 서버를 띄웁니다. 미리보기 창에서 도서·고객·주문 추가·통계 메뉴를 눌러 보세요."
+        },
+        {
+          "cmd": "web get /",
+          "note": "도서 10권 · 고객 5명 · 주문 10건과 최근 주문 5건. 세 테이블을 JOIN한 결과입니다."
+        },
+        {
+          "cmd": "web get '/books?q=축구&sort=price'",
+          "note": "검색어는 LIKE ?로, 정렬은 SORTS 표(화이트리스트)로 SQL에 들어갑니다. 축구 도서 3권이 비싼 순으로 나옵니다."
+        },
+        {
+          "cmd": "web show /customers",
+          "note": "LEFT JOIN + GROUP BY: 주문이 없는 박세리도 0건, 0원으로 나옵니다. 이름을 누르면 그 고객의 주문 화면으로 갑니다."
+        },
+        {
+          "cmd": "web get /customers/1",
+          "note": "/customers/<int:custid>: 주소의 1이 custid 인자로 들어옵니다. 박지성의 주문 3건, 합계 39,000원."
+        },
+        {
+          "cmd": "web post /orders/new 'custid=5&bookid=4&saleprice=33000&orderdate=2014-07-11'",
+          "note": "주문 추가 폼을 제출한 것과 같습니다. INSERT 후 303 리다이렉트로 박세리의 화면으로 갑니다: 주문 1건 · 합계 33,000원. 미리보기 창의 주문 추가 메뉴로 해도 됩니다."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT * FROM Orders WHERE custid = 5\"",
+          "note": "웹에서 넣은 주문이 DB에 저장되었습니다. orderid 11은 INTEGER PRIMARY KEY가 자동으로 매긴 번호입니다."
+        },
+        {
+          "cmd": "web post /orders/new 'custid=9&bookid=4&saleprice=33000'",
+          "note": "없는 고객(9번): get_db()가 외래 키 검사를 켜 두었으므로 FOREIGN KEY constraint failed. 앱은 HTTP 400과 오류 메시지를 보여 줍니다."
+        },
+        {
+          "cmd": "web get \"/books?q=' OR 1=1 --\"",
+          "note": "SQL 인젝션 시도: 입력은 ? 로 값으로만 전달되므로 그런 이름의 도서가 없어 0권입니다. f-string으로 SQL에 붙였다면 모든 도서가 나왔을 것입니다."
+        },
+        {
+          "cmd": "web get /api/books",
+          "note": "jsonify()가 돌려주는 JSON. sqlite3.Row를 dict로 바꿔 그대로 내보냅니다."
+        },
+        {
+          "cmd": "web get /stats",
+          "note": "출판사별 판매: COUNT, SUM, AVG와 LEFT JOIN. 방금 넣은 주문(골프 바이블 33,000원)으로 대한미디어가 54,000원이 되어 맨 위로 올라갑니다."
+        },
+        {
+          "cmd": "web log",
+          "note": "요청마다 한 줄: POST /orders/new 303(성공) 다음 GET /customers/5 200, 실패한 POST는 400."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다. DB를 처음 데이터로 돌리려면 flask --app app init-db를 다시 실행합니다."
+        }
       ],
       "slow": true,
       "expect": "FOREIGN KEY constraint failed"
+    },
+    {
+      "name": "search_app",
+      "dir": "search_app",
+      "title": "검색과 페이지 나누기",
+      "source": "search_app/app.py",
+      "also": [
+        "search_app/templates/search.html"
+      ],
+      "summary": "검색어·출판사·가격 범위 가운데 입력된 조건만으로 WHERE 절을 만듭니다. SQL 조각과 값을 따로 모아 값은 모두 ? 로 넘기고, 정렬은 정해 둔 표에서만 고르며, LIMIT ? OFFSET ? 으로 한 쪽에 4권씩 보여 줍니다. 화면 아래에 실제로 실행한 SQL과 값이 나옵니다.",
+      "steps": [
+        {
+          "cmd": "web start",
+          "note": "포트 5051에서 서버를 띄웁니다. 첫 요청 때 instance/madang.db가 없으면 madang.sql로 만듭니다(init_db). 미리보기 창에서 조건을 바꿔 검색해 보세요."
+        },
+        {
+          "cmd": "web get '/?q=야구'",
+          "note": "검색어만 있으면 조건 하나: WHERE bookname LIKE ?. 2권 중 1/1쪽. 아래의 '실행한 SQL'과 값 ['%야구%', 4, 0]을 보세요. 마지막 두 값이 LIMIT과 OFFSET입니다."
+        },
+        {
+          "cmd": "web get '/?publisher=굿스포츠&max_price=7000'",
+          "note": "조건 두 개가 AND로 이어집니다: WHERE publisher = ? AND price <= ?. 축구의 역사(7,000원)와 역도 단계별기술(6,000원)."
+        },
+        {
+          "cmd": "web get '/?sort=price_desc'",
+          "note": "조건이 없으면 WHERE 없이 전체 10권입니다. 한 쪽에 4권씩이라 10권 중 1/3쪽: 비싼 순으로 골프 바이블부터."
+        },
+        {
+          "cmd": "web get '/?sort=price_desc&page=2'",
+          "note": "LIMIT 4 OFFSET 4: 다섯 번째부터 네 권입니다. 값 목록의 마지막 두 개가 [4, 4]로 바뀌었습니다."
+        },
+        {
+          "cmd": "web get '/?min_price=abc&sort=price;DROP TABLE Book'",
+          "note": "숫자가 아닌 가격은 조건에서 빼고, 모르는 정렬은 번호순으로 바꿔 알려 줍니다. 정렬 기준(ORDER BY)은 ? 로 넘길 수 없어 SQL에 직접 들어가므로 SORTS 표에 있는 값만 받습니다(화이트리스트)."
+        },
+        {
+          "cmd": "web show '/?min_price=10000&sort=name'",
+          "note": "미리보기 창에서 봅니다. 10,000원 이상인 6권이 두 쪽에 나뉘고, 쪽 번호 링크는 지금의 검색 조건(min_price, sort)을 그대로 달고 갑니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다."
+        }
+      ],
+      "slow": true,
+      "expect": [
+        "LIMIT ? OFFSET ?",
+        "10권 중 2/3쪽"
+      ]
+    },
+    {
+      "name": "crud_app",
+      "dir": "crud_app",
+      "title": "도서 관리 (CRUD)",
+      "source": "crud_app/app.py",
+      "also": [
+        "crud_app/templates/index.html",
+        "crud_app/templates/form.html",
+        "crud_app/templates/base.html"
+      ],
+      "summary": "도서를 추가(INSERT)·수정(UPDATE)·삭제(DELETE)하는 관리 화면입니다. 폼을 처리한 뒤에는 flash()로 메시지를 남기고 목록으로 리다이렉트하며(Post/Redirect/Get), 잘못된 입력은 HTTP 400과 함께 폼을 다시 보여 줍니다. 주문이 있는 도서는 외래 키 때문에 지워지지 않습니다.",
+      "steps": [
+        {
+          "cmd": "web start",
+          "note": "포트 5052에서 서버를 띄웁니다."
+        },
+        {
+          "cmd": "web get /",
+          "note": "도서 10권과 도서마다의 주문 수(LEFT JOIN + GROUP BY). 행마다 수정 링크와 삭제 버튼(POST 폼)이 있습니다."
+        },
+        {
+          "cmd": "web post /books/new 'bookname=데이터베이스 첫걸음&publisher=마당출판&price=25000'",
+          "note": "INSERT 후 303으로 목록에 돌아오며 flash() 메시지가 보입니다: 추가했습니다: 데이터베이스 첫걸음 (11번). bookid를 주지 않았으므로 INTEGER PRIMARY KEY가 11을 매겼습니다."
+        },
+        {
+          "cmd": "web get /",
+          "note": "메시지가 다시 나오지 않습니다. flash는 세션 쿠키에 담겼다가 다음 화면 한 번에서만 꺼내집니다."
+        },
+        {
+          "cmd": "web post /books/11/edit 'bookname=데이터베이스 첫걸음&publisher=마당출판&price=27000'",
+          "note": "UPDATE … WHERE bookid = ?: 고쳤습니다 (25,000원 → 27,000원)."
+        },
+        {
+          "cmd": "web post /books/new 'bookname=&price=-1'",
+          "note": "검사에 걸려 HTTP 400과 함께 폼이 다시 나옵니다: 도서명을 입력하세요, 가격은 0보다 큰 정수로. DB에는 아무것도 들어가지 않습니다."
+        },
+        {
+          "cmd": "web post /books/1/delete",
+          "note": "주문이 있는 도서입니다. get_db()가 PRAGMA foreign_keys = ON을 켰으므로 DELETE가 FOREIGN KEY constraint failed로 거절되고, 앱이 그 예외를 잡아 메시지로 보여 줍니다."
+        },
+        {
+          "cmd": "web post /books/11/delete",
+          "note": "주문이 없는 도서는 지워집니다: 지웠습니다: 데이터베이스 첫걸음."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT COUNT(*) AS 도서, MAX(bookid) AS 마지막번호 FROM Book\"",
+          "note": "DB에서 확인합니다: 도서 10권, 마지막 번호 10."
+        },
+        {
+          "cmd": "web show /",
+          "note": "미리보기 창에서 수정과 삭제를 눌러 보세요. 창 안의 폼도 web 명령과 같은 쿠키(세션)를 쓰므로 flash 메시지가 보입니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다."
+        }
+      ],
+      "slow": true,
+      "expect": [
+        "추가했습니다: 데이터베이스 첫걸음 (11번)",
+        "FOREIGN KEY constraint failed"
+      ]
+    },
+    {
+      "name": "rest_api",
+      "dir": "rest_api",
+      "title": "REST API (JSON)",
+      "source": "rest_api/app.py",
+      "also": [
+        "rest_api/client.py"
+      ],
+      "summary": "화면 대신 JSON을 주고받는 API입니다. 같은 주소(/api/books/<id>)에 GET, PUT, DELETE를 보내 읽고 고치고 지우며, 결과는 상태 코드(200, 201, 204, 400, 404, 409)로 알립니다. web json으로 요청을 보내고, client.py로 파이썬 프로그램에서 부르는 방법도 봅니다.",
+      "steps": [
+        {
+          "cmd": "web start",
+          "note": "포트 5053에서 서버를 띄웁니다."
+        },
+        {
+          "cmd": "web json GET '/api/books?publisher=굿스포츠'",
+          "note": "web json은 JSON 요청을 보내고 응답을 보기 좋게 출력합니다. 도서 3권이 JSON 배열로 오고, 도서마다 자기 주소(url)가 있습니다."
+        },
+        {
+          "cmd": "web json GET /api/books/4",
+          "note": "자원 하나: /api/books/<id>. 골프 바이블."
+        },
+        {
+          "cmd": "web json GET /api/books/99",
+          "note": "HTTP 404 Not Found와 {\"error\": \"99번 도서가 없습니다\"}. API는 오류도 JSON으로 답합니다."
+        },
+        {
+          "cmd": "web json POST /api/books '{\"bookname\": \"SQL 첫걸음\", \"publisher\": \"마당출판\", \"price\": 18000}'",
+          "note": "HTTP 201 Created: 새 도서 11번이 만들어졌습니다. 앱은 Location 헤더로 새 자원의 주소(/api/books/11)도 알려 줍니다."
+        },
+        {
+          "cmd": "web json PUT /api/books/11 '{\"bookname\": \"SQL 첫걸음\", \"publisher\": \"마당출판\", \"price\": 19000}'",
+          "note": "PUT은 자원의 내용을 통째로 바꿉니다: price 19000. 바뀐 행이 없으면(rowcount 0) 404로 답합니다."
+        },
+        {
+          "cmd": "web json POST /api/books '{\"bookname\": \"\", \"price\": \"비쌈\"}'",
+          "note": "HTTP 400 Bad Request: 어떤 필드가 왜 틀렸는지 fields에 담아 돌려줍니다."
+        },
+        {
+          "cmd": "web json DELETE /api/books/1",
+          "note": "HTTP 409 Conflict: 주문이 1건 있는 도서는 외래 키 때문에 지울 수 없습니다."
+        },
+        {
+          "cmd": "web json DELETE /api/books/11",
+          "note": "HTTP 204 No Content: 지웠고, 돌려줄 본문이 없습니다."
+        },
+        {
+          "cmd": "web json GET /api/customers/1/orders",
+          "note": "Orders와 Book을 JOIN해 고객 한 명의 주문을 중첩된 JSON으로 돌려줍니다: total 39000, orders 3건, 주문마다 book."
+        },
+        {
+          "cmd": "python3 client.py",
+          "note": "같은 API를 파이썬 프로그램(urllib)에서 부릅니다: GET 200, POST 201, PUT 200, DELETE 204, 지운 뒤의 GET 404. 내 PC에서는 requests 패키지로 더 짧게 씁니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다."
+        }
+      ],
+      "slow": true,
+      "expect": [
+        "HTTP 201 Created",
+        "HTTP 409 Conflict",
+        "DELETE 204 None"
+      ]
+    },
+    {
+      "name": "login_app",
+      "dir": "login_app",
+      "title": "로그인과 세션",
+      "source": "login_app/app.py",
+      "also": [
+        "login_app/templates/base.html",
+        "login_app/templates/login.html",
+        "login_app/templates/orders.html"
+      ],
+      "summary": "회원(Member) 테이블에 비밀번호 대신 해시를 저장하고, 로그인하면 세션 쿠키에 회원 번호를 담습니다. @login_required가 붙은 '내 주문' 화면은 로그인해야 보이고, 회원 가입은 고객(Customer)과 회원(Member)을 한 트랜잭션으로 넣습니다. 시험용 계정: jisung / madang1, yuna / madang2.",
+      "steps": [
+        {
+          "cmd": "flask --app app init-db",
+          "note": "madang.sql에 Member 테이블을 더하고 시험용 회원 두 명을 넣습니다. 비밀번호는 generate_password_hash()로 해시해서 저장합니다."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT memberid, username, substr(password_hash, 1, 32) AS hash, custid FROM Member\"",
+          "note": "DB에는 비밀번호가 없고 해시만 있습니다: pbkdf2:sha256:20000$소금$…. 소금(salt)이 매번 달라 같은 비밀번호라도 해시가 다릅니다."
+        },
+        {
+          "cmd": "web start",
+          "note": "포트 5054에서 서버를 띄웁니다."
+        },
+        {
+          "cmd": "web get /my/orders",
+          "note": "로그인하지 않았으므로 @login_required가 /login?next=/my/orders로 보냅니다: 로그인이 필요합니다."
+        },
+        {
+          "cmd": "web post '/login?next=/my/orders' 'username=jisung&password=wrong'",
+          "note": "아이디 또는 비밀번호가 틀렸습니다. 어느 쪽이 틀렸는지는 알려 주지 않습니다."
+        },
+        {
+          "cmd": "web post '/login?next=/my/orders' 'username=jisung&password=madang1'",
+          "note": "check_password_hash()가 맞다고 하면 session['memberid']를 저장하고 next 주소로 보냅니다: 박지성님의 주문 3건."
+        },
+        {
+          "cmd": "web get /",
+          "note": "세션 쿠키가 다음 요청에도 함께 가므로 로그인이 이어집니다: 박지성님, 안녕하세요. web 명령과 미리보기 창은 브라우저 하나처럼 같은 쿠키를 씁니다."
+        },
+        {
+          "cmd": "web get /logout",
+          "note": "session.clear(): 로그아웃했습니다."
+        },
+        {
+          "cmd": "web post /register 'username=newbie&password=pass1234&name=홍길동&address=대한민국 부산'",
+          "note": "Customer와 Member를 한 트랜잭션으로 넣고 바로 로그인합니다: 홍길동님의 주문 0건."
+        },
+        {
+          "cmd": "web post /register 'username=newbie&password=pass5678&name=임꺽정&address=대한민국 서울'",
+          "note": "같은 아이디는 Member의 UNIQUE가 거절합니다(HTTP 400): 이미 있는 아이디입니다. 먼저 넣은 Customer(임꺽정)도 함께 취소됩니다."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT custid, name FROM Customer WHERE custid > 5; SELECT username, custid FROM Member\"",
+          "note": "임꺽정은 Customer에 없습니다. 트랜잭션이 두 INSERT를 함께 취소했기 때문입니다. 홍길동(6번)과 newbie만 남았습니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다."
+        }
+      ],
+      "slow": true,
+      "expect": [
+        "박지성님의 주문 3건",
+        "이미 있는 아이디입니다: newbie"
+      ],
+      "notes": "에뮬레이터가 느려 해시 반복 횟수를 20,000번으로 줄였습니다(HASH_METHOD). 실제 서비스에서는 generate_password_hash()의 기본값을 쓰고, SECRET_KEY는 길고 무작위인 값을 코드 밖에 둡니다."
+    },
+    {
+      "name": "shop_app",
+      "dir": "shop_app",
+      "title": "재고와 트랜잭션",
+      "source": "shop_app/app.py",
+      "also": [
+        "shop_app/templates/index.html"
+      ],
+      "summary": "여러 권을 한 번에 주문할 때 재고를 줄이고(UPDATE) 주문을 넣는(INSERT) 일을 한 트랜잭션으로 묶습니다. 한 권이라도 재고가 모자라면 그때까지 한 일까지 모두 취소됩니다(원자성). 앱이 재고 확인을 빠뜨려도 Stock 테이블의 CHECK (qty >= 0)가 마지막으로 막습니다.",
+      "steps": [
+        {
+          "cmd": "web start",
+          "note": "포트 5055에서 서버를 띄웁니다."
+        },
+        {
+          "cmd": "web get /",
+          "note": "Stock과 Book을 JOIN한 화면입니다. 20,000원 이상인 도서는 재고 1권, 나머지는 3권입니다. 미리보기 창에서는 수량을 적어 주문할 수 있습니다."
+        },
+        {
+          "cmd": "web post /checkout 'custid=2&qty-1=1&qty-5=2'",
+          "note": "두 도서를 한 번에 주문합니다: 주문했습니다: 주문번호 11, 12 → 최근 주문 화면."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT bookid, qty FROM Stock WHERE bookid IN (1, 4, 5)\"",
+          "note": "1번 3→2권, 5번 3→1권. 4번(골프 바이블)은 1권 그대로입니다."
+        },
+        {
+          "cmd": "web post /checkout 'custid=2&qty-1=1&qty-4=2'",
+          "note": "1번은 재고가 있어 UPDATE와 INSERT까지 실행했지만, 4번이 1권뿐이라 예외가 납니다. with db:가 1번에 한 일까지 모두 되돌립니다: HTTP 409, 재고가 모자랍니다: 골프 바이블."
+        },
+        {
+          "cmd": "sqlite3 instance/madang.db \"SELECT bookid, qty FROM Stock WHERE bookid IN (1, 4); SELECT COUNT(*) AS 주문 FROM Orders\"",
+          "note": "1번 재고는 여전히 2권, 주문은 12건 그대로입니다. 일부만 반영되는 일이 없습니다."
+        },
+        {
+          "cmd": "web post /checkout 'custid=2&qty-1=1&qty-4=2&safe=0'",
+          "note": "앱의 재고 확인을 끄면(safe=0) qty가 -1이 되려는 순간 DB가 거절합니다: CHECK constraint failed: qty >= 0. 이때도 주문 전체가 취소됩니다."
+        },
+        {
+          "cmd": "web get /orders",
+          "note": "최근 주문: 성공한 주문 11, 12번만 있습니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다. 처음 재고로 돌리려면 flask --app app init-db를 실행합니다."
+        }
+      ],
+      "slow": true,
+      "expect": [
+        "재고가 모자랍니다: 골프 바이블",
+        "CHECK constraint failed: qty >= 0"
+      ]
     },
     {
       "name": "my_app",
@@ -70,20 +447,57 @@
       "source": "my_app/README.md",
       "summary": "빈 폴더에서 Flask + sqlite3 앱을 처음부터 만듭니다. 서버를 켜 둔 채로 코드를 고치면 web이 알아채고 앱을 다시 시작합니다. 일부러 문법 오류를 넣어 오류 화면도 확인합니다.",
       "steps": [
-        { "cmd": "cp ../madang_web/madang.sql . && sqlite3 madang.db < madang.sql && ls", "note": "이 앱이 쓸 DB를 sqlite3 셸로 만듭니다." },
-        { "cmd": "cat > app.py <<'EOF'\nimport sqlite3\n\nfrom flask import Flask, render_template_string\n\napp = Flask(__name__)\n\nPUBLISHERS = \"\"\"<h1>출판사별 도서</h1>\n<ul>\n{% for r in rows %}  <li><a href=\"/publisher/{{ r['publisher'] }}\">{{ r['publisher'] }}</a>: {{ r['n'] }}권</li>\n{% endfor %}</ul>\"\"\"\n\nBOOKS = \"\"\"<h1>{{ name }}</h1>\n<ol>\n{% for b in rows %}  <li>{{ b['bookname'] }} ({{ b['price'] }}원)</li>\n{% endfor %}</ol>\n<p><a href=\"/\">출판사 목록</a></p>\"\"\"\n\n\ndef query(sql, args=()):\n    con = sqlite3.connect(\"madang.db\")\n    con.row_factory = sqlite3.Row\n    try:\n        return con.execute(sql, args).fetchall()\n    finally:\n        con.close()\n\n\n@app.get(\"/\")\ndef home():\n    rows = query(\"SELECT publisher, COUNT(*) AS n FROM Book \"\n                 \"GROUP BY publisher ORDER BY n DESC, publisher\")\n    return render_template_string(PUBLISHERS, rows=rows)\n\n\n@app.get(\"/publisher/<name>\")\ndef publisher(name):\n    rows = query(\"SELECT bookname, price FROM Book WHERE publisher = ? ORDER BY price\", (name,))\n    return render_template_string(BOOKS, name=name, rows=rows)\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"127.0.0.1\", port=8000)\nEOF\nwc -l app.py", "note": "app.py를 만듭니다. 라우트 두 개, 질의 함수 하나, 템플릿 문자열 두 개입니다. 아래 소스 목록에 app.py가 없으니 cat app.py로 읽거나 nano app.py로 엽니다." },
-        { "cmd": "web start app.py", "note": "포트 8000에서 서버를 띄웁니다. 미리보기 창에서 출판사 이름을 누르면 /publisher/굿스포츠처럼 주소의 일부가 name 인자가 됩니다." },
-        { "cmd": "web get /", "note": "굿스포츠 3권, 대한미디어 2권, 이상미디어 2권 … (권수 내림차순, 같으면 이름순)" },
-        { "cmd": "web get /publisher/굿스포츠", "note": "굿스포츠 도서가 싼 순서로: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원." },
-        { "cmd": "sed -i 's/ORDER BY price\"/ORDER BY price DESC\"/' app.py; sleep 3\nweb get /publisher/굿스포츠", "note": "서버를 켠 채로 코드를 고쳤습니다(nano로 저장해도 같습니다). web이 1초 안에 알아채고 앱을 다시 시작하므로, 이제 비싼 순서로 나옵니다. 미리보기 창도 저절로 다시 그려집니다." },
-        { "cmd": "sed -i 's/^def home():/def home()/' app.py; sleep 3\nweb get /", "note": "일부러 콜론(:)을 지웠습니다. 앱이 시작하지 못하므로 web get은 오류를 알리고, 미리보기 창에는 오류 로그가 빨간 글씨로 나옵니다." },
-        { "cmd": "web log | tail -n 5", "note": "SyntaxError: expected ':'와 줄 번호. 오류의 위치는 마지막 몇 줄에서 찾습니다." },
-        { "cmd": "sed -i 's/^def home()$/def home():/' app.py; sleep 3\nweb get /", "note": "고쳐 저장하면 다시 시작해 HTTP 200이 나옵니다. web start를 다시 할 필요가 없습니다." },
-        { "cmd": "nano app.py", "note": "직접 라우트를 하나 더해 보세요. 예: @app.get(\"/customers\")에서 SELECT name, address FROM Customer 결과를 보여 주기. if __name__ == \"__main__\": 줄보다 위에 써야 합니다. 저장(Ctrl+O)하면 앱이 다시 시작합니다.", "manual": true },
-        { "cmd": "web stop", "note": "서버를 끕니다." }
+        {
+          "cmd": "cp ../madang_web/madang.sql . && sqlite3 madang.db < madang.sql && ls",
+          "note": "이 앱이 쓸 DB를 sqlite3 셸로 만듭니다."
+        },
+        {
+          "cmd": "cat > app.py <<'EOF'\nimport sqlite3\n\nfrom flask import Flask, render_template_string\n\napp = Flask(__name__)\n\nPUBLISHERS = \"\"\"<h1>출판사별 도서</h1>\n<ul>\n{% for r in rows %}  <li><a href=\"/publisher/{{ r['publisher'] }}\">{{ r['publisher'] }}</a>: {{ r['n'] }}권</li>\n{% endfor %}</ul>\"\"\"\n\nBOOKS = \"\"\"<h1>{{ name }}</h1>\n<ol>\n{% for b in rows %}  <li>{{ b['bookname'] }} ({{ b['price'] }}원)</li>\n{% endfor %}</ol>\n<p><a href=\"/\">출판사 목록</a></p>\"\"\"\n\n\ndef query(sql, args=()):\n    con = sqlite3.connect(\"madang.db\")\n    con.row_factory = sqlite3.Row\n    try:\n        return con.execute(sql, args).fetchall()\n    finally:\n        con.close()\n\n\n@app.get(\"/\")\ndef home():\n    rows = query(\"SELECT publisher, COUNT(*) AS n FROM Book \"\n                 \"GROUP BY publisher ORDER BY n DESC, publisher\")\n    return render_template_string(PUBLISHERS, rows=rows)\n\n\n@app.get(\"/publisher/<name>\")\ndef publisher(name):\n    rows = query(\"SELECT bookname, price FROM Book WHERE publisher = ? ORDER BY price\", (name,))\n    return render_template_string(BOOKS, name=name, rows=rows)\n\n\nif __name__ == \"__main__\":\n    app.run(host=\"127.0.0.1\", port=8000)\nEOF\nwc -l app.py",
+          "note": "app.py를 만듭니다. 라우트 두 개, 질의 함수 하나, 템플릿 문자열 두 개입니다. 아래 소스 목록에 app.py가 없으니 cat app.py로 읽거나 nano app.py로 엽니다."
+        },
+        {
+          "cmd": "web start app.py",
+          "note": "포트 8000에서 서버를 띄웁니다. 미리보기 창에서 출판사 이름을 누르면 /publisher/굿스포츠처럼 주소의 일부가 name 인자가 됩니다."
+        },
+        {
+          "cmd": "web get /",
+          "note": "굿스포츠 3권, 대한미디어 2권, 이상미디어 2권 … (권수 내림차순, 같으면 이름순)"
+        },
+        {
+          "cmd": "web get /publisher/굿스포츠",
+          "note": "굿스포츠 도서가 싼 순서로: 역도 단계별기술 6000원, 축구의 역사 7000원, 피겨 교본 8000원."
+        },
+        {
+          "cmd": "sed -i 's/ORDER BY price\"/ORDER BY price DESC\"/' app.py; sleep 3\nweb get /publisher/굿스포츠",
+          "note": "서버를 켠 채로 코드를 고쳤습니다(nano로 저장해도 같습니다). web이 1초 안에 알아채고 앱을 다시 시작하므로, 이제 비싼 순서로 나옵니다. 미리보기 창도 저절로 다시 그려집니다."
+        },
+        {
+          "cmd": "sed -i 's/^def home():/def home()/' app.py; sleep 3\nweb get /",
+          "note": "일부러 콜론(:)을 지웠습니다. 앱이 시작하지 못하므로 web get은 오류를 알리고, 미리보기 창에는 오류 로그가 빨간 글씨로 나옵니다."
+        },
+        {
+          "cmd": "web log | tail -n 5",
+          "note": "SyntaxError: expected ':'와 줄 번호. 오류의 위치는 마지막 몇 줄에서 찾습니다."
+        },
+        {
+          "cmd": "sed -i 's/^def home()$/def home():/' app.py; sleep 3\nweb get /",
+          "note": "고쳐 저장하면 다시 시작해 HTTP 200이 나옵니다. web start를 다시 할 필요가 없습니다."
+        },
+        {
+          "cmd": "nano app.py",
+          "note": "직접 라우트를 하나 더해 보세요. 예: @app.get(\"/customers\")에서 SELECT name, address FROM Customer 결과를 보여 주기. if __name__ == \"__main__\": 줄보다 위에 써야 합니다. 저장(Ctrl+O)하면 앱이 다시 시작합니다.",
+          "manual": true
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다."
+        }
       ],
       "slow": true,
-      "expect": ["SyntaxError", "피겨 교본 (8000원)"]
+      "expect": [
+        "SyntaxError",
+        "피겨 교본 (8000원)"
+      ]
     },
     {
       "name": "vscode",
@@ -92,11 +506,26 @@
       "source": "madang_web/app.py",
       "summary": "내 컴퓨터의 VS Code에서 고친 코드를 이 가상 머신의 Flask로 바로 실행합니다. ① 아래의 madang_web.zip을 받아 풀고 VS Code로 엽니다. ② 터미널 위의 [로컬 폴더 연결]을 눌러 그 폴더를 고릅니다. ③ 폴더의 파일이 ~/vscode로 복사됩니다. ④ 서버를 띄운 뒤 VS Code에서 저장하면 1~2초 안에 복사되고 앱이 다시 시작합니다.",
       "steps": [
-        { "cmd": "ls -la ~/vscode", "note": "연결한 폴더의 파일(app.py, madang.sql, templates/ …)이 보입니다. 아직 연결하지 않았으면 비어 있습니다." },
-        { "cmd": "cd ~/vscode && flask --app app init-db", "note": "이 폴더 안에 instance/madang.db를 만듭니다. instance/ 폴더는 내 컴퓨터에서 복사해 오지 않으므로 VM의 DB가 덮어써지지 않습니다." },
-        { "cmd": "web start", "note": "미리보기 창이 열립니다. 이제 VS Code에서 templates/index.html의 제목 등을 고쳐 저장해 보세요." },
-        { "cmd": "web log | tail -n 3", "note": "--- templates/index.html changed: restarting app.py --- 처럼 다시 시작한 기록이 보입니다." },
-        { "cmd": "web stop", "note": "서버를 끕니다." }
+        {
+          "cmd": "ls -la ~/vscode",
+          "note": "연결한 폴더의 파일(app.py, madang.sql, templates/ …)이 보입니다. 아직 연결하지 않았으면 비어 있습니다."
+        },
+        {
+          "cmd": "cd ~/vscode && flask --app app init-db",
+          "note": "이 폴더 안에 instance/madang.db를 만듭니다. instance/ 폴더는 내 컴퓨터에서 복사해 오지 않으므로 VM의 DB가 덮어써지지 않습니다."
+        },
+        {
+          "cmd": "web start",
+          "note": "미리보기 창이 열립니다. 이제 VS Code에서 templates/index.html의 제목 등을 고쳐 저장해 보세요."
+        },
+        {
+          "cmd": "web log | tail -n 3",
+          "note": "--- templates/index.html changed: restarting app.py --- 처럼 다시 시작한 기록이 보입니다."
+        },
+        {
+          "cmd": "web stop",
+          "note": "서버를 끕니다."
+        }
       ],
       "manual": true,
       "notes": "폴더를 계속 지켜보는 연결은 Chrome·Edge에서 됩니다(File System Access API). Safari·Firefox에서는 폴더를 한 번 올리는 방식이라, 고친 뒤 [로컬 폴더 연결]을 다시 누릅니다. 복사는 내 컴퓨터 → VM 한 방향이며 .git, .venv, __pycache__, instance 폴더는 건너뜁니다. VS Code의 Remote-SSH로 직접 접속하는 방식은 이 가상 머신에서 쓸 수 없습니다(아래 'VS Code를 연결할 수 있나요?')."

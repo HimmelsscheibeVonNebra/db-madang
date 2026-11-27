@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>도서 검색 · 마당서점</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top"><a class="brand" href="{{ url_for('search') }}">마당서점 · 도서 검색</a></header>
+  <main>
+    <form class="search" method="get" action="{{ url_for('search') }}">
+      <input type="search" name="q" value="{{ q }}" placeholder="도서명">
+      <select name="publisher">
+        <option value="">출판사 전체</option>
+{% for p in publishers %}
+        <option value="{{ p }}" {% if p == publisher %}selected{% endif %}>{{ p }}</option>
+{% endfor %}
+      </select>
+      <input type="number" name="min_price" value="{{ min_price if min_price is not none }}" placeholder="최저가" min="0" step="1000">
+      <input type="number" name="max_price" value="{{ max_price if max_price is not none }}" placeholder="최고가" min="0" step="1000">
+      <select name="sort">
+{% for key, (label, _) in sorts.items() %}
+        <option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>
+{% endfor %}
+      </select>
+      <button type="submit">검색</button>
+    </form>
+{% for p in problems %}
+    <p class="flash error">{{ p }}</p>
+{% endfor %}
+    <p class="summary">{{ total }}권 중 {{ page }}/{{ pages }}쪽</p>
+    <table>
+      <thead><tr><th>번호</th><th>도서명</th><th>출판사</th><th class="num">가격</th></tr></thead>
+      <tbody>
+{% for b in books %}
+        <tr><td>{{ b.bookid }}</td><td>{{ b.bookname }}</td><td>{{ b.publisher }}</td><td class="num">{{ "{:,}".format(b.price) }}원</td></tr>
+{% else %}
+        <tr><td colspan="4">조건에 맞는 도서가 없습니다.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <nav class="pages">
+{% for n in range(1, pages + 1) %}
+{% if n == page %}
+      <strong>{{ n }}</strong>
+{% else %}
+      <a href="{{ url_for('search', page=n, **keep) }}">{{ n }}</a>
+{% endif %}
+{% endfor %}
+    </nav>
+    <h2>실행한 SQL</h2>
+    <p class="sql">{{ sql }}</p>
+    <p class="muted">값: {{ values }}</p>
+  </main>
+</body>
+</html>
