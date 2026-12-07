@@ -1,9 +1,10 @@
 // Boots a lab image in v86 under Node.js and drives the guest shell over the
 // serial port -- the same console the web pages attach xterm.js to.
 //
-//   const guest = await bootGuest("sqlite")          // or "flask"
+//   const guest = await bootGuest("sqlite")          // or "flask", "postgresql"
 //   const r = await guest.sh("ls -l")                // shell command
 //   const s = await guest.sql(".tables")             // a line at the sqlite> prompt
+//                                                    // (psql's madang=# in "postgresql")
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,10 +13,31 @@ import { V86 } from "../build/libv86.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const p = (rel) => path.join(root, rel);
 
-// Same as the pages (scripts/gen-pages.mjs → js/lab.js)
+// Same as the pages (content/<lab>.json → scripts/gen-pages.mjs → js/lab.js)
 export const IMAGES = {
-  sqlite: { memory: 128 },
-  flask: { memory: 256 },
+  sqlite: { memory: 128, client: "sqlite" },
+  flask: { memory: 256, client: "sqlite" },
+  postgresql: { memory: 320, client: "psql" },
+};
+
+// The SQL shell of an image: how it is opened and left, and its prompts
+// (the same tests as js/lab.js).
+//   sqlite3: "sqlite> ", unfinished statement "   ...> " or "(x1...> "
+//   psql:    "madang=# " ("madang=*# " in a transaction, "madang=!# " after
+//            an error in one), unfinished "madang-# ", "madang(# ", "madang'# "
+export const CLIENTS = {
+  sqlite: {
+    open: (db) => `sqlite3 ${db}`,
+    quit: ".quit",
+    prompt: /(^|\n)sqlite> $/,
+    more: /(^|\n)[ (x\d'"`/*[\]]{0,8}\.\.\.> $/,
+  },
+  psql: {
+    open: (db) => `psql ${db}`,
+    quit: "\\q",
+    prompt: /(^|\n)[\w-]+=[*!?]?[#>] $/,
+    more: /(^|\n)[\w-]+[-('"$*][*!?]?[#>] $/,
+  },
 };
 
 const BOOT_TIMEOUT_MS = 240_000;
@@ -29,6 +51,7 @@ const stripAnsi = (s) => s.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "");
 export async function bootGuest(image, labDir = "") {
   const conf = IMAGES[image];
   if (!conf) throw new Error(`unknown image ${image}`);
+  const client = CLIENTS[conf.client];
   const emulator = new V86({
     wasm_path: p("build/v86.wasm"),
     memory_size: conf.memory * 1024 * 1024,
@@ -70,13 +93,13 @@ export async function bootGuest(image, labDir = "") {
   // Keystrokes as UTF-8, like the page's TextEncoder.
   const send = (text) => emulator.serial_send_bytes(0, Buffer.from(text, "utf8"));
 
-  // What the console waits at: "shell", "sqlite" (sqlite> ), "more" (   ...> ) or "busy".
-  // The same test as js/lab.js promptState().
+  // What the console waits at: "shell", "sql" (sqlite> or madang=#), "more"
+  // (an unfinished statement) or "busy".  The same test as js/lab.js promptState().
   function mode() {
     const tail = stripAnsi(utf8(serial.slice(-400)));
     if (/\n[\w-]+@[\w-]+:[^\n]*\$ $/.test(tail)) return "shell";
-    if (/(^|\n)sqlite> $/.test(tail)) return "sqlite";
-    if (/(^|\n)[ (x\d'"`/*[\]]{0,8}\.\.\.> $/.test(tail)) return "more";
+    if (client.prompt.test(tail)) return "sql";
+    if (client.more.test(tail)) return "more";
     return "busy";
   }
 
@@ -84,7 +107,7 @@ export async function bootGuest(image, labDir = "") {
   // Runs one command line in the guest's interactive shell.
   // Returns { out, status }; on timeout sends Ctrl+C and returns timedOut.
   async function sh(cmd, timeoutMs = 30_000) {
-    if (mode() === "sqlite") await sql(".quit");
+    if (mode() === "sql") await sql(client.quit);
     const marker = `__DONE_${++seq}__`;
     const from = serial.length;
     // "prog &; echo" is a syntax error, "prog & echo" is fine.
@@ -115,7 +138,7 @@ export async function bootGuest(image, labDir = "") {
   }
 
   // Waits until the console is back at a prompt and quiet for a moment.
-  async function waitIdle(timeoutMs, want = ["shell", "sqlite", "more"]) {
+  async function waitIdle(timeoutMs, want = ["shell", "sql", "more"]) {
     const started = Date.now();
     let len = -1;
     let still = 0;
@@ -131,17 +154,17 @@ export async function bootGuest(image, labDir = "") {
     }
   }
 
-  // Types one line (or several) at the sqlite> prompt, opening the shell
-  // with "sqlite3 <db>" first when the console is at the shell prompt --
-  // what the page's ▶ button does.  Returns { out, timedOut }.
+  // Types one line (or several) at the SQL prompt, opening the SQL shell
+  // ("sqlite3 <db>", "psql <db>") first when the console is at the shell
+  // prompt -- what the page's ▶ button does.  Returns { out, timedOut }.
   async function sql(text, { db = "madang.db", timeoutMs = 30_000 } = {}) {
     if (mode() === "shell") {
-      send(`sqlite3 ${db}\n`);
-      if (!(await waitIdle(15_000, ["sqlite"]))) throw new Error("sqlite3 did not start:\n" + utf8(serial.slice(-800)));
+      send(client.open(db) + "\n");
+      if (!(await waitIdle(15_000, ["sql"]))) throw new Error(`${client.open(db)} did not start:\n` + utf8(serial.slice(-800)));
     }
     const from = serial.length;
     send(text + "\n");
-    const done = text.trim() === ".quit" ? ["shell"] : ["sqlite", "more"];
+    const done = text.trim() === client.quit ? ["shell"] : ["sql", "more"];
     const ok = await waitIdle(timeoutMs, done);
     if (!ok) {
       emulator.serial0_send("\x03");
@@ -157,6 +180,7 @@ export async function bootGuest(image, labDir = "") {
 
   return {
     emulator,
+    client,
     sh,
     sql,
     send,

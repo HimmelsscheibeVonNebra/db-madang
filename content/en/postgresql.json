@@ -1,0 +1,161 @@
+{
+  "nav": "PostgreSQL",
+  "title": "PostgreSQL Lab",
+  "eyebrow": "PostgreSQL 17 · psql",
+  "lead": "A small x86 Linux boots inside your browser and starts a PostgreSQL 17 server with it. Connect to the madang bookstore database with psql. Pick an example and press ▶ to type its commands into the terminal. SQL steps run at the madang=# prompt; at the shell, ▶ types psql madang first.",
+  "examples": {
+    "start": {
+      "title": "Getting started",
+      "summary": "Check the PostgreSQL server started at boot and connect to the madang database with psql. Use psql's backslash meta-commands (\\dt, \\d, \\x, \\timing, \\h) along with SQL.",
+      "steps": [
+        "The PostgreSQL server was started at boot. One postgres process accepts connections; helper processes (checkpointer, background writer, walwriter, autovacuum) work alongside it.",
+        "The databases in the server. madang is the lab database; postgres, template0 and template1 exist from the start. Unlike SQLite, a database is not one file: the server manages several databases together.",
+        "Connected with psql madang: user student, Unix socket /run/postgresql, port 5432. The # at the end of the prompt marks a superuser (an ordinary user gets >).",
+        "The tables. Names written without double quotes are stored in lower case: book, customer, orders, imported_book.",
+        "Columns and types, the primary-key index (orders_pkey) and two foreign keys pointing at other tables.",
+        "The SQL is the same as in the SQLite lab; Book and book are the same table. The row count (3 rows) follows the result.",
+        "박세리's phone number is NULL. psql normally shows NULL as nothing; ~/.psqlrc sets \\pset null NULL.",
+        "\\x turns expanded output on and off: one row shown vertically, handy with many columns.",
+        "\\timing shows how long each query took (Time: ... ms).",
+        "\\h is SQL syntax help; \\? lists all psql meta-commands.",
+        "Leaves psql for the shell. The server keeps running.",
+        "-c runs one SQL statement straight from the shell. SQL in a file runs with psql -f file."
+      ]
+    },
+    "select": {
+      "title": "Queries, the PostgreSQL way",
+      "summary": "SELECT, aggregates and joins are the same as in SQLite. On top of that, what PostgreSQL does differently: the DATE type and date arithmetic, powers, a case-sensitive LIKE and ILIKE, double-quoted names, string_agg, OFFSET ... FETCH FIRST.",
+      "steps": [
+        "Aggregates, GROUP BY and HAVING are the same as in SQLite.",
+        "So are joins: the three orders of 박지성.",
+        "orderdate is a real DATE. A date plus an integer is that many days later, and to_char formats it (Dy is the day name). extract(dow ...) is the day number (Sunday 0). In SQLite dates were text and needed date().",
+        "now() is the server's time (Asia/Seoul). A date minus a date is a number of days (an integer).",
+        "Integer divided by integer is an integer, 3; with one decimal it is 3.5. ^ is a power.",
+        "PostgreSQL's LIKE is case-sensitive: 0 rows (SQLite's LIKE ignored the case of English letters). ILIKE ignores case.",
+        "A double-quoted name keeps its case. The stored name is lower-case book, so there is no \"Book\": relation \"Book\" does not exist.",
+        "string_agg joins the strings of a group (SQLite's group_concat), in an order you choose.",
+        "Standard SQL's OFFSET ... FETCH FIRST, the same as LIMIT 3 OFFSET 2: three books from the third most expensive. bookid sorts the books with the same price (three at 13000) the same way every time."
+      ]
+    },
+    "types": {
+      "title": "Types, constraints, schemas, privileges",
+      "summary": "PostgreSQL enforces types and constraints strictly. See an IDENTITY column and RETURNING, the errors for bad values and the foreign key that is always checked; make a student-number schema as on the course server, and split privileges with roles (users) and GRANT.",
+      "steps": [
+        "IDENTITY numbers the rows by itself (MySQL's AUTO_INCREMENT, older PostgreSQL's SERIAL).",
+        "RETURNING gives back the rows just inserted: numbers 1 and 2 and today's date were filled in.",
+        "SQLite put 'abc' into an INTEGER column; PostgreSQL refuses: invalid input syntax for type integer: \"abc\"",
+        "Longer than VARCHAR(20) is refused: value too long for type character varying(20)",
+        "A CHECK violation: violates check constraint \"newbook_price_check\". The constraint got its name automatically.",
+        "A date that does not exist is refused too: date/time field value out of range",
+        "Foreign keys are always checked (SQLite needed PRAGMA foreign_keys = ON). There is no customer 9: violates foreign key constraint \"orders_custid_fkey\".",
+        "A schema is a namespace inside a database, like the student-number schema (s학번) on the course server. New tables go into the first schema of search_path, so \\dt shows s2026001.memo together with the tables in public.",
+        "A role (user) that may only read Book. reader=r/student in \\dp means student gave reader SELECT (r).",
+        "\\c - reader reconnects to the same database as reader. The prompt becomes madang=> (not a superuser). Book can be read, Customer cannot: permission denied for table customer.",
+        "Back to student, and clean up. Roles belong to the whole server, not to a database, so DROP ROLE removes them separately."
+      ]
+    },
+    "functions": {
+      "title": "Functions, procedures, triggers",
+      "summary": "The functions, procedures and triggers of textbook chapter 5 in PostgreSQL's PL/pgSQL (SQLite had no CREATE FUNCTION): a function returning one value and one returning a table, a procedure run with CALL, a trigger that stops an order breaking a rule and one that logs price changes.",
+      "steps": [
+        "A PL/pgSQL function that returns a customer's total purchases. The function body sits between $$ and $$ (so quotes inside need no doubling).",
+        "Called inside SELECT like a built-in function. 박세리, with no orders, gets 0.",
+        "An SQL function that returns a table (shaped like the textbook's instructor_of), used in FROM like a table.",
+        "\\df lists functions; \\sf shows a function's definition.",
+        "A procedure returns nothing and is run with CALL. The order number is the largest so far + 1: the first order of 박세리 (customer 5).",
+        "A trigger in PostgreSQL has two parts: a trigger function (RETURNS trigger) with the work, and CREATE TRIGGER saying when to call it. NEW is the row being inserted; RETURN NEW lets it go in as it is.",
+        "Selling 축구의 역사 (list price 7000) for 9000: ERROR: 정가보다 비싸게 팔 수 없습니다: 9000원 (cannot sell above the list price). The CONTEXT lines show where it happened: the trigger function, then the INSERT inside the procedure.",
+        "A trigger that records every price change. OLD is the row before, NEW the row after; the WHEN condition records only rows whose price really changed.",
+        "Raising the two 대한미디어 books by 10% added two rows to price_log, with who (student) and when.",
+        "\\d lists the trigger on Book (book_price) too.",
+        "Restores the madang database. The functions, procedure, triggers and price_log are gone."
+      ]
+    },
+    "analytics": {
+      "title": "Window functions and GROUPING SETS",
+      "summary": "The analytic queries of textbook chapter 11: window functions (RANK, a running total, a moving average, LAG) add a rank or a comparison to each row, ROLLUP and GROUPING SETS give subtotals and the grand total in one query, and FILTER and crosstab make a pivot table.",
+      "steps": [
+        "A window function adds a result next to each row without collapsing rows. PARTITION BY ranks within each publisher. The three books at 13000 tie for 4th, and 8000 is 7th (RANK skips the tied places).",
+        "A running total of sales by date, and a moving average over the current row and the two before it. The last running total, 118000, is the grand total.",
+        "LAG is the previous order of the same customer; the first order has none (NULL). A window used twice is named once in the WINDOW clause.",
+        "ROLLUP gives totals per (publisher, customer), a subtotal per publisher (customer NULL) and the grand total (both NULL) in one query.",
+        "GROUPING SETS picks the groupings you want: per publisher, per customer, overall. GROUPING() is 1 for a column rolled up in that row, shown as '(전체)' (all).",
+        "FILTER puts a different condition on each aggregate, easier to read than CASE WHEN inside the aggregate.",
+        "crosstab from the tablefunc extension makes a customer × publisher pivot table. The first query gives (row, column, value), the second the list of columns; the result's column names and types are written out."
+      ]
+    },
+    "index": {
+      "title": "Indexes and query plans",
+      "summary": "A 100,000-row table and EXPLAIN ANALYZE for plans and times: a Seq Scan without an index, a B-tree Index Scan and Bitmap Heap Scan, a Seq Scan chosen even with an index, a hash index, a partial index and an Index Only Scan.",
+      "steps": [
+        "generate_series makes the numbers 1 to 100000 for a 100,000-row table. val cycles through 0 to 999, each 100 times. ANALYZE gathers the statistics the optimizer uses.",
+        "No index, so a Seq Scan: all 100,000 rows read (Rows Removed by Filter: 99999) to find one. cost is the optimizer's estimate, actual time the real time in ms.",
+        "With a B-tree index, an Index Scan goes straight down the tree. The Execution Time drops to a few hundredths or less.",
+        "The 100 rows with val = 7 are scattered over the table. A Bitmap Index Scan collects their positions, sorts them by page, and a Bitmap Heap Scan reads the pages in order.",
+        "When 90% of the table has to be read, a Seq Scan is cheaper even with an index. The optimizer estimates the row count (rows) from its statistics and picks the cheapest plan.",
+        "A hash index serves equality (=) only. A range (>) cannot use it: Seq Scan.",
+        "A partial index holds only the rows matching its WHERE (the latest 1000 rows). \\di+ shows it is far smaller than the others.",
+        "When the query's conditions imply the partial index's condition (id > 99000), the small index can be used.",
+        "When every column needed (id) is in the index, an Index Only Scan skips the table (heap). The visibility map made by VACUUM allows it: Heap Fetches: 0.",
+        "A join plan on the small tables. A Hash Join builds a hash table (Hash) from one side and probes it while scanning the other.",
+        "Dropping a table drops its indexes too."
+      ]
+    },
+    "transaction": {
+      "title": "Transactions, locks, isolation levels",
+      "summary": "Open and cancel transactions, and see a failed transaction and a SAVEPOINT. With a second session (the shell's & or psql's \\!) cause a row-lock wait, the difference between READ COMMITTED and REPEATABLE READ, a serialization failure and a deadlock yourself (textbook chapters 17 and 18, week 14).",
+      "steps": [
+        "BEGIN opens a transaction. The prompt becomes madang=*# (*: inside a transaction). The price is 8000.",
+        "ROLLBACK cancels every change in the transaction: 7000 again.",
+        "After an error inside a transaction (division by zero) the prompt becomes madang=!# and every following statement is refused: current transaction is aborted, commands ignored until end of transaction block.",
+        "COMMIT on a failed transaction rolls it back. The UPDATE before the error is cancelled too: 7000 (SQLite cancelled only the failed statement).",
+        "A SAVEPOINT is a point to go back to inside a transaction. Only the change to 0 is undone; 8000 is committed.",
+        "MVCC: UPDATE does not change a row in place but writes a new version. The row's position (ctid) and the transaction that made the version (xmin) changed. VACUUM removes the old version later. The xmax in the first result is the update cancelled by ROLLBACK TO in the previous step, so that version was still alive.",
+        "Two sessions in the background (&). The first changes book 2 and does not commit for 5 seconds; the second wants the same row and waits (wait type Lock, blocked by the first's pid). When the first commits, the second adds 1 to its new value 9999: 10000.",
+        "\\! runs a shell command from psql; here another session sets book 3 to 25000. A REPEATABLE READ transaction keeps seeing its first snapshot (22000) until it ends; 25000 appears only after the commit.",
+        "The default level, READ COMMITTED, takes a new snapshot for each statement. Inside the same transaction, the second SELECT sees the value another session committed (22000): a non-repeatable read.",
+        "In REPEATABLE READ a row changed by another session after the snapshot cannot be changed: could not serialize access due to concurrent update. Lost updates are prevented, but the application must run the transaction again.",
+        "A deadlock: this session holds book 5 and waits for 6; the background session holds 6 and waits for 5. After 1 second (deadlock_timeout) PostgreSQL finds the cycle and ends this session with ERROR: deadlock detected; the other goes on.",
+        "Restores the madang database."
+      ]
+    },
+    "storage": {
+      "title": "Files, pages and WAL up close",
+      "summary": "How a table is stored: one table is one file in the data directory, split into 8 KB pages. pageinspect opens a page to show the row versions (MVCC) and a B-tree index page, and pg_waldump reads what an UPDATE wrote to the WAL (textbook chapters 13, 14 and 19).",
+      "steps": [
+        "The Book table is one file in the data directory, read and written in 8192-byte (8 KB) pages; 10 rows fit in one page.",
+        "base/ has a folder per database, pg_wal/ the WAL files, postgresql.conf the settings. Next to Book's file (8192 bytes) are _fsm (free space map) and _vm (visibility map).",
+        "pageinspect opens page 0. Ten line pointers (lp) give each row's position (lp_off) and length (lp_len). Rows are filled from the end of the page (8192) forward (a slotted page). t_xmin is the transaction that inserted the row. Where t_xmax equals t_xmin, the foreign-key check of the Orders inserts locked that book (FOR KEY SHARE); only books 4 and 9, never ordered, have 0.",
+        "After the UPDATE there is an 11th line. The old version (lp 1) got the deleting transaction (t_xmax) and the new version's position t_ctid (0,11): MVCC as it really is.",
+        "VACUUM removed the old version nobody can see. lp 1 is now only a pointer to the new version (lp_flags 2: redirect, with 11 in lp_off), and the remaining rows moved to the end of the page. It stays because the index still points at lp 1 (a HOT update: an UPDATE that leaves the indexes alone).",
+        "The primary-key B-tree index. The meta page says the root is page 1 at level 0 (the root is also the leaf). Each leaf item holds a key (data, bookid in hex) and the row's position (ctid).",
+        "Remember the WAL position (LSN) before an UPDATE, then read the WAL records written after it with pg_waldump: Heap HOT_UPDATE (in rel 1663/database/file, blk 0, from line old_off 11 to new_off 12) and Transaction COMMIT. After a crash these records are replayed (redo).",
+        "Which tables' pages are in shared_buffers now (32 MB = 4096 buffers of 8 KB). A page read once stays in a buffer, so the next read skips the disk.",
+        "Restores the madang database (the extensions go too)."
+      ]
+    },
+    "files": {
+      "title": "CSV, files, backups",
+      "summary": "Import and export CSV with \\copy, save results to a file with \\o and run SQL files (-f, \\i). Back up the database as an SQL file with pg_dump and restore it into a new database. Files saved in /mnt/host can be saved to your computer with Download above.",
+      "steps": [
+        "\\copy reads a file on psql's side into a table (the COPY statement reads files on the server). HEADER skips the first line (the headers). Books 11 to 13 are in.",
+        "Exports a query result as CSV (COPY 10). Type orders.csv in the box above and press Download to save it. \\! head shows its first four lines.",
+        "\\o file sends results to the file instead of the screen; \\o alone goes back to the screen. \\i runs an SQL file (its title line uses \\qecho, which follows \\o).",
+        "Leaves psql.",
+        "From the shell, psql -f runs an SQL file. 박지성 39000 at the top, 박세리 0 (no orders) at the bottom.",
+        "pg_dump backs up a database as SQL statements; here only the Book table, as CREATE TABLE and INSERT (the default is the faster COPY format). The \\restrict lines dumps carry since 17.6 are filtered out.",
+        "Backs up the whole database to a file and restores it into a new database (madang_copy): 13 books, the imported ones included. madang-dump.sql can be downloaded.",
+        "Drops the copy and restores madang (10 books)."
+      ]
+    },
+    "exercises": {
+      "title": "Exercises",
+      "summary": "Write SQL under the questions in sql/exercises.sql and run it all with psql -f. The same questions as the SQLite lab's exercises.",
+      "steps": [
+        "Only Q1 has an answer; Q2 to Q10 are questions.",
+        "Write SQL under each question. Save Ctrl+O → Enter, quit Ctrl+X. The source listing below follows your edits.",
+        "-e shows each SQL statement before its result. An error says where: psql:sql/exercises.sql:line: ERROR."
+      ]
+    }
+  }
+}

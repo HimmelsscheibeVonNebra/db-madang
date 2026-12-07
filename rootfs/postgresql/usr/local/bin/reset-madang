@@ -1,0 +1,11 @@
+#!/bin/sh
+# reset-madang: puts the madang database back as it was at boot.
+# Drops it (closing every session on it), creates it again, runs ~/madang.sql
+# and gathers the planner's statistics (ANALYZE).
+# Roles (CREATE ROLE) belong to the whole cluster and are not touched.
+set -e
+dropdb --if-exists --force madang
+createdb madang
+PGOPTIONS='-c client_min_messages=warning' psql -X -q -v ON_ERROR_STOP=1 -d madang -f /home/student/madang.sql
+psql -X -q -d madang -c 'ANALYZE'
+echo "madang: reset (Book 10, Customer 5, Orders 10, Imported_Book 2)"

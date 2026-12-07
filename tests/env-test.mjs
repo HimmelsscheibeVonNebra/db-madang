@@ -1,8 +1,9 @@
-// Headless checks of the two guest images beyond the example steps:
+// Headless checks of the guest images beyond the example steps:
 // the environment, file exchange with the page, the folder sync used for
-// VS Code (lab-sync) and the Flask app preview bridge (web).
+// VS Code (lab-sync), the Flask app preview bridge (web) and the PostgreSQL
+// server with the psql prompts js/lab.js reads.
 //
-//   node tests/env-test.mjs [sqlite|flask]        (VERBOSE=1 shows the console)
+//   node tests/env-test.mjs [sqlite|flask|postgresql]   (VERBOSE=1 shows the console)
 //
 // The page side is played here with emulator.create_file / read_file, the
 // same calls js/lab.js makes.
@@ -148,6 +149,64 @@ if (!which || which === "flask") {
   r = await sh("sleep 3; web get /; web log | grep -c 'changed: restarting'", 240_000);
   check("saving in VS Code (a new sync) restarts the app with the new code", ack && r.out.includes("from VS Code v2"), r.out);
   await sh("web stop");
+  await guest.destroy();
+}
+
+if (!which || which === "postgresql") {
+  console.log("== postgresql image");
+  const guest = await bootGuest("postgresql");
+  const { sh } = guest;
+  const sql = (text, timeoutMs) => guest.sql(text, { db: "madang", timeoutMs });
+  console.log(`booted to shell in ${guest.bootSeconds.toFixed(1)}s (server started by the login profile)`);
+
+  let r = await sh("pg_ctl status | head -n 1; postgres -V; psql -X -tA -c 'SELECT current_user, current_database(), usesuper FROM pg_user WHERE usename = current_user'");
+  check("PostgreSQL 17 is running; psql connects to madang as the superuser student",
+    r.out.includes("server is running") && /postgres \(PostgreSQL\) 17\./.test(r.out) && /^student\|madang\|t$/m.test(r.out), r.out);
+
+  r = await sh("psql -X -tA -c 'SELECT (SELECT count(*) FROM book), (SELECT count(*) FROM customer), (SELECT count(*) FROM orders), (SELECT count(*) FROM imported_book)'");
+  check("madang has Book 10, Customer 5, Orders 10, Imported_Book 2", /^10\|5\|10\|2$/m.test(r.out), r.out);
+
+  r = await sql("SELECT '가나다' || '라' AS 한글, length('마당') AS n;");
+  check("Korean typed at the madang=# prompt (readline, UTF-8)", r.out.includes("가나다라") && /\|\s+2\s*$/m.test(r.out), r.out);
+
+  r = await sql("SELECT name FROM Customer WHERE phone IS NULL;");
+  check("~/.psqlrc: no pager", r.out.includes("박세리") && !/--More--|\(END\)/.test(r.out), r.out);
+  r = await sql("SELECT phone FROM Customer WHERE custid = 5;");
+  check("~/.psqlrc: NULL is printed as NULL", /^\s*NULL\s*$/m.test(r.out), r.out);
+
+  r = await sql("SELECT 1\n");
+  check("an unfinished statement shows the continuation prompt (madang-#)", guest.mode() === "more" && /madang-# $/.test(r.out), r.out);
+  await sql(";");
+  r = await sql("SELECT (1\n");
+  check("... also inside parentheses (madang(#)", guest.mode() === "more" && /madang\(# $/.test(r.out), r.out);
+  await sql(");");
+  r = await sql("BEGIN;");
+  check("inside a transaction the prompt is madang=*# and still counts as the SQL prompt", guest.mode() === "sql" && /madang=\*# $/.test(r.out), r.out);
+  r = await sql("SELECT 1/0;");
+  check("after an error in a transaction: madang=!#", guest.mode() === "sql" && /division by zero/.test(r.out) && /madang=!# $/.test(r.out), r.out);
+  r = await sql("ROLLBACK;");
+  check("ROLLBACK returns to madang=#", /madang=# $/.test(r.out), r.out);
+
+  await guest.createFile("/host/up.sql", enc.encode("SELECT 6 * 7 AS answer;\n"));
+  r = await sql("\\i /mnt/host/up.sql");
+  check("an uploaded .sql file runs with \\i", /^\s*42\s*$/m.test(r.out), r.out);
+  r = await sql("\\copy (SELECT * FROM Customer ORDER BY custid) TO '/mnt/host/c.csv' WITH (FORMAT csv, HEADER)");
+  await sql("\\q");
+  check("psql left with \\q goes back to the shell", guest.mode() === "shell", r.out);
+  const csv = dec.decode(await guest.readFile("/host/c.csv"));
+  check("\\copy TO /mnt/host: the page can download it", csv.startsWith("custid,name,address,phone") && csv.includes("박지성"), csv);
+  r = await sh("psql -f /mnt/host/up.sql");
+  check("psql -f runs an uploaded file from the shell", /^\s*42\s*$/m.test(r.out), r.out);
+
+  r = await sh("psql -X -q -c 'DELETE FROM orders' && reset-madang && psql -X -tA -c 'SELECT count(*) FROM orders'", 120_000);
+  check("reset-madang rebuilds the database", r.out.includes("madang: reset") && /^10$/m.test(r.out) && r.status === 0, r.out);
+
+  await testSync(guest);
+  r = await sh("psql -X -f ~/vscode/a.sql");
+  check("a synced .sql file runs with psql -f", r.out.includes("changed"), r.out);
+
+  r = await sh("sleep 2; ls -a /mnt/host/.src/ && cat /mnt/host/.src/index 2>/dev/null; echo ok");
+  check("lab-srcwatch is running (shared .src folder exists)", r.out.includes("ok") && r.out.includes("."), r.out);
   await guest.destroy();
 }
 

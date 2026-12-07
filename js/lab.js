@@ -5,7 +5,10 @@
 // image to boot and where to start (scripts/gen-pages.mjs writes these):
 //
 //   <body data-root="../" data-image="sqlite" data-memory="128"
-//         data-lab-dir="" data-db="madang.db">
+//         data-lab-dir="" data-db="madang.db" data-client="sqlite">
+//
+// data-client is the SQL shell that SQL steps (▶) run in: "sqlite"
+// (sqlite3 madang.db) or "psql" (psql madang).
 //
 //   images/<image>/rootfs.cpio.gz   the initramfs
 //   images/<image>/9p/              the 9p share (/mnt/9p in the guest)
@@ -14,6 +17,30 @@
   const root = body.dataset.root || "";
   const image = body.dataset.image || "sqlite";
   const memoryMB = parseInt(body.dataset.memory || "128", 10);
+  // The SQL shells: how to open and leave them, and their prompts (the same
+  // tests as tests/guest.mjs).
+  //   sqlite3: "sqlite> ", unfinished statement "   ...> " or "(x1...> "
+  //   psql:    "madang=# " ("madang=*# " in a transaction, "madang=!# " after
+  //            an error in one), unfinished "madang-# ", "madang(# ", "madang'# "
+  const CLIENTS = {
+    sqlite: {
+      name: "sqlite3",
+      open: (db) => "sqlite3" + (db ? " " + db : ""),
+      quit: ".quit",
+      prompt: /(?:^|\n)sqlite> $/,
+      more: /(?:^|\n)[ (x\d'"`/*[\]]{0,8}\.\.\.> $/,
+      moreHint: { en: "the ...> prompt", ko: "...> 프롬프트" },
+    },
+    psql: {
+      name: "psql",
+      open: (db) => "psql" + (db ? " " + db : ""),
+      quit: "\\q",
+      prompt: /(?:^|\n)[\w-]+=[*!?]?[#>] $/,
+      more: /(?:^|\n)[\w-]+[-('"$*][*!?]?[#>] $/,
+      moreHint: { en: "the madang-# prompt", ko: "madang-# 프롬프트" },
+    },
+  };
+  const client = CLIENTS[body.dataset.client] || CLIENTS.sqlite;
 
   // The page's examples share one machine:
   // <section class="ex-panel" data-ex="id" data-dir="..." data-db="...">.
@@ -148,8 +175,8 @@
   // What the console waits at, from its last output (the same test as
   // tests/guest.mjs):
   //   shell   student@sqlite-lab:~/dir$      cwd: "~/dir"
-  //   sqlite  sqlite>                        the sqlite3 shell
-  //   more    ...>  (x1...>                  an SQL statement without its ;
+  //   sql     sqlite>   madang=#             the SQL shell (client above)
+  //   more    ...>  (x1...>  madang-#        an SQL statement without its ;
   //   busy    anything else (a program runs, nano, the Python REPL ...)
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   function promptState() {
@@ -159,9 +186,8 @@
       .replace(/\r/g, "");
     let m = text.match(/(?:^|\n)[\w-]+@[\w-]+:([^\n]*)\$ $/);
     if (m) return { mode: "shell", cwd: m[1] };
-    if (/(?:^|\n)sqlite> $/.test(text)) return { mode: "sqlite" };
-    // "   ...> ", or with what is still open: "(x1...> " (parentheses), "'...> " (a string)
-    if (/(?:^|\n)[ (x\d'"`/*[\]]{0,8}\.\.\.> $/.test(text)) return { mode: "more" };
+    if (client.prompt.test(text)) return { mode: "sql" };
+    if (client.more.test(text)) return { mode: "more" };
     return { mode: "busy" };
   }
   // Waits until the console is at one of the prompts and quiet for a moment.
@@ -180,8 +206,8 @@
     const dir = homeDir(panel.dataset.dir);
     let st = promptState();
     if (st.mode === "shell" && st.cwd === dir) return;
-    if (st.mode === "sqlite") {
-      sendToGuest(".quit\n");
+    if (st.mode === "sql") {
+      sendToGuest(client.quit + "\n");
       await waitPrompt(["shell"], 3000);
       st = promptState();
     }
@@ -212,9 +238,9 @@
   });
 
   // ▶: types the step into the terminal.  An SQL step (data-where="sql")
-  // belongs at the sqlite> prompt: at the shell prompt we open the
-  // example's database first.  A shell step at the sqlite> prompt quits
-  // sqlite3 first.
+  // belongs at the SQL prompt (sqlite>, madang=#): at the shell prompt we
+  // open the example's database first.  A shell step at the SQL prompt
+  // quits the SQL shell first.
   let stepBusy = false;
   async function runStep(button) {
     if (stepBusy) return;
@@ -226,8 +252,8 @@
       let st = promptState();
       if (st.mode === "more") {
         setStatus({
-          en: "An SQL statement is not finished yet (the ...> prompt) — type ; and Enter in the terminal, then press ▶ again",
-          ko: "SQL 문이 아직 끝나지 않았습니다(...> 프롬프트) — 터미널에 ; 를 입력하고 Enter를 누른 뒤 다시 ▶",
+          en: `An SQL statement is not finished yet (${client.moreHint.en}) — type ; and Enter in the terminal, then press ▶ again`,
+          ko: `SQL 문이 아직 끝나지 않았습니다(${client.moreHint.ko}) — 터미널에 ; 를 입력하고 Enter를 누른 뒤 다시 ▶`,
         });
         return;
       }
@@ -235,9 +261,9 @@
         if (st.mode === "shell") {
           const dir = homeDir(panel ? panel.dataset.dir : "");
           const db = (panel && panel.dataset.db) || body.dataset.db || "";
-          sendToGuest((st.cwd === dir ? "" : `cd ${dir} && `) + "sqlite3" + (db ? " " + db : "") + "\n");
-          if (!(await waitPrompt(["sqlite"], 8000))) {
-            setStatus({ en: "sqlite3 did not start — look at the terminal", ko: "sqlite3가 시작하지 않았습니다 — 터미널을 확인하세요" });
+          sendToGuest((st.cwd === dir ? "" : `cd ${dir} && `) + client.open(db) + "\n");
+          if (!(await waitPrompt(["sql"], 8000))) {
+            setStatus({ en: `${client.name} did not start — look at the terminal`, ko: `${client.name}가 시작하지 않았습니다 — 터미널을 확인하세요` });
             return;
           }
         } else if (st.mode === "busy") {
@@ -247,8 +273,8 @@
           });
           return;
         }
-      } else if (st.mode === "sqlite") {
-        sendToGuest(".quit\n");
+      } else if (st.mode === "sql") {
+        sendToGuest(client.quit + "\n");
         await waitPrompt(["shell"], 3000);
       }
       sendToGuest(cmd + "\n");

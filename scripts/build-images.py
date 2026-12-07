@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the guest images of the two labs -- no Docker needed.
+"""Builds the guest images of the three labs -- no Docker needed.
 
-    scripts/build-images.py [sqlite] [flask]          (default: both)
+    scripts/build-images.py [sqlite] [flask] [postgresql]     (default: all)
 
   images/sqlite/rootfs.cpio.gz   BusyBox + the sqlite3 shell + nano, unpacked
                                  from Alpine Linux x86 packages (no Python)
@@ -11,7 +11,17 @@
                                  this lab's files
   images/flask/9p/               9p: /mnt/host and /opt/py/flask.zip (copied
                                  from Python Lab's 9p tree)
+  images/postgresql/rootfs.cpio.gz   BusyBox + PostgreSQL 17 (server, psql,
+                                 contrib) + nano, and a database cluster with
+                                 the madang database in /var/lib/postgresql/data
+  images/postgresql/9p/          9p: only /mnt/host
   downloads/*.zip                the example folders, to open in VS Code
+
+The PostgreSQL cluster has to be made by initdb on the same x86 binaries, so
+it is made in the guest itself: the image is built once without it, booted in
+v86 under Node.js (scripts/make-pgdata.mjs: initdb, madang.sql), and the
+cluster's tar is cached as .cache/pgdata-<hash of its inputs>.tar and put into
+the final image.  Delete that file to make a new cluster.
 
 Alpine packages (ALPINE_VERSION, default 3.24, main/x86): the APKINDEX
 signature is checked with the keys in scripts/alpine-keys/ (openssl), and
@@ -57,6 +67,12 @@ PYTHON_LAB = Path(os.environ.get("PYTHON_LAB", REPO.parent / "Python_lab"))
 
 # The SQLite image: a shell, the sqlite3 command-line shell and an editor.
 SQLITE_PACKAGES = ["musl", "busybox", "sqlite", "nano", "ncurses-terminfo-base"]
+# The PostgreSQL image: the server, psql and the contrib extensions (tablefunc, pageinspect ...)
+PG_VERSION = "17"
+POSTGRES_PACKAGES = ["musl", "busybox", "nano", "ncurses-terminfo-base",
+                     f"postgresql{PG_VERSION}", f"postgresql{PG_VERSION}-client",
+                     f"postgresql{PG_VERSION}-contrib"]
+PGDATA = "var/lib/postgresql/data"
 # Flask apps (under /home/student) on the bookstore database: {folder: shares madang_web's CSS}
 FLASK_DB_APPS = {"madang_web": False, "search_app": True, "crud_app": True,
                  "rest_api": False, "login_app": True, "shop_app": True,
@@ -535,16 +551,56 @@ def build_flask(alpine):
     })
 
 
+def build_postgresql(alpine):
+    log(f"== PostgreSQL image (Alpine {ALPINE} {ARCH})")
+    pkgs = alpine.resolve(POSTGRES_PACKAGES)
+    log("  packages: " + ", ".join(f"{p}-{alpine.version(p)}" for p in pkgs))
+    sql = (REPO / "data/madang_pg.sql").read_bytes()
+    mtime = inputs_mtime(REPO / "rootfs/common", REPO / "rootfs/postgresql", REPO / "data")
+    home = {"madang.sql": sql}
+
+    def tree():
+        t = Tree()
+        for p in pkgs:
+            t.add_tar(alpine.open(p))
+        # The cluster's directory, owned by the student (the server runs as student)
+        for d in ("var/lib/postgresql", PGDATA):
+            t.dir(d, 0o700 if d == PGDATA else 0o755, STUDENT, STUDENT, mtime)
+        t.dir("run/postgresql", 0o775, STUDENT, STUDENT, mtime)      # the server's socket
+        return t
+
+    # The cluster: everything that goes into it, so a change makes a new one
+    script = REPO / "scripts/make-pgdata.mjs"
+    key = hashlib.sha256(b"\0".join([
+        " ".join(f"{p}-{alpine.version(p)}" for p in pkgs).encode(), sql, script.read_bytes(),
+    ])).hexdigest()[:16]
+    cached = CACHE / f"pgdata-{key}.tar"
+    if not cached.exists():
+        log("  no cached cluster: building the image without one and running initdb in it")
+        finish(tree(), "postgresql", mtime, home)
+        build_9p("postgresql", {}, mtime)
+        r = subprocess.run(["node", str(script), str(cached)], cwd=REPO)
+        if r.returncode != 0 or not cached.exists():
+            sys.exit("make-pgdata.mjs failed")
+    log(f"  cluster: {cached.relative_to(REPO)}")
+    t = tree()
+    with tarfile.open(cached) as tar:
+        t.add_tar(tar)
+    assert t.exists(f"{PGDATA}/PG_VERSION"), "the cached cluster has no PG_VERSION"
+    finish(t, "postgresql", mtime, home)
+    build_9p("postgresql", {}, mtime)
+
+
 def main():
-    which = sys.argv[1:] or ["sqlite", "flask"]
-    unknown = set(which) - {"sqlite", "flask"}
+    labs = {"sqlite": build_sqlite, "flask": build_flask, "postgresql": build_postgresql}
+    which = sys.argv[1:] or list(labs)
+    unknown = set(which) - set(labs)
     if unknown:
-        sys.exit(f"usage: {sys.argv[0]} [sqlite] [flask]   (unknown: {', '.join(sorted(unknown))})")
+        sys.exit(f"usage: {sys.argv[0]} [sqlite] [flask] [postgresql]   (unknown: {', '.join(sorted(unknown))})")
     alpine = Alpine("main")
-    if "sqlite" in which:
-        build_sqlite(alpine)
-    if "flask" in which:
-        build_flask(alpine)
+    for name, build in labs.items():
+        if name in which:
+            build(alpine)
 
 
 if __name__ == "__main__":

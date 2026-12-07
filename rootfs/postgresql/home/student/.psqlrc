@@ -1,0 +1,9 @@
+-- psql reads this file when it starts (psql -X skips it).
+\set QUIET_WAS :QUIET
+\set QUIET on
+-- The terminal on the web page has no pager: print every row.
+\pset pager off
+-- Show NULL as NULL (psql shows nothing by default).
+\pset null NULL
+\set QUIET :QUIET_WAS
+\unset QUIET_WAS

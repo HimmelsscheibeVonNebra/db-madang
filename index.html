@@ -15,6 +15,7 @@
       <nav class="chapnav" aria-label="Labs / 실습">
         <a href="sqlite/index.html">SQLite CLI</a>
         <a href="flask/index.html"><span lang="en">Flask web</span><span lang="ko">Flask 웹</span></a>
+        <a href="postgresql/index.html">PostgreSQL</a>
         <a href="index.html#vscode"><span lang="en">VS Code</span><span lang="ko">VS Code 연결</span></a>
       </nav>
       <div class="lang-switch" role="group" aria-label="Language / 언어">
@@ -26,11 +27,12 @@
   <header class="hero">
     <div class="hero-text">
       <p class="eyebrow"><span lang="en">Database lab · the madang bookstore database</span><span lang="ko">데이터베이스 실습 · 마당서점 DB</span></p>
-      <h1><span lang="en">SQLite and Flask, right in your browser</span><span lang="ko">브라우저에서 바로 쓰는 SQLite와 Flask</span></h1>
-      <p class="lead"><span lang="en">Nothing to install. A small x86 Linux boots inside your browser: query the madang bookstore database with the sqlite3 shell, or build and run a Flask web app on it. Pick an example and press ▶ to type its commands into the terminal.</span><span lang="ko">설치할 것이 없습니다. 페이지를 열면 브라우저 안에서 작은 x86 Linux가 부팅되고, sqlite3 셸로 마당서점 DB에 질의하거나 Flask로 그 DB를 쓰는 웹 앱을 만들어 실행합니다. 예제를 고르고 ▶를 누르면 명령이 터미널에 입력됩니다.</span></p>
+      <h1><span lang="en">SQLite, Flask and PostgreSQL, right in your browser</span><span lang="ko">브라우저에서 바로 쓰는 SQLite, Flask, PostgreSQL</span></h1>
+      <p class="lead"><span lang="en">Nothing to install. A small x86 Linux boots inside your browser: query the madang bookstore database with the sqlite3 shell, build and run a Flask web app on it, or run a PostgreSQL server and work with psql. Pick an example and press ▶ to type its commands into the terminal.</span><span lang="ko">설치할 것이 없습니다. 페이지를 열면 브라우저 안에서 작은 x86 Linux가 부팅되고, sqlite3 셸로 마당서점 DB에 질의하거나, Flask로 그 DB를 쓰는 웹 앱을 만들어 실행하거나, PostgreSQL 서버를 띄워 psql로 실습합니다. 예제를 고르고 ▶를 누르면 명령이 터미널에 입력됩니다.</span></p>
       <div class="hero-actions">
         <a class="btn primary" href="sqlite/index.html"><span lang="en">SQLite CLI lab</span><span lang="ko">SQLite CLI 실습</span></a>
         <a class="btn" href="flask/index.html"><span lang="en">Flask web lab</span><span lang="ko">Flask 웹 실습</span></a>
+        <a class="btn" href="postgresql/index.html"><span lang="en">PostgreSQL lab</span><span lang="ko">PostgreSQL 실습</span></a>
       </div>
     </div>
     <div class="hero-term" aria-hidden="true">
@@ -96,13 +98,34 @@ sqlite&gt; <span class="cursor"> </span></pre>
         </ul>
         <p class="ch-short"><span lang="en">Python 3.14 + Flask · 256 MB · about 25 MB download</span><span lang="ko">Python 3.14 + Flask · 256 MB · 약 25 MB 내려받기</span></p>
       </article>
+      <article class="chapter-card">
+        <a class="chapter-card-head" href="postgresql/index.html">
+          <span class="ch-num">PG</span>
+          <span class="ch-name"><span lang="en">PostgreSQL Lab</span><span lang="ko">PostgreSQL 실습</span><small>PostgreSQL 17 · psql</small></span>
+          <span class="ch-go" aria-hidden="true">→</span>
+        </a>
+        <p class="ch-sum"><span lang="en">A PostgreSQL 17 server and psql on the same bookstore database: psql meta-commands, strict types and schemas, PL/pgSQL functions and triggers, window functions and grouping sets, EXPLAIN ANALYZE with B-tree, hash and partial indexes, and transactions, locks and isolation levels with a second session.</span><span lang="ko">같은 마당서점 DB를 PostgreSQL 17 서버와 psql로 다룹니다. psql 메타 명령, 엄격한 타입과 스키마, PL/pgSQL 함수와 트리거, 윈도 함수와 GROUPING SETS, EXPLAIN ANALYZE와 B-tree·해시·부분 인덱스, 두 번째 세션으로 보는 트랜잭션, 잠금, 격리 수준까지 실행합니다.</span></p>
+        <ul class="chips">
+          <li><a href="postgresql/index.html#ex=start"><span lang="en">Getting started</span><span lang="ko">시작하기</span></a></li>
+          <li><a href="postgresql/index.html#ex=select"><span lang="en">Queries, the PostgreSQL way</span><span lang="ko">질의와 PostgreSQL다운 점</span></a></li>
+          <li><a href="postgresql/index.html#ex=types"><span lang="en">Types, constraints, schemas, privileges</span><span lang="ko">타입, 제약 조건, 스키마, 권한</span></a></li>
+          <li><a href="postgresql/index.html#ex=functions"><span lang="en">Functions, procedures, triggers</span><span lang="ko">함수, 프로시저, 트리거</span></a></li>
+          <li><a href="postgresql/index.html#ex=analytics"><span lang="en">Window functions and GROUPING SETS</span><span lang="ko">윈도 함수와 GROUPING SETS</span></a></li>
+          <li><a href="postgresql/index.html#ex=index"><span lang="en">Indexes and query plans</span><span lang="ko">인덱스와 실행 계획</span></a></li>
+          <li><a href="postgresql/index.html#ex=transaction"><span lang="en">Transactions, locks, isolation levels</span><span lang="ko">트랜잭션, 잠금, 격리 수준</span></a></li>
+          <li><a href="postgresql/index.html#ex=storage"><span lang="en">Files, pages and WAL up close</span><span lang="ko">파일, 페이지, WAL 들여다보기</span></a></li>
+          <li><a href="postgresql/index.html#ex=files"><span lang="en">CSV, files, backups</span><span lang="ko">CSV, 파일, 백업</span></a></li>
+          <li><a href="postgresql/index.html#ex=exercises"><span lang="en">Exercises</span><span lang="ko">연습 문제</span></a></li>
+        </ul>
+        <p class="ch-short"><span lang="en">BusyBox + PostgreSQL 17 · 320 MB · about 23 MB download</span><span lang="ko">BusyBox + PostgreSQL 17 · 320 MB · 약 23 MB 내려받기</span></p>
+      </article>
     </div>
   </main>
 
   <section class="howto" aria-label="How to use / 사용법">
     <ol>
-      <li><span class="n">1</span><div><strong><span lang="en">Pick a lab</span><span lang="ko">실습 고르기</span></strong><p><span lang="en">SQLite CLI is about SQL and the sqlite3 shell; Flask web is web programming on the same database.</span><span lang="ko">SQLite CLI는 SQL과 sqlite3 셸 명령, Flask 웹은 그 DB를 쓰는 웹 프로그래밍입니다.</span></p></div></li>
-      <li><span class="n">2</span><div><strong><span lang="en">Press ▶</span><span lang="ko">▶ 누르기</span></strong><p><span lang="en">Each step's command is typed into the terminal. <span class="where sql">sqlite&gt;</span> steps run inside the sqlite3 shell, <span class="where shell">$</span> steps at the shell.</span><span lang="ko">단계마다 명령이 터미널에 입력됩니다. <span class="where sql">sqlite&gt;</span> 단계는 sqlite3 셸 안에서, <span class="where shell">$</span> 단계는 셸에서 실행됩니다.</span></p></div></li>
+      <li><span class="n">1</span><div><strong><span lang="en">Pick a lab</span><span lang="ko">실습 고르기</span></strong><p><span lang="en">SQLite CLI is about SQL and the sqlite3 shell; Flask web is web programming on the same database; PostgreSQL is a database server with psql.</span><span lang="ko">SQLite CLI는 SQL과 sqlite3 셸 명령, Flask 웹은 그 DB를 쓰는 웹 프로그래밍, PostgreSQL은 데이터베이스 서버와 psql입니다.</span></p></div></li>
+      <li><span class="n">2</span><div><strong><span lang="en">Press ▶</span><span lang="ko">▶ 누르기</span></strong><p><span lang="en">Each step's command is typed into the terminal. <span class="where sql">sqlite&gt;</span> and <span class="where sql">madang=#</span> steps run inside the sqlite3 or psql shell, <span class="where shell">$</span> steps at the shell.</span><span lang="ko">단계마다 명령이 터미널에 입력됩니다. <span class="where sql">sqlite&gt;</span> 또는 <span class="where sql">madang=#</span> 단계는 sqlite3나 psql 셸 안에서, <span class="where shell">$</span> 단계는 셸에서 실행됩니다.</span></p></div></li>
       <li><span class="n">3</span><div><strong><span lang="en">Change things</span><span lang="ko">고쳐 보기</span></strong><p><span lang="en">Edit with <code>nano</code>, or in VS Code on your computer with [Connect local folder]. The source listing follows your edits.</span><span lang="ko"><code>nano</code>로 고치거나, [로컬 폴더 연결]로 내 컴퓨터의 VS Code에서 고칩니다. 아래 소스 목록도 고친 대로 바뀝니다.</span></p></div></li>
     </ol>
   </section>

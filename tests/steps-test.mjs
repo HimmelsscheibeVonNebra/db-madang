@@ -1,9 +1,10 @@
 // Runs the steps of every example exactly as a student pressing ▶ would:
 // one boot per lab (the page's machine), each example starting in its
-// directory, shell steps typed at the shell prompt, SQL steps at the sqlite>
-// prompt (opening "sqlite3 <db>" first when at the shell, like js/lab.js).
+// directory, shell steps typed at the shell prompt, SQL steps at the SQL
+// prompt (opening "sqlite3 <db>" or "psql <db>" first when at the shell,
+// like js/lab.js).
 //
-//   node tests/steps-test.mjs [sqlite|flask] [example ...]   (VERBOSE=1 shows the console)
+//   node tests/steps-test.mjs [sqlite|flask|postgresql] [example ...]   (VERBOSE=1 shows the console)
 //
 // An example passes when no step hangs and every "expect" text appears in
 // its output.  Examples marked "manual" and steps marked "manual" are not
@@ -19,8 +20,9 @@ const outDir = path.join(root, "tests/out");
 fs.mkdirSync(outDir, { recursive: true });
 
 const args = process.argv.slice(2);
-const labIds = ["sqlite", "flask"].filter((id) => !args.length || args.includes(id));
-const only = args.filter((a) => a !== "sqlite" && a !== "flask");
+const LABS = ["sqlite", "flask", "postgresql"];
+const labIds = LABS.filter((id) => !args.length || args.includes(id) || !args.some((a) => LABS.includes(a)));
+const only = args.filter((a) => !LABS.includes(a));
 
 const results = [];
 for (const id of labIds) {
@@ -47,13 +49,13 @@ for (const id of labIds) {
       let r;
       if (step.sql !== undefined) {
         r = await guest.sql(step.sql, { db: ex.db || lab.db, timeoutMs: timeout });
-        out += `sqlite> ${step.sql}\n${r.out}\n`;
-      } else if (/^sqlite3 [^\s<>|;&'"-][^\s<>|;&'"]*$/.test(step.cmd)) {
-        // "sqlite3 madang.db": opens the interactive shell (no exit status to wait for)
-        if (guest.mode() === "sqlite") await guest.sql(".quit");
+        out += `SQL> ${step.sql}\n${r.out}\n`;
+      } else if (/^(sqlite3|psql) [^\s<>|;&'"-][^\s<>|;&'"]*$/.test(step.cmd)) {
+        // "sqlite3 madang.db", "psql madang": opens the interactive shell (no exit status to wait for)
+        if (guest.mode() === "sql") await guest.sql(guest.client.quit);
         const from = guest.serialLength();
         guest.send(step.cmd + "\n");
-        const ok = await guest.waitIdle(15_000, ["sqlite"]);
+        const ok = await guest.waitIdle(15_000, ["sql"]);
         r = { out: guest.output(from), timedOut: !ok };
         out += `$ ${step.cmd}\n${r.out}\n`;
       } else {
@@ -62,7 +64,7 @@ for (const id of labIds) {
       }
       if (r.timedOut) problems.push(`step timed out: ${(step.sql ?? step.cmd).split("\n")[0]}`);
     }
-    if (guest.mode() === "sqlite") await guest.sql(".quit");
+    if (guest.mode() === "sql") await guest.sql(guest.client.quit);
     for (const want of [].concat(ex.expect || [])) {
       if (!out.includes(want)) problems.push(`missing ${JSON.stringify(want)}`);
     }
