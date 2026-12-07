@@ -6,8 +6,8 @@
 
 | 페이지 | 가상 머신 | 내용 |
 |---|---|---|
-| `sqlite/` | **SQLite 이미지** — BusyBox + sqlite3 3.53 셸 + nano, 128 MB, 2.5 MB | sqlite3 명령줄 셸과 dot 명령, SELECT·집계·조인·부속질의, 변경·트랜잭션, 제약 조건·인덱스·뷰·트리거, 파일·CSV·백업, 연습 문제 |
-| `flask/` | **Flask 이미지** — Python Lab의 이미지 복사 + sqlite3 셸, 256 MB, 17 MB | 가장 작은 앱, 마당서점 웹 앱(Flask + sqlite3), 검색과 페이지 나누기, 도서 관리(CRUD), REST API(JSON), 로그인과 세션, 재고와 트랜잭션, 직접 만드는 앱, VS Code 연결 |
+| `sqlite/` | **SQLite 이미지** — BusyBox + sqlite3 3.53 셸 + nano, 128 MB, 2.5 MB | sqlite3 명령줄 셸과 dot 명령, SELECT·집계·조인·부속질의, 변경·트랜잭션, 제약 조건·인덱스·뷰·트리거, 재귀 질의와 트리거, 로그와 장애 회복(롤백 저널, WAL), 공간 인덱스(R 트리), 파일·CSV·백업, 연습 문제 |
+| `flask/` | **Flask 이미지** — Python Lab의 이미지 복사 + sqlite3 셸, 256 MB, 17 MB | 가장 작은 앱, 마당서점 웹 앱(Flask + sqlite3), 검색과 페이지 나누기, 도서 관리(CRUD), REST API(JSON), 로그인과 세션, 재고와 트랜잭션, SQL 주입과 XSS, 직접 만드는 앱, VS Code 연결 |
 | `index.html` | — | 두 실습 소개, "VS Code를 연결할 수 있나요?" |
 
 - **▶ 버튼** — 단계마다 명령이 터미널에 입력됩니다. `sqlite>` 단계는 sqlite3 셸 안에서 실행되는 SQL·dot 명령이고, 셸(`$`)에 있을 때 누르면 페이지가 먼저 `sqlite3 madang.db`를 입력합니다. 반대로 `$` 단계를 sqlite3 안에서 누르면 `.quit`를 먼저 입력합니다(`js/lab.js`가 터미널의 마지막 프롬프트를 보고 판단).
@@ -62,7 +62,7 @@ tests/                               Node.js 헤드리스 테스트
 | 메모리 | 128 MB | 256 MB |
 | 사용자 공간 | Alpine 3.24 x86: musl, BusyBox, sqlite 3.53.4(readline), nano | Python Lab의 이미지 그대로(Python 3.14 + 표준 라이브러리, nano) + sqlite 3.53.4 셸 |
 | 9p (`/mnt/9p`) | `host`만 | `host` + `py/flask.zip` (Python Lab의 9p에서 꺼낸 것) |
-| 홈 | `madang.db`, `madang.sql`, `sql/`, `data/`, `vscode/` | `flask_hello/`, `madang_web/`, `search_app/`, `crud_app/`, `rest_api/`, `login_app/`, `shop_app/`, `my_app/`, `vscode/` |
+| 홈 | `madang.db`, `madang.sql`, `sql/`, `data/`, `vscode/` | `flask_hello/`, `madang_web/`, `search_app/`, `crud_app/`, `rest_api/`, `login_app/`, `shop_app/`, `secure_app/`, `my_app/`, `vscode/` |
 | 프롬프트 | `student@sqlite-lab:~$` | `student@flask-lab:~$` |
 | 부팅 | 약 3초 (처음 약 9 MB 내려받음) | 약 4초 (처음 약 25 MB, Flask는 첫 import 때) |
 

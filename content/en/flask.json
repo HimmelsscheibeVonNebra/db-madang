@@ -125,6 +125,26 @@
         "Stops the server. To get the initial stock back, run flask --app app init-db."
       ]
     },
+    "secure_app": {
+      "title": "SQL injection and XSS",
+      "summary": "Attack the application-security problems of textbook chapter 9 yourself. The same features exist as unsafe code (/bad) and safe code (/good): steal another table with SQL injection, log in without a password, and put HTML and a script into a review (XSS). See how placeholders (?), password hashes and output escaping stop each one.",
+      "steps": [
+        "Starts the server on port 5056. The same features exist twice: unsafe code (/bad) and safe code (/good). The first page in the preview lists the inputs to try.",
+        "The unsafe search pastes the input into the SQL text. The executed SQL contains '%축구%'. 3 rows.",
+        "A single quote breaks the SQL statement: a database error. A sign that the input becomes part of the SQL.",
+        "The quote closes the string and UNION adds another SELECT (-- comments out the rest). Customer names, addresses and phone numbers fill the book table.",
+        "The safe search has fixed SQL; the whole input is one value for the ? placeholder. No book has that name: 0 rows.",
+        "An attack that adds a second statement (DROP TABLE). Python's sqlite3 runs one statement per execute, so it fails (ProgrammingError), but some drivers allow several.",
+        "admin' -- as the username turns the following AND password = ... into a comment. Logged in as admin without the password.",
+        "The safe login passes the username with ?, looks for a user literally named admin' -- and fails.",
+        "The right password matches the stored hash: logged in as jisung.",
+        "Suppose the database leaks. BadMember shows the passwords; Member shows only pbkdf2:sha256:20000$salt$hash. jisung and yuna share a password, yet their hashes differ because the salts differ.",
+        "A review with HTML and a script. It is stored safely with ?, but the unsafe review page outputs it with |safe, so it becomes a big red heading.",
+        "Compare the raw HTML. The unsafe page contains <script> as is, so a browser runs it; the safe page has &lt;script&gt;, shown only as text.",
+        "See it in the preview. Someone else's text changed the page (the preview blocks scripts, so no alert). Compare with 서평(안전) in the menu.",
+        "Restores the database and stops the server."
+      ]
+    },
     "my_app": {
       "title": "Build your own",
       "summary": "Build a Flask + sqlite3 app from scratch in an empty folder. Change the code while the server runs: web notices and restarts the app. A deliberate syntax error shows the error display too.",

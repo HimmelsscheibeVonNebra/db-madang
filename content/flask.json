@@ -441,6 +441,83 @@
       ]
     },
     {
+      "name": "secure_app",
+      "dir": "secure_app",
+      "title": "SQL 주입과 XSS",
+      "source": "secure_app/app.py",
+      "also": [
+        "secure_app/templates/search.html",
+        "secure_app/templates/login.html",
+        "secure_app/templates/reviews.html",
+        "secure_app/templates/base.html"
+      ],
+      "summary": "교재 9장의 응용 보안을 직접 공격해 봅니다. 같은 기능을 위험한 코드(/bad)와 안전한 코드(/good)로 두 벌 만들어, SQL 주입으로 다른 테이블을 훔쳐보고 비밀번호 없이 로그인하며, 서평에 HTML과 스크립트를 넣는 XSS를 해 봅니다. 자리표시자(?), 비밀번호 해시, 출력 이스케이프가 각각을 어떻게 막는지 비교합니다.",
+      "steps": [
+        {
+          "cmd": "web start",
+          "note": "포트 5056에서 서버를 띄웁니다. 같은 기능을 위험한 코드(/bad)와 안전한 코드(/good)로 두 벌 만들었습니다. 미리보기 창의 첫 화면에 넣어 볼 입력이 정리되어 있습니다."
+        },
+        {
+          "cmd": "web get '/bad/search?q=축구'",
+          "note": "위험한 검색은 입력을 SQL 문자열에 그대로 이어 붙입니다. 실행한 SQL 안에 '%축구%'가 들어가 있습니다. 3건."
+        },
+        {
+          "cmd": "web get \"/bad/search?q='\"",
+          "note": "따옴표 하나만 넣어도 SQL 문장이 깨져 DB 오류가 납니다. 입력이 SQL의 일부가 된다는 신호입니다."
+        },
+        {
+          "cmd": "web get \"/bad/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --\"",
+          "note": "따옴표로 문자열을 닫고 UNION으로 다른 SELECT를 붙였습니다(-- 뒤는 주석). 도서 표에 고객 이름, 주소, 전화번호가 나옵니다."
+        },
+        {
+          "cmd": "web get \"/good/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --\"",
+          "note": "안전한 검색은 SQL이 고정되어 있고 입력 전체가 ? 자리의 값 하나입니다. 그런 이름의 책이 없으니 0건."
+        },
+        {
+          "cmd": "web get \"/bad/search?q='; DROP TABLE Book; --\"",
+          "note": "두 번째 문장(DROP TABLE)을 붙이는 공격. Python의 sqlite3는 execute 한 번에 한 문장만 실행해서 막혔지만(ProgrammingError), 여러 문장을 허용하는 드라이버도 있습니다."
+        },
+        {
+          "cmd": "web post /bad/login \"username=admin' --&password=모름\"",
+          "note": "아이디에 admin' --를 넣으면 뒤의 AND password = ... 가 주석이 됩니다. 비밀번호를 몰라도 로그인 성공: admin."
+        },
+        {
+          "cmd": "web post /good/login \"username=admin' --&password=모름\"",
+          "note": "안전한 로그인은 아이디를 ? 로 넘기므로 admin' --라는 아이디를 찾다가 실패합니다."
+        },
+        {
+          "cmd": "web post /good/login 'username=jisung&password=madang1'",
+          "note": "맞는 비밀번호는 저장된 해시와 비교해 통과합니다: 로그인 성공: jisung."
+        },
+        {
+          "cmd": "web get /members",
+          "note": "DB가 새어 나갔다고 해 봅시다. BadMember는 비밀번호가 그대로 보이고, Member는 pbkdf2:sha256:20000$솔트$해시만 보입니다. jisung과 yuna는 비밀번호가 같지만 솔트가 달라 해시가 다릅니다."
+        },
+        {
+          "cmd": "web post /reviews \"back=bad&name=손님&body=<h1 style='color:#a12020'>이 서점은 문을 닫았습니다</h1><script>alert(document.cookie)</script>\"",
+          "note": "서평에 HTML과 스크립트를 넣었습니다. 저장은 ? 로 안전하게 했지만, 위험한 서평 화면은 |safe로 그대로 내보내서 큰 빨간 제목이 됩니다."
+        },
+        {
+          "cmd": "web html /bad/reviews | grep alert\nweb html /good/reviews | grep alert",
+          "note": "HTML 원문을 비교합니다. 위험한 화면에는 <script>가 그대로 있어 브라우저가 실행하고, 안전한 화면은 &lt;script&gt;로 바뀌어 글자로만 보입니다."
+        },
+        {
+          "cmd": "web show /bad/reviews",
+          "note": "미리보기 창에서 봅니다. 남이 쓴 글이 내 화면의 모양을 바꿨습니다(미리보기는 스크립트를 막아 두어 alert는 뜨지 않습니다). 메뉴의 서평(안전)과 비교해 보세요."
+        },
+        {
+          "cmd": "flask --app app init-db\nweb stop",
+          "note": "DB를 처음 상태로 되돌리고 서버를 끕니다."
+        }
+      ],
+      "slow": true,
+      "expect": [
+        "000-5000-0001",
+        "로그인 성공: admin",
+        "&lt;script&gt;"
+      ]
+    },
+    {
       "name": "my_app",
       "dir": "my_app",
       "title": "직접 만들기",

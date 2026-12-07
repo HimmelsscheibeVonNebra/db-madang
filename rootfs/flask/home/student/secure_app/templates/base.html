@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}응용 보안{% endblock %} · 마당서점</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="{{ url_for('index') }}">마당서점 · 응용 보안</a>
+    <nav>
+      <a href="{{ url_for('bad_search') }}">검색(위험)</a>
+      <a href="{{ url_for('good_search') }}">검색(안전)</a>
+      <a href="{{ url_for('bad_login') }}">로그인(위험)</a>
+      <a href="{{ url_for('good_login') }}">로그인(안전)</a>
+      <a href="{{ url_for('members') }}">저장된 비밀번호</a>
+      <a href="{{ url_for('bad_reviews') }}">서평(위험)</a>
+      <a href="{{ url_for('good_reviews') }}">서평(안전)</a>
+    </nav>
+  </header>
+  <main>
+{% if mode == "bad" %}
+    <p class="flash error">위험한 코드: 입력을 SQL이나 HTML에 그대로 이어 붙입니다.</p>
+{% elif mode == "good" %}
+    <p class="flash">안전한 코드: 값은 ? 자리로 따로 넘기고, 출력은 이스케이프합니다.</p>
+{% endif %}
+{% block content %}{% endblock %}
+{% if sql %}
+    <h2>실행한 SQL</h2>
+    <p class="sql">{{ sql }}</p>
+{% if values is not none %}
+    <p class="muted">값: {{ values }}</p>
+{% endif %}
+{% endif %}
+{% if error %}
+    <p class="flash error">DB 오류 {{ error }}</p>
+{% endif %}
+  </main>
+</body>
+</html>

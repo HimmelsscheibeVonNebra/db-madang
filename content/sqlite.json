@@ -176,6 +176,65 @@
       "expect": "bookid,bookname,publisher,price"
     },
     {
+      "name": "advanced",
+      "title": "재귀 질의와 트리거",
+      "source": "madang.sql",
+      "summary": "교재 5장(고급 SQL)의 두 가지를 SQLite로 해 봅니다. WITH RECURSIVE로 선수과목의 선수과목까지 따라가고(이행적 폐포), 날짜 목록을 만들어 주문이 없는 날도 보여 줍니다. 트리거로 성적이 바뀔 때 이수 학점을 자동으로 고치고, 규칙을 어기는 INSERT를 막습니다.",
+      "steps": [
+        { "sql": "CREATE TABLE prereq (course_id TEXT, prereq_id TEXT);\nINSERT INTO prereq VALUES\n  ('BIO-301', 'BIO-101'), ('BIO-399', 'BIO-101'),\n  ('CS-190', 'CS-101'), ('CS-315', 'CS-190'),\n  ('CS-319', 'CS-101'), ('CS-319', 'CS-315'),\n  ('CS-347', 'CS-319');\nSELECT * FROM prereq;", "note": "교재의 선수과목 테이블입니다. (CS-347, CS-319)는 CS-347을 들으려면 CS-319를 먼저 들어야 한다는 뜻입니다." },
+        { "sql": "SELECT prereq_id FROM prereq WHERE course_id = 'CS-347';", "note": "보통 SELECT로는 바로 위 한 단계(CS-319)만 나옵니다. CS-319의 선수과목, 그 선수과목의 선수과목은 몇 단계인지 미리 모릅니다." },
+        { "sql": "WITH RECURSIVE rec_prereq(course_id, prereq_id) AS (\n    SELECT course_id, prereq_id FROM prereq\n  UNION\n    SELECT rec_prereq.course_id, prereq.prereq_id\n    FROM rec_prereq, prereq\n    WHERE rec_prereq.prereq_id = prereq.course_id\n)\nSELECT prereq_id FROM rec_prereq\nWHERE course_id = 'CS-347'\nORDER BY prereq_id;", "note": "첫 SELECT가 출발점, 둘째 SELECT가 한 단계씩 더 따라갑니다. 새 행이 더 나오지 않을 때 멈춥니다. CS-101, CS-190, CS-315, CS-319 네 과목입니다." },
+        { "sql": "WITH RECURSIVE rec_prereq(prereq_id, depth) AS (\n    SELECT prereq_id, 1 FROM prereq WHERE course_id = 'CS-347'\n  UNION\n    SELECT prereq.prereq_id, rec_prereq.depth + 1\n    FROM rec_prereq, prereq\n    WHERE rec_prereq.prereq_id = prereq.course_id\n)\nSELECT * FROM rec_prereq ORDER BY depth;", "note": "몇 단계 거쳐 왔는지(depth)도 셉니다. CS-101은 CS-319에서 바로(2단계), CS-315, CS-190을 거쳐서(4단계) 두 번 나옵니다." },
+        { "sql": "WITH RECURSIVE day(d) AS (\n    SELECT '2014-07-01'\n  UNION ALL\n    SELECT date(d, '+1 day') FROM day WHERE d < '2014-07-10'\n)\nSELECT d AS 날짜, COUNT(o.orderid) AS 주문수\nFROM day LEFT JOIN Orders o ON o.orderdate = d\nGROUP BY d;", "note": "재귀로 7월 1일부터 10일까지 날짜 목록을 만들고 주문에 LEFT JOIN합니다. Orders만 GROUP BY하면 빠지는 7월 2일, 6일도 0건으로 나옵니다." },
+        { "sql": "CREATE TABLE student (id TEXT PRIMARY KEY, name TEXT, tot_cred INTEGER);\nCREATE TABLE course (course_id TEXT PRIMARY KEY, title TEXT, credits INTEGER);\nCREATE TABLE takes (id TEXT, course_id TEXT, grade TEXT);\nINSERT INTO student VALUES ('12345', 'Shankar', 32);\nINSERT INTO course VALUES ('CS-101', 'Intro. to Computer Science', 4),\n                          ('CS-190', 'Game Design', 4);\nINSERT INTO takes VALUES ('12345', 'CS-101', NULL), ('12345', 'CS-190', 'F');", "note": "트리거 실습용 작은 대학 DB입니다. Shankar는 지금 32학점, CS-101은 아직 성적이 없고(NULL) CS-190은 F입니다." },
+        { "sql": "CREATE TRIGGER credits_earned AFTER UPDATE OF grade ON takes\nFOR EACH ROW\nWHEN NEW.grade <> 'F' AND NEW.grade IS NOT NULL\n AND (OLD.grade = 'F' OR OLD.grade IS NULL)\nBEGIN\n  UPDATE student\n  SET tot_cred = tot_cred +\n      (SELECT credits FROM course WHERE course_id = NEW.course_id)\n  WHERE id = NEW.id;\nEND;", "note": "교재의 credits_earned 트리거입니다. 성적이 '없음 또는 F'에서 '통과'로 바뀔 때만 그 과목 학점을 더합니다. OLD는 바뀌기 전 행, NEW는 바뀐 뒤 행입니다." },
+        { "sql": "UPDATE takes SET grade = 'A' WHERE id = '12345' AND course_id = 'CS-101';\nSELECT * FROM student;", "note": "NULL → A: 트리거가 4학점을 더해 32 → 36이 됩니다." },
+        { "sql": "UPDATE takes SET grade = 'B' WHERE id = '12345' AND course_id = 'CS-101';\nSELECT * FROM student;", "note": "A → B: 이미 통과한 과목이라 WHEN 조건이 거짓이고 36 그대로입니다." },
+        { "sql": "UPDATE takes SET grade = 'C' WHERE id = '12345' AND course_id = 'CS-190';\nSELECT * FROM student;", "note": "F → C: 재수강으로 통과했으니 4학점이 더해져 40이 됩니다." },
+        { "sql": "CREATE TRIGGER check_saleprice BEFORE INSERT ON Orders\nWHEN NEW.saleprice > (SELECT price FROM Book WHERE bookid = NEW.bookid)\nBEGIN\n  SELECT RAISE(ABORT, '정가보다 비싸게 팔 수 없습니다');\nEND;", "note": "마당서점에 규칙을 겁니다: 판매가가 정가보다 비싸면 INSERT를 거부합니다. CHECK는 다른 테이블(Book)을 볼 수 없어서 트리거로 합니다." },
+        { "sql": "INSERT INTO Orders VALUES (11, 1, 1, 9000, '2014-07-11');", "note": "축구의 역사는 정가 7000원이라 9000원 주문은 거부됩니다: 정가보다 비싸게 팔 수 없습니다" },
+        { "sql": "INSERT INTO Orders VALUES (11, 1, 1, 6500, '2014-07-11');\nSELECT * FROM Orders WHERE orderid = 11;", "note": "정가 이하라 들어갑니다." },
+        { "cmd": "rm -f madang.db* && sqlite3 madang.db < madang.sql\nsqlite3 madang.db .tables", "note": "DB를 처음 상태로 되돌립니다. 만든 테이블과 트리거가 모두 사라집니다." }
+      ],
+      "expect": ["CS-315", "36", "40", "정가보다 비싸게 팔 수 없습니다"]
+    },
+    {
+      "name": "recovery",
+      "title": "로그와 장애 회복",
+      "source": "madang.sql",
+      "summary": "교재 19장(회복 시스템)을 SQLite로 확인합니다. 트랜잭션 도중 sqlite3를 kill -9로 강제 종료해 장애를 흉내 내고, 롤백 저널(undo 로그)이 반쯤 고쳐진 DB를 되돌리는 것과 WAL(로그 먼저 쓰기)에서 커밋한 변경만 살아남는 것을 봅니다.",
+      "steps": [
+        { "sql": "CREATE TABLE account (id INTEGER PRIMARY KEY, balance INTEGER, memo TEXT);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20000)\nINSERT INTO account SELECT i, 1000, printf('%.100c', 'x') FROM n;\nSELECT COUNT(*) AS 계좌, SUM(balance) AS 합계 FROM account;\nPRAGMA journal_mode;", "note": "잔액 1000원인 계좌 2만 개(합계 2000만 원)를 만듭니다. journal_mode가 delete: SQLite의 기본인 롤백 저널 방식입니다." },
+        { "cmd": "sqlite3 madang.db 'PRAGMA cache_size = 50' 'BEGIN' 'UPDATE account SET balance = balance - 100' '.shell kill -9 $PPID'\nls -l madang.db*", "note": "모든 계좌에서 100원을 빼는 트랜잭션 도중, 커밋하기 전에 sqlite3를 강제 종료(Killed)합니다. 메모리(캐시)를 50페이지로 작게 잡아서 고친 페이지 일부는 이미 DB 파일에 쓰였습니다. 고치기 전 페이지를 담은 madang.db-journal(약 2.3MB)이 남았습니다." },
+        { "cmd": "cp madang.db /tmp/half.db\nsqlite3 /tmp/half.db \"SELECT SUM(balance) AS 합계 FROM account\"", "note": "저널 없이 DB 파일만 복사해 열면 2000만도 1800만도 아닌 어중간한 합계(약 1815만)가 나옵니다. 일부 계좌만 100원이 빠진, 원자성이 깨진 모습입니다." },
+        { "cmd": "sqlite3 madang.db \"SELECT COUNT(*) AS 계좌, SUM(balance) AS 합계 FROM account\"\nls -l madang.db*", "note": "저널과 함께 열면 SQLite가 먼저 저널의 옛 페이지로 되돌리고(undo) 저널을 지웁니다. 합계가 다시 2000만입니다." },
+        { "sql": "PRAGMA journal_mode = WAL;\nUPDATE account SET balance = balance + 500 WHERE id = 1;\n.shell ls -l madang.db*", "note": "WAL(write-ahead log) 방식으로 바꿉니다. 이제 변경은 DB 파일이 아니라 madang.db-wal 끝에 덧붙여 씁니다(redo 로그). DB 파일의 크기와 시각은 그대로입니다." },
+        { "sql": "PRAGMA wal_checkpoint;", "note": "체크포인트: WAL에 모인 변경(1페이지)을 DB 파일에 옮겨 씁니다(log 1, checkpointed 1). 그 뒤 WAL은 처음부터 다시 씁니다. 마지막 연결을 닫을 때도 자동으로 합니다." },
+        { "cmd": "sqlite3 madang.db 'PRAGMA cache_size = 50' 'UPDATE account SET balance = 0 WHERE id = 2' 'BEGIN' 'UPDATE account SET balance = balance - 100' '.shell kill -9 $PPID'\nls -l madang.db*", "note": "WAL에서 다시 장애: 2번 계좌를 0으로 바꾸는 UPDATE는 커밋되었고, 모든 계좌에서 100원 빼기는 커밋 전에 강제 종료되었습니다. 커밋 전 변경도 일부 WAL에 쓰여 madang.db-wal이 2MB 남짓으로 커졌습니다." },
+        { "cmd": "sqlite3 madang.db \"SELECT id, balance FROM account WHERE id <= 3\"\nsqlite3 madang.db \"SELECT SUM(balance) AS 합계 FROM account\"", "note": "커밋한 변경(1번 1500, 2번 0)은 살아 있고(redo), 커밋하지 않은 100원 빼기는 흔적이 없습니다. WAL에서 마지막 커밋 표시 뒤의 기록은 버립니다. 합계 19999500 = 2000만 + 500 - 1000." },
+        { "cmd": "rm -f madang.db* /tmp/half.db && sqlite3 madang.db < madang.sql\nsqlite3 madang.db \"PRAGMA journal_mode\"", "note": "DB를 처음 상태(롤백 저널, delete)로 되돌립니다. madang.db*로 -wal, -shm 파일도 함께 지웁니다." }
+      ],
+      "expect": ["20000000", "madang.db-journal", "madang.db-wal"]
+    },
+    {
+      "name": "rtree",
+      "title": "공간 인덱스: R 트리",
+      "source": "madang.sql",
+      "summary": "교재 24장의 R 트리를 SQLite의 rtree 모듈로 만들어 봅니다. 사각형(최소 경계 사각형)을 넣고 겹치는 것을 찾으며, 5만 개에서 R 트리와 보통 테이블의 실행 계획과 시간을 비교합니다.",
+      "steps": [
+        { "sql": "CREATE VIRTUAL TABLE shape USING rtree(id, minx, maxx, miny, maxy);\nINSERT INTO shape VALUES\n  (1,  80, 150, 212, 252), (2, 165, 240, 214, 270),\n  (3,  95, 155, 276, 320), (4, 300, 360, 246, 292),\n  (5, 350, 420, 322, 394), (6, 105, 160, 386, 426),\n  (7, 175, 245, 412, 464);\nSELECT * FROM shape;", "note": "사각형마다 x 범위(minx~maxx)와 y 범위(miny~maxy)를 저장합니다. 15-1 강의의 R 트리 그림과 같은 7개입니다." },
+        { "sql": "SELECT id FROM shape\nWHERE maxx >= 330 AND minx <= 480\n  AND maxy >= 338 AND miny <= 386;", "note": "질의 사각형 Q(x 330~480, y 338~386)와 겹치는 것: 5번 하나입니다. 두 사각형이 겹치려면 x 범위와 y 범위가 모두 겹쳐야 합니다." },
+        { "sql": "EXPLAIN QUERY PLAN\nSELECT id FROM shape\nWHERE maxx >= 330 AND minx <= 480\n  AND maxy >= 338 AND miny <= 386;", "note": "SCAN shape VIRTUAL TABLE INDEX: rtree 모듈이 조건을 받아 트리에서 겹칠 수 있는 노드만 내려갑니다." },
+        { "sql": "SELECT nodeno, rtreenode(2, data) FROM shape_node;", "note": "R 트리 노드를 들여다봅니다. 7개뿐이라 뿌리 노드(1번) 하나에 다 들어갑니다." },
+        { "sql": "CREATE TABLE place_plain (id INTEGER PRIMARY KEY, minx REAL, maxx REAL, miny REAL, maxy REAL);\nWITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 50000)\nINSERT INTO place_plain (id, minx, miny)\n  SELECT i, abs(random()) % 10000, abs(random()) % 10000 FROM n;\nUPDATE place_plain SET maxx = minx + 5, maxy = miny + 5;\nCREATE VIRTUAL TABLE place USING rtree(id, minx, maxx, miny, maxy);\nINSERT INTO place SELECT * FROM place_plain;\nSELECT COUNT(*) FROM place;", "note": "10000×10000 지도에 작은 사각형 5만 개를 무작위로 뿌립니다. 같은 데이터를 보통 테이블(place_plain)과 R 트리(place)에 넣습니다." },
+        { "sql": "SELECT rtreedepth(data) AS 깊이 FROM place_node WHERE nodeno = 1;\nSELECT COUNT(*) AS 노드수 FROM place_node;", "note": "SQLite의 R 트리 노드에는 최대 51개가 들어가므로 5만 개는 노드 1500개 안팎에 나뉩니다. 깊이 2는 뿌리, 중간 노드, 잎 노드의 3단계라는 뜻입니다(7개짜리 shape는 깊이 0)." },
+        { "sql": ".timer on\nSELECT COUNT(*) FROM place_plain\nWHERE maxx >= 5000 AND minx <= 5200 AND maxy >= 5000 AND miny <= 5200;\nSELECT COUNT(*) FROM place\nWHERE maxx >= 5000 AND minx <= 5200 AND maxy >= 5000 AND miny <= 5200;\n.timer off", "note": "200×200 영역과 겹치는 사각형 수는 두 테이블이 같고(무작위라 사람마다 다름, 20개 안팎), 걸린 시간(Run Time의 real)은 R 트리가 수십 배 짧습니다." },
+        { "sql": "EXPLAIN QUERY PLAN\nSELECT COUNT(*) FROM place_plain\nWHERE maxx >= 5000 AND minx <= 5200 AND maxy >= 5000 AND miny <= 5200;", "note": "보통 테이블은 SCAN place_plain: 5만 행을 모두 읽습니다. B+ 트리 인덱스는 한 열 순서로 정렬하므로 x와 y 두 범위를 함께 좁히지 못합니다." },
+        { "cmd": "rm -f madang.db* && sqlite3 madang.db < madang.sql\nsqlite3 madang.db .tables", "note": "DB를 처음 상태로 되돌립니다." }
+      ],
+      "expect": ["VIRTUAL TABLE INDEX", "SCAN place_plain"]
+    },
+    {
       "name": "exercises",
       "title": "연습 문제",
       "source": "sql/exercises.sql",

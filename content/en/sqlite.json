@@ -145,6 +145,56 @@
         "Removes the imported books and restores the database (10 books)."
       ]
     },
+    "advanced": {
+      "title": "Recursive queries and triggers",
+      "summary": "Two topics of textbook chapter 5 (Advanced SQL) in SQLite. WITH RECURSIVE follows prerequisites of prerequisites (transitive closure) and builds a list of dates so that days without orders show up too. Triggers update earned credits when a grade changes and refuse an INSERT that breaks a rule.",
+      "steps": [
+        "The prerequisite table of the textbook. (CS-347, CS-319) means CS-319 must be taken before CS-347.",
+        "A plain SELECT gives only the one step above (CS-319). How many steps lie beyond (the prerequisites of CS-319, and theirs) is not known in advance.",
+        "The first SELECT is the starting point, the second one follows one more step each time. It stops when no new rows come out. Four courses: CS-101, CS-190, CS-315, CS-319.",
+        "Also counts how many steps away each course is (depth). CS-101 appears twice: directly under CS-319 (depth 2) and through CS-315 and CS-190 (depth 4).",
+        "A recursive list of dates from July 1 to July 10, LEFT JOINed with the orders. July 2 and 6, missing from a plain GROUP BY on Orders, show up with 0.",
+        "A small university database for the triggers. Shankar has 32 credits; CS-101 has no grade yet (NULL) and CS-190 is an F.",
+        "The credits_earned trigger of the textbook. It adds the credits of the course only when a grade changes from 'none or F' to a passing grade. OLD is the row before the update, NEW the row after.",
+        "NULL → A: the trigger adds 4 credits, 32 → 36.",
+        "A → B: the course was already passed, so the WHEN condition is false and it stays 36.",
+        "F → C: passed on the second try, 4 credits more, 40.",
+        "A rule for the bookstore: refuse an order whose sale price is above the list price. A CHECK cannot look at another table (Book), so a trigger does it.",
+        "축구의 역사 lists at 7000 won, so an order at 9000 is refused: 정가보다 비싸게 팔 수 없습니다 (cannot sell above the list price).",
+        "At or below the list price, it goes in.",
+        "Restores the database. The tables and triggers made here are gone."
+      ]
+    },
+    "recovery": {
+      "title": "Logs and crash recovery",
+      "summary": "Textbook chapter 19 (Recovery System) in SQLite. kill -9 stops sqlite3 in the middle of a transaction to imitate a crash. The rollback journal (an undo log) restores a half-updated database, and in WAL mode (write-ahead logging) only committed changes survive.",
+      "steps": [
+        "20,000 accounts of 1000 won each (20 million in total). journal_mode is delete: SQLite's default, the rollback journal.",
+        "Takes 100 won from every account and kills sqlite3 (Killed) before the commit. With the cache cut to 50 pages, part of the changed pages were already written to the database file. madang.db-journal (about 2.3 MB), holding the pages as they were before, is left behind.",
+        "A copy of the database file alone, without the journal, gives an in-between total (about 18.15 million), neither 20 nor 18 million. Only some accounts lost 100 won: atomicity is broken.",
+        "Opened together with its journal, SQLite first copies the old pages back (undo) and deletes the journal. The total is 20 million again.",
+        "Switches to WAL (write-ahead log). Changes are now appended to madang.db-wal instead of the database file (a redo log). The size and time of the database file do not change.",
+        "Checkpoint: moves the changes collected in the WAL (1 page) into the database file (log 1, checkpointed 1). The WAL is then written again from its start. Closing the last connection does this as well.",
+        "Another crash, in WAL mode: the UPDATE setting account 2 to 0 is committed, taking 100 won from every account is killed before the commit. Some uncommitted changes reached the WAL too, so madang.db-wal grew to a little over 2 MB.",
+        "The committed changes (account 1 at 1500, account 2 at 0) survive (redo); the uncommitted 100 won leave no trace. Records after the last commit mark in the WAL are dropped. Total 19999500 = 20 million + 500 - 1000.",
+        "Restores the database (rollback journal, delete). madang.db* also removes the -wal and -shm files."
+      ]
+    },
+    "rtree": {
+      "title": "Spatial index: R-tree",
+      "summary": "The R-tree of textbook chapter 24, built with SQLite's rtree module. Store rectangles (minimum bounding rectangles), find the ones that overlap, and with 50,000 of them compare the plans and times of an R-tree and a plain table.",
+      "steps": [
+        "Each rectangle stores its x range (minx to maxx) and y range (miny to maxy). The same seven rectangles as the R-tree figure of lecture 15-1.",
+        "Rectangles overlapping the query rectangle Q (x 330 to 480, y 338 to 386): only number 5. Two rectangles overlap when both their x ranges and their y ranges overlap.",
+        "SCAN shape VIRTUAL TABLE INDEX: the rtree module takes the conditions and goes down only into nodes that can overlap.",
+        "A look inside the R-tree nodes. With only seven entries, all fit in the root (node 1).",
+        "50,000 small rectangles scattered at random over a 10000×10000 map. The same data goes into a plain table (place_plain) and an R-tree (place).",
+        "An SQLite R-tree node holds at most 51 entries, so 50,000 rectangles take around 1,500 nodes. Depth 2 means three levels: root, middle nodes, leaves (the seven-entry shape has depth 0).",
+        "Both tables give the same number of rectangles overlapping the 200×200 area (random, so it differs from person to person, around 20), and the R-tree takes tens of times less time (real in Run Time).",
+        "The plain table: SCAN place_plain reads all 50,000 rows. A B+-tree index sorts by one column first, so it cannot narrow the x range and the y range together.",
+        "Restores the database."
+      ]
+    },
     "exercises": {
       "title": "Exercises",
       "summary": "Write SQL under the questions of sql/exercises.sql and run them all at once. Edit with nano, or in VS Code on your computer as in the VS Code example.",

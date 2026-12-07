@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}도서 검색{% endblock %}
+{% block content %}
+    <h1>도서 검색</h1>
+    <form class="search" method="get">
+      <input type="search" name="q" value="{{ q }}" placeholder="도서명">
+      <button type="submit">검색</button>
+    </form>
+    <p class="summary">{{ rows | length }}건</p>
+    <table>
+      <thead><tr><th>번호</th><th>도서명</th><th>출판사</th><th>가격</th></tr></thead>
+      <tbody>
+{% for r in rows %}
+        <tr>{% for v in r %}<td>{{ v }}</td>{% endfor %}</tr>
+{% else %}
+        <tr><td colspan="4">찾은 도서가 없습니다.</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+{% endblock %}

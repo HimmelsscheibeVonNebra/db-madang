@@ -460,12 +460,12 @@ sqlite&gt; <span class="cursor"> </span></pre>
   <main class="list">
     <div class="chapter-grid two">
 ${card(sqliteLab, {
-  en: "Open the madang bookstore database with the sqlite3 command-line shell: dot commands (.tables, .schema, .mode, .import, .dump, .backup), SELECT, aggregates, joins and subqueries, changing data and transactions, constraints, indexes, views and triggers, step by step.",
-  ko: "sqlite3 명령줄 셸로 마당서점 DB를 엽니다. dot 명령(.tables, .schema, .mode, .import, .dump, .backup), SELECT·집계·조인·부속질의, 데이터 변경과 트랜잭션, 제약 조건·인덱스·뷰·트리거를 단계별로 실행합니다.",
+  en: "Open the madang bookstore database with the sqlite3 command-line shell: dot commands (.tables, .schema, .mode, .import, .dump, .backup), SELECT, aggregates, joins and subqueries, changing data and transactions, constraints, indexes, views and triggers, step by step, plus advanced topics of the textbook: recursive queries, logs and crash recovery, R-trees.",
+  ko: "sqlite3 명령줄 셸로 마당서점 DB를 엽니다. dot 명령(.tables, .schema, .mode, .import, .dump, .backup), SELECT·집계·조인·부속질의, 데이터 변경과 트랜잭션, 제약 조건·인덱스·뷰·트리거를 단계별로 실행하고, 재귀 질의, 로그와 장애 회복, R 트리 같은 교재의 고급 주제도 해 봅니다.",
 }, { en: "BusyBox + sqlite 3.53 · 128 MB · about 9 MB download", ko: "BusyBox + sqlite 3.53 · 128 MB · 약 9 MB 내려받기" })}
 ${card(flaskLab, {
-  en: "Python Lab's Flask virtual machine plus the sqlite3 shell. From the smallest app to a web app on the bookstore database (list, search, new orders, statistics, a JSON API) and an app of your own: start the server and see it in the app preview panel.",
-  ko: "Python Lab의 Flask 가상 머신에 sqlite3 셸을 더했습니다. 가장 작은 앱부터 마당서점 DB를 쓰는 웹 앱(목록·검색·주문 추가·통계·JSON API), 직접 만드는 앱까지 서버를 띄우고 앱 미리보기 창에서 확인합니다.",
+  en: "Python Lab's Flask virtual machine plus the sqlite3 shell. From the smallest app to a web app on the bookstore database (list, search, new orders, statistics, a JSON API), SQL injection and XSS tried on purpose, and an app of your own: start the server and see it in the app preview panel.",
+  ko: "Python Lab의 Flask 가상 머신에 sqlite3 셸을 더했습니다. 가장 작은 앱부터 마당서점 DB를 쓰는 웹 앱(목록·검색·주문 추가·통계·JSON API), SQL 주입과 XSS를 직접 해 보는 보안 예제, 직접 만드는 앱까지 서버를 띄우고 앱 미리보기 창에서 확인합니다.",
 }, { en: "Python 3.14 + Flask · 256 MB · about 25 MB download", ko: "Python 3.14 + Flask · 256 MB · 약 25 MB 내려받기" })}
     </div>
   </main>

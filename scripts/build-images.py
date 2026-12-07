@@ -59,7 +59,8 @@ PYTHON_LAB = Path(os.environ.get("PYTHON_LAB", REPO.parent / "Python_lab"))
 SQLITE_PACKAGES = ["musl", "busybox", "sqlite", "nano", "ncurses-terminfo-base"]
 # Flask apps (under /home/student) on the bookstore database: {folder: shares madang_web's CSS}
 FLASK_DB_APPS = {"madang_web": False, "search_app": True, "crud_app": True,
-                 "rest_api": False, "login_app": True, "shop_app": True}
+                 "rest_api": False, "login_app": True, "shop_app": True,
+                 "secure_app": True}
 # Never needed in a guest that only runs a terminal
 PRUNE = ["usr/share/man", "usr/share/doc", "usr/share/info", "usr/include",
          "lib/apk", "etc/apk", "var/cache/apk"]

@@ -50,6 +50,19 @@ sqlite3                                               # 파일 없이: 메모리
   </tbody>
 </table>
 
+<h2>교재 고급 주제를 SQLite로</h2>
+<p>재귀 질의와 트리거, 로그와 장애 회복, 공간 인덱스 예제에서 쓰는 문법입니다. PostgreSQL(교재 예제와 학교 실습 서버)과 다른 점을 함께 적었습니다.</p>
+<table>
+  <thead><tr><th>주제</th><th>SQLite</th><th>PostgreSQL</th></tr></thead>
+  <tbody>
+    <tr><td>재귀 질의</td><td><code>WITH RECURSIVE r AS (시작 SELECT UNION 반복 SELECT) SELECT … FROM r</code></td><td>같은 문법</td></tr>
+    <tr><td>트리거</td><td><code>CREATE TRIGGER t AFTER UPDATE OF grade ON takes WHEN 조건 BEGIN … END;</code> 본문에 SQL 문을 바로 씀. 거부는 <code>SELECT RAISE(ABORT, '메시지')</code></td><td>트리거 함수(PL/pgSQL)를 먼저 만들고 <code>CREATE TRIGGER … EXECUTE FUNCTION f()</code>. 거부는 <code>RAISE EXCEPTION</code></td></tr>
+    <tr><td>함수, 프로시저</td><td><code>CREATE FUNCTION</code>, <code>CREATE PROCEDURE</code>가 없습니다. 프로그램이 등록(Python의 <code>conn.create_function</code>)</td><td><code>CREATE FUNCTION … LANGUAGE plpgsql</code>, <code>CREATE PROCEDURE</code></td></tr>
+    <tr><td>회복용 로그</td><td><code>PRAGMA journal_mode;</code> delete(기본, 롤백 저널 = undo), wal(redo). <code>PRAGMA wal_checkpoint;</code></td><td>항상 WAL(<code>pg_wal</code> 폴더). <code>CHECKPOINT;</code></td></tr>
+    <tr><td>공간 인덱스</td><td><code>CREATE VIRTUAL TABLE t USING rtree(id, minx, maxx, miny, maxy);</code> 노드 보기 <code>rtreenode(2, data)</code>, 깊이 <code>rtreedepth(data)</code></td><td>PostGIS의 geometry 열과 GiST 인덱스(<code>CREATE INDEX … USING gist (geom)</code>)</td></tr>
+  </tbody>
+</table>
+
 <h2>이 가상 머신</h2>
 <table>
   <thead><tr><th>항목</th><th>내용</th></tr></thead>

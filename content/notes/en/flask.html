@@ -5,7 +5,7 @@
     <tr><td>Virtual machine</td><td>Copied from Python Lab's image: Linux 6.12 i686, 256 MB, Python 3.14 of Alpine 3.24 (the full standard library with the <code>sqlite3</code> module) and nano. The sqlite3 shell is added</td></tr>
     <tr><td>Flask</td><td>One file, <code>/opt/py/flask.zip</code> on the 9p share (Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker), downloaded on the first <code>import flask</code></td></tr>
     <tr><td>Network</td><td>Only <code>127.0.0.1</code> inside the guest. See the app with the <code>web</code> command and the page's app preview panel</td></tr>
-    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/search_app</code> (search and pages, port 5051), <code>~/crud_app</code> (book admin, 5052), <code>~/rest_api</code> (JSON API, 5053), <code>~/login_app</code> (login and sessions, 5054), <code>~/shop_app</code> (stock and transactions, 5055), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
+    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/search_app</code> (search and pages, port 5051), <code>~/crud_app</code> (book admin, 5052), <code>~/rest_api</code> (JSON API, 5053), <code>~/login_app</code> (login and sessions, 5054), <code>~/shop_app</code> (stock and transactions, 5055), <code>~/secure_app</code> (SQL injection and XSS, 5056), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
     <tr><td>Reset</td><td>Reloading or rebooting returns to the initial state. To keep a file, copy it to <code>/mnt/host</code> and Download it</td></tr>
   </tbody>
 </table>
@@ -52,6 +52,7 @@ with db:                                      # a transaction: commit on success
     db.execute("INSERT INTO Orders (custid, bookid, saleprice, orderdate) VALUES (?, ?, ?, ?)", values)</code></pre>
 <ul>
   <li>Values from outside always go through <code>?</code> placeholders. What placeholders cannot carry, such as column names or <code>ORDER BY</code>, is picked only from a fixed table (a whitelist).</li>
+  <li>Jinja2 escapes <code>{{ value }}</code> in templates by itself (<code>&lt;</code> → <code>&amp;lt;</code>). Adding <code>|safe</code> or <code>Markup()</code> to text users wrote opens the door to XSS (the <code>secure_app</code> example).</li>
   <li>INSERT, UPDATE and DELETE are saved only after <code>commit()</code>. A <code>with db:</code> block does it for you.</li>
   <li>After handling a form, show another address with <code>redirect(…, code=303)</code> (Post/Redirect/Get). Reloading then cannot add the same order twice.</li>
 </ul>

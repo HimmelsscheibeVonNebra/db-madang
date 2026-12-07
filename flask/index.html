@@ -27,7 +27,7 @@
   </div>
   <div class="page">
   <header class="page-head">
-    <p class="eyebrow"><span lang="en">Python 3.14 · Flask · sqlite3 · 9 examples · 94 steps</span><span lang="ko">Python 3.14 · Flask · sqlite3 · 예제 9개 · 단계 94개</span></p>
+    <p class="eyebrow"><span lang="en">Python 3.14 · Flask · sqlite3 · 10 examples · 108 steps</span><span lang="ko">Python 3.14 · Flask · sqlite3 · 예제 10개 · 단계 108개</span></p>
     <h1><span lang="en">Web Programming with Flask</span><span lang="ko">Flask 웹 프로그래밍</span></h1>
     <p class="lead"><span lang="en">The same Flask virtual machine as Python Lab, plus the sqlite3 shell. When an app runs (web start), the app preview panel under the terminal plays the browser's role, links and forms included. Save a file and the app restarts by itself.</span><span lang="ko">Python Lab과 같은 Flask 가상 머신에 sqlite3 셸을 더했습니다. 앱을 web start로 띄우면 터미널 아래의 앱 미리보기 창이 브라우저 역할을 하고, 링크와 폼도 그 안에서 동작합니다. 파일을 고쳐 저장하면 앱이 저절로 다시 시작합니다.</span> <a href="#notes"><span lang="en">Reference ↓</span><span lang="ko">명령 요약 ↓</span></a></p>
   </header>
@@ -75,6 +75,7 @@
           <button type="button" data-pick="rest_api" aria-pressed="false">REST API (JSON)</button>
           <button type="button" data-pick="login_app" aria-pressed="false"><span lang="en">Login and sessions</span><span lang="ko">로그인과 세션</span></button>
           <button type="button" data-pick="shop_app" aria-pressed="false"><span lang="en">Stock and transactions</span><span lang="ko">재고와 트랜잭션</span></button>
+          <button type="button" data-pick="secure_app" aria-pressed="false"><span lang="en">SQL injection and XSS</span><span lang="ko">SQL 주입과 XSS</span></button>
           <button type="button" data-pick="my_app" aria-pressed="false"><span lang="en">Build your own</span><span lang="ko">직접 만들기</span></button>
           <button type="button" data-pick="vscode" aria-pressed="false"><span lang="en">Connect VS Code</span><span lang="ko">VS Code 연결</span></button>
         </div>
@@ -444,6 +445,76 @@
           <li>
             <div class="cmd"><button type="button" data-cmd="web stop" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>web stop</code></div>
             <p><span lang="en">Stops the server. To get the initial stock back, run flask --app app init-db.</span><span lang="ko">서버를 끕니다. 처음 재고로 돌리려면 flask --app app init-db를 실행합니다.</span></p>
+          </li>
+        </ol>
+        <p class="callout"><span lang="en">Flask is downloaded the first time it is used, and loading it inside the emulator takes 5–10 seconds. Wait until the prompt comes back.</span><span lang="ko">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</span></p>
+      </section>
+      <section class="ex-panel" data-ex="secure_app" data-dir="secure_app" hidden>
+        <h2><span lang="en">SQL injection and XSS</span><span lang="ko">SQL 주입과 XSS</span> <span class="muted">~/secure_app</span></h2>
+        <p><span lang="en">Attack the application-security problems of textbook chapter 9 yourself. The same features exist as unsafe code (/bad) and safe code (/good): steal another table with SQL injection, log in without a password, and put HTML and a script into a review (XSS). See how placeholders (?), password hashes and output escaping stop each one.</span><span lang="ko">교재 9장의 응용 보안을 직접 공격해 봅니다. 같은 기능을 위험한 코드(/bad)와 안전한 코드(/good)로 두 벌 만들어, SQL 주입으로 다른 테이블을 훔쳐보고 비밀번호 없이 로그인하며, 서평에 HTML과 스크립트를 넣는 XSS를 해 봅니다. 자리표시자(?), 비밀번호 해시, 출력 이스케이프가 각각을 어떻게 막는지 비교합니다.</span></p>
+        <h3><span lang="en">Steps</span><span lang="ko">실행 순서</span></h3>
+        <ol class="steps">
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web start" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web start">▶</button><code><span class="where shell" aria-hidden="true">$</span>web start</code></div>
+            <p><span lang="en">Starts the server on port 5056. The same features exist twice: unsafe code (/bad) and safe code (/good). The first page in the preview lists the inputs to try.</span><span lang="ko">포트 5056에서 서버를 띄웁니다. 같은 기능을 위험한 코드(/bad)와 안전한 코드(/good)로 두 벌 만들었습니다. 미리보기 창의 첫 화면에 넣어 볼 입력이 정리되어 있습니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web get '/bad/search?q=축구'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get '/bad/search?q=축구'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get '/bad/search?q=축구'</code></div>
+            <p><span lang="en">The unsafe search pastes the input into the SQL text. The executed SQL contains '%축구%'. 3 rows.</span><span lang="ko">위험한 검색은 입력을 SQL 문자열에 그대로 이어 붙입니다. 실행한 SQL 안에 '%축구%'가 들어가 있습니다. 3건.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web get &quot;/bad/search?q='&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get &quot;/bad/search?q='&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get &quot;/bad/search?q='&quot;</code></div>
+            <p><span lang="en">A single quote breaks the SQL statement: a database error. A sign that the input becomes part of the SQL.</span><span lang="ko">따옴표 하나만 넣어도 SQL 문장이 깨져 DB 오류가 납니다. 입력이 SQL의 일부가 된다는 신호입니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web get &quot;/bad/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get &quot;/bad/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get &quot;/bad/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --&quot;</code></div>
+            <p><span lang="en">The quote closes the string and UNION adds another SELECT (-- comments out the rest). Customer names, addresses and phone numbers fill the book table.</span><span lang="ko">따옴표로 문자열을 닫고 UNION으로 다른 SELECT를 붙였습니다(-- 뒤는 주석). 도서 표에 고객 이름, 주소, 전화번호가 나옵니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web get &quot;/good/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get &quot;/good/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get &quot;/good/search?q=없는책' UNION SELECT custid, name, address, phone FROM Customer --&quot;</code></div>
+            <p><span lang="en">The safe search has fixed SQL; the whole input is one value for the ? placeholder. No book has that name: 0 rows.</span><span lang="ko">안전한 검색은 SQL이 고정되어 있고 입력 전체가 ? 자리의 값 하나입니다. 그런 이름의 책이 없으니 0건.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web get &quot;/bad/search?q='; DROP TABLE Book; --&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get &quot;/bad/search?q='; DROP TABLE Book; --&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get &quot;/bad/search?q='; DROP TABLE Book; --&quot;</code></div>
+            <p><span lang="en">An attack that adds a second statement (DROP TABLE). Python's sqlite3 runs one statement per execute, so it fails (ProgrammingError), but some drivers allow several.</span><span lang="ko">두 번째 문장(DROP TABLE)을 붙이는 공격. Python의 sqlite3는 execute 한 번에 한 문장만 실행해서 막혔지만(ProgrammingError), 여러 문장을 허용하는 드라이버도 있습니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web post /bad/login &quot;username=admin' --&amp;password=모름&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web post /bad/login &quot;username=admin' --&amp;password=모름&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /bad/login &quot;username=admin' --&amp;password=모름&quot;</code></div>
+            <p><span lang="en">admin' -- as the username turns the following AND password = ... into a comment. Logged in as admin without the password.</span><span lang="ko">아이디에 admin' --를 넣으면 뒤의 AND password = ... 가 주석이 됩니다. 비밀번호를 몰라도 로그인 성공: admin.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web post /good/login &quot;username=admin' --&amp;password=모름&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web post /good/login &quot;username=admin' --&amp;password=모름&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /good/login &quot;username=admin' --&amp;password=모름&quot;</code></div>
+            <p><span lang="en">The safe login passes the username with ?, looks for a user literally named admin' -- and fails.</span><span lang="ko">안전한 로그인은 아이디를 ? 로 넘기므로 admin' --라는 아이디를 찾다가 실패합니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web post /good/login 'username=jisung&amp;password=madang1'" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web post /good/login 'username=jisung&amp;password=madang1'">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /good/login 'username=jisung&amp;password=madang1'</code></div>
+            <p><span lang="en">The right password matches the stored hash: logged in as jisung.</span><span lang="ko">맞는 비밀번호는 저장된 해시와 비교해 통과합니다: 로그인 성공: jisung.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web get /members" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web get /members">▶</button><code><span class="where shell" aria-hidden="true">$</span>web get /members</code></div>
+            <p><span lang="en">Suppose the database leaks. BadMember shows the passwords; Member shows only pbkdf2:sha256:20000$salt$hash. jisung and yuna share a password, yet their hashes differ because the salts differ.</span><span lang="ko">DB가 새어 나갔다고 해 봅시다. BadMember는 비밀번호가 그대로 보이고, Member는 pbkdf2:sha256:20000$솔트$해시만 보입니다. jisung과 yuna는 비밀번호가 같지만 솔트가 달라 해시가 다릅니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web post /reviews &quot;back=bad&amp;name=손님&amp;body=&lt;h1 style='color:#a12020'&gt;이 서점은 문을 닫았습니다&lt;/h1&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;&quot;" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web post /reviews &quot;back=bad&amp;name=손님&amp;body=&lt;h1 style='color:#a12020'&gt;이 서점은 문을 닫았습니다&lt;/h1&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;&quot;">▶</button><code><span class="where shell" aria-hidden="true">$</span>web post /reviews &quot;back=bad&amp;name=손님&amp;body=&lt;h1 style='color:#a12020'&gt;이 서점은 문을 닫았습니다&lt;/h1&gt;&lt;script&gt;alert(document.cookie)&lt;/script&gt;&quot;</code></div>
+            <p><span lang="en">A review with HTML and a script. It is stored safely with ?, but the unsafe review page outputs it with |safe, so it becomes a big red heading.</span><span lang="ko">서평에 HTML과 스크립트를 넣었습니다. 저장은 ? 로 안전하게 했지만, 위험한 서평 화면은 |safe로 그대로 내보내서 큰 빨간 제목이 됩니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web html /bad/reviews | grep alert
+web html /good/reviews | grep alert" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web html /bad/reviews | grep alert
+web html /good/reviews | grep alert">▶</button><code><span class="where shell" aria-hidden="true">$</span>web html /bad/reviews | grep alert
+web html /good/reviews | grep alert</code></div>
+            <p><span lang="en">Compare the raw HTML. The unsafe page contains &lt;script&gt; as is, so a browser runs it; the safe page has &amp;lt;script&amp;gt;, shown only as text.</span><span lang="ko">HTML 원문을 비교합니다. 위험한 화면에는 &lt;script&gt;가 그대로 있어 브라우저가 실행하고, 안전한 화면은 &amp;lt;script&amp;gt;로 바뀌어 글자로만 보입니다.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="web show /bad/reviews" title="Run in the terminal / 터미널에서 실행" aria-label="Run: web show /bad/reviews">▶</button><code><span class="where shell" aria-hidden="true">$</span>web show /bad/reviews</code></div>
+            <p><span lang="en">See it in the preview. Someone else's text changed the page (the preview blocks scripts, so no alert). Compare with 서평(안전) in the menu.</span><span lang="ko">미리보기 창에서 봅니다. 남이 쓴 글이 내 화면의 모양을 바꿨습니다(미리보기는 스크립트를 막아 두어 alert는 뜨지 않습니다). 메뉴의 서평(안전)과 비교해 보세요.</span></p>
+          </li>
+          <li>
+            <div class="cmd"><button type="button" data-cmd="flask --app app init-db
+web stop" title="Run in the terminal / 터미널에서 실행" aria-label="Run: flask --app app init-db
+web stop">▶</button><code><span class="where shell" aria-hidden="true">$</span>flask --app app init-db
+web stop</code></div>
+            <p><span lang="en">Restores the database and stops the server.</span><span lang="ko">DB를 처음 상태로 되돌리고 서버를 끕니다.</span></p>
           </li>
         </ol>
         <p class="callout"><span lang="en">Flask is downloaded the first time it is used, and loading it inside the emulator takes 5–10 seconds. Wait until the prompt comes back.</span><span lang="ko">Flask는 처음 쓸 때 필요한 파일을 내려받고, 에뮬레이터 안에서 불러오는 데 5~10초가 걸립니다. 프롬프트가 다시 나올 때까지 기다리세요.</span></p>
@@ -2223,6 +2294,306 @@ web get /</code></div>
 <span class="ln">{% endblock %}</span></code></pre>
     </details>
     </div>
+    <div class="ex-sources" data-ex="secure_app" hidden>
+    <details class="source" open data-path="/home/student/secure_app/app.py">
+      <summary>secure_app/app.py <span class="muted src-lines"><span lang="en">179 lines</span><span lang="ko">179줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
+      <pre class="code"><code><span class="ln">&quot;&quot;&quot;SQL 주입과 XSS — 위험한 코드와 안전한 코드를 나란히 두고 직접 공격해 보는 Flask 앱</span>
+<span class="ln"> </span>
+<span class="ln">    web start                 (가상 머신)</span>
+<span class="ln">    python3 app.py            (내 PC) 브라우저에서 http://127.0.0.1:5056</span>
+<span class="ln"> </span>
+<span class="ln">교재 9장 9.8절(응용 보안). 같은 기능을 두 벌 만들었다.</span>
+<span class="ln">  /bad/...   입력을 SQL 문자열이나 HTML에 그대로 이어 붙인다. 따라 하면 안 되는 코드다.</span>
+<span class="ln">  /good/...  값은 ? 자리표시자로 따로 넘기고, 화면에 낼 때는 Jinja2가 이스케이프한다.</span>
+<span class="ln"> </span>
+<span class="ln">시험용 계정: admin / madang-admin,  jisung / madang1,  yuna / madang1</span>
+<span class="ln">BadMember는 비밀번호를 그대로, Member는 솔트를 넣은 해시로 저장한다(/members에서 비교).</span>
+<span class="ln">&quot;&quot;&quot;</span>
+<span class="ln">import sqlite3</span>
+<span class="ln">from pathlib import Path</span>
+<span class="ln"> </span>
+<span class="ln">from flask import Flask, g, redirect, render_template, request, url_for</span>
+<span class="ln">from werkzeug.security import check_password_hash, generate_password_hash</span>
+<span class="ln"> </span>
+<span class="ln">BASE = Path(__file__).resolve().parent</span>
+<span class="ln">DATABASE = BASE / &quot;instance&quot; / &quot;madang.db&quot;</span>
+<span class="ln"> </span>
+<span class="ln">app = Flask(__name__)</span>
+<span class="ln"> </span>
+<span class="ln"># 이 에뮬레이터는 실제 PC보다 수십 배 느려서 해시 반복 횟수를 줄였다.</span>
+<span class="ln"># 실제 서비스에서는 generate_password_hash(password)의 기본값을 쓴다.</span>
+<span class="ln">HASH_METHOD = &quot;pbkdf2:sha256:20000&quot;</span>
+<span class="ln"> </span>
+<span class="ln">EXTRA_SQL = &quot;&quot;&quot;</span>
+<span class="ln">DROP TABLE IF EXISTS BadMember;</span>
+<span class="ln">DROP TABLE IF EXISTS Member;</span>
+<span class="ln">DROP TABLE IF EXISTS Review;</span>
+<span class="ln">CREATE TABLE BadMember (username TEXT PRIMARY KEY, password TEXT NOT NULL);</span>
+<span class="ln">CREATE TABLE Member (username TEXT PRIMARY KEY, password_hash TEXT NOT NULL);</span>
+<span class="ln">CREATE TABLE Review (reviewid INTEGER PRIMARY KEY, name TEXT NOT NULL, body TEXT NOT NULL);</span>
+<span class="ln">INSERT INTO Review (name, body) VALUES ('박지성', '사진이 많아서 아이와 함께 읽기 좋았어요.');</span>
+<span class="ln">&quot;&quot;&quot;</span>
+<span class="ln">DEMO_MEMBERS = [(&quot;admin&quot;, &quot;madang-admin&quot;), (&quot;jisung&quot;, &quot;madang1&quot;), (&quot;yuna&quot;, &quot;madang1&quot;)]</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def init_db():</span>
+<span class="ln">    DATABASE.parent.mkdir(exist_ok=True)</span>
+<span class="ln">    con = sqlite3.connect(DATABASE)</span>
+<span class="ln">    con.executescript((BASE / &quot;madang.sql&quot;).read_text(encoding=&quot;utf-8&quot;) + EXTRA_SQL)</span>
+<span class="ln">    con.executemany(&quot;INSERT INTO BadMember VALUES (?, ?)&quot;, DEMO_MEMBERS)</span>
+<span class="ln">    con.executemany(&quot;INSERT INTO Member VALUES (?, ?)&quot;,</span>
+<span class="ln">                    [(u, generate_password_hash(p, HASH_METHOD)) for u, p in DEMO_MEMBERS])</span>
+<span class="ln">    con.commit()</span>
+<span class="ln">    con.close()</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.cli.command(&quot;init-db&quot;)</span>
+<span class="ln">def init_db_command():</span>
+<span class="ln">    &quot;&quot;&quot;DB를 처음 상태로 만든다.&quot;&quot;&quot;</span>
+<span class="ln">    init_db()</span>
+<span class="ln">    print(&quot;Initialized the database: instance/madang.db&quot;)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def get_db():</span>
+<span class="ln">    if &quot;db&quot; not in g:</span>
+<span class="ln">        if not DATABASE.exists():</span>
+<span class="ln">            init_db()                      # 처음 실행할 때 DB를 만든다</span>
+<span class="ln">        g.db = sqlite3.connect(DATABASE)</span>
+<span class="ln">        g.db.row_factory = sqlite3.Row</span>
+<span class="ln">    return g.db</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.teardown_appcontext</span>
+<span class="ln">def close_db(exc):</span>
+<span class="ln">    db = g.pop(&quot;db&quot;, None)</span>
+<span class="ln">    if db is not None:</span>
+<span class="ln">        db.close()</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">def run(sql, values=()):</span>
+<span class="ln">    &quot;&quot;&quot;SQL을 실행해 (행 목록, 오류 메시지)를 돌려준다. 오류도 화면에 그대로 보여 준다.&quot;&quot;&quot;</span>
+<span class="ln">    try:</span>
+<span class="ln">        return get_db().execute(sql, values).fetchall(), None</span>
+<span class="ln">    except sqlite3.Error as e:</span>
+<span class="ln">        return [], f&quot;{type(e).__name__}: {e}&quot;</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.get(&quot;/&quot;)</span>
+<span class="ln">def index():</span>
+<span class="ln">    return render_template(&quot;index.html&quot;)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># ---------------------------------------------------------------- 1. 검색: SQL 주입</span>
+<span class="ln"> </span>
+<span class="ln">@app.get(&quot;/bad/search&quot;)</span>
+<span class="ln">def bad_search():</span>
+<span class="ln">    q = request.args.get(&quot;q&quot;, &quot;&quot;)</span>
+<span class="ln">    # 위험: 입력을 SQL 문자열에 그대로 이어 붙인다. 따옴표 하나로 SQL의 뜻이 바뀐다.</span>
+<span class="ln">    sql = f&quot;SELECT bookid, bookname, publisher, price FROM Book WHERE bookname LIKE '%{q}%'&quot;</span>
+<span class="ln">    rows, error = run(sql)</span>
+<span class="ln">    return render_template(&quot;search.html&quot;, mode=&quot;bad&quot;, q=q, sql=sql, values=None,</span>
+<span class="ln">                           rows=rows, error=error)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.get(&quot;/good/search&quot;)</span>
+<span class="ln">def good_search():</span>
+<span class="ln">    q = request.args.get(&quot;q&quot;, &quot;&quot;)</span>
+<span class="ln">    # 안전: SQL은 고정하고, 값은 ? 자리로 따로 넘긴다. 무엇을 넣어도 값으로만 쓰인다.</span>
+<span class="ln">    sql = &quot;SELECT bookid, bookname, publisher, price FROM Book WHERE bookname LIKE ?&quot;</span>
+<span class="ln">    values = [f&quot;%{q}%&quot;]</span>
+<span class="ln">    rows, error = run(sql, values)</span>
+<span class="ln">    return render_template(&quot;search.html&quot;, mode=&quot;good&quot;, q=q, sql=sql, values=values,</span>
+<span class="ln">                           rows=rows, error=error)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># ---------------------------------------------------------------- 2. 로그인: SQL 주입과 비밀번호 저장</span>
+<span class="ln"> </span>
+<span class="ln">@app.route(&quot;/bad/login&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])</span>
+<span class="ln">def bad_login():</span>
+<span class="ln">    sql = error = user = None</span>
+<span class="ln">    username = request.form.get(&quot;username&quot;, &quot;&quot;)</span>
+<span class="ln">    if request.method == &quot;POST&quot;:</span>
+<span class="ln">        password = request.form.get(&quot;password&quot;, &quot;&quot;)</span>
+<span class="ln">        # 위험: 이어 붙인 SQL + 비밀번호를 그대로 저장한 테이블</span>
+<span class="ln">        sql = (f&quot;SELECT username FROM BadMember &quot;</span>
+<span class="ln">               f&quot;WHERE username = '{username}' AND password = '{password}'&quot;)</span>
+<span class="ln">        rows, error = run(sql)</span>
+<span class="ln">        user = rows[0][&quot;username&quot;] if rows else None</span>
+<span class="ln">    return render_template(&quot;login.html&quot;, mode=&quot;bad&quot;, sql=sql, values=None, error=error,</span>
+<span class="ln">                           tried=request.method == &quot;POST&quot;, user=user, username=username)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.route(&quot;/good/login&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])</span>
+<span class="ln">def good_login():</span>
+<span class="ln">    sql = values = error = user = None</span>
+<span class="ln">    username = request.form.get(&quot;username&quot;, &quot;&quot;)</span>
+<span class="ln">    if request.method == &quot;POST&quot;:</span>
+<span class="ln">        password = request.form.get(&quot;password&quot;, &quot;&quot;)</span>
+<span class="ln">        # 안전: 아이디는 ? 로 넘기고, 비밀번호는 저장된 해시와 비교한다</span>
+<span class="ln">        sql = &quot;SELECT username, password_hash FROM Member WHERE username = ?&quot;</span>
+<span class="ln">        values = [username]</span>
+<span class="ln">        rows, error = run(sql, values)</span>
+<span class="ln">        if rows and check_password_hash(rows[0][&quot;password_hash&quot;], password):</span>
+<span class="ln">            user = rows[0][&quot;username&quot;]</span>
+<span class="ln">    return render_template(&quot;login.html&quot;, mode=&quot;good&quot;, sql=sql, values=values, error=error,</span>
+<span class="ln">                           tried=request.method == &quot;POST&quot;, user=user, username=username)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.get(&quot;/members&quot;)</span>
+<span class="ln">def members():</span>
+<span class="ln">    &quot;&quot;&quot;DB 파일이 새어 나갔다면 공격자가 보게 될 것&quot;&quot;&quot;</span>
+<span class="ln">    bad = get_db().execute(&quot;SELECT * FROM BadMember&quot;).fetchall()</span>
+<span class="ln">    good = get_db().execute(&quot;SELECT * FROM Member&quot;).fetchall()</span>
+<span class="ln">    return render_template(&quot;members.html&quot;, bad=bad, good=good)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln"># ---------------------------------------------------------------- 3. 서평: XSS</span>
+<span class="ln"> </span>
+<span class="ln">@app.get(&quot;/bad/reviews&quot;)</span>
+<span class="ln">def bad_reviews():</span>
+<span class="ln">    rows = get_db().execute(&quot;SELECT * FROM Review ORDER BY reviewid&quot;).fetchall()</span>
+<span class="ln">    return render_template(&quot;reviews.html&quot;, mode=&quot;bad&quot;, reviews=rows)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.get(&quot;/good/reviews&quot;)</span>
+<span class="ln">def good_reviews():</span>
+<span class="ln">    rows = get_db().execute(&quot;SELECT * FROM Review ORDER BY reviewid&quot;).fetchall()</span>
+<span class="ln">    return render_template(&quot;reviews.html&quot;, mode=&quot;good&quot;, reviews=rows)</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">@app.post(&quot;/reviews&quot;)</span>
+<span class="ln">def add_review():</span>
+<span class="ln">    # 저장은 두 화면이 같다(? 로 안전하게). 차이는 화면에 낼 때다(reviews.html).</span>
+<span class="ln">    name = request.form.get(&quot;name&quot;, &quot;&quot;).strip() or &quot;손님&quot;</span>
+<span class="ln">    body = request.form.get(&quot;body&quot;, &quot;&quot;).strip()</span>
+<span class="ln">    if body:</span>
+<span class="ln">        db = get_db()</span>
+<span class="ln">        db.execute(&quot;INSERT INTO Review (name, body) VALUES (?, ?)&quot;, (name, body))</span>
+<span class="ln">        db.commit()</span>
+<span class="ln">    back = &quot;good_reviews&quot; if request.form.get(&quot;back&quot;) == &quot;good&quot; else &quot;bad_reviews&quot;</span>
+<span class="ln">    return redirect(url_for(back))</span>
+<span class="ln"> </span>
+<span class="ln"> </span>
+<span class="ln">if __name__ == &quot;__main__&quot;:</span>
+<span class="ln">    app.run(host=&quot;127.0.0.1&quot;, port=5056)</span></code></pre>
+    </details>
+    <details class="source" data-path="/home/student/secure_app/templates/search.html">
+      <summary>secure_app/templates/search.html <span class="muted src-lines"><span lang="en">20 lines</span><span lang="ko">20줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
+      <pre class="code"><code><span class="ln">{% extends &quot;base.html&quot; %}</span>
+<span class="ln">{% block title %}도서 검색{% endblock %}</span>
+<span class="ln">{% block content %}</span>
+<span class="ln">    &lt;h1&gt;도서 검색&lt;/h1&gt;</span>
+<span class="ln">    &lt;form class=&quot;search&quot; method=&quot;get&quot;&gt;</span>
+<span class="ln">      &lt;input type=&quot;search&quot; name=&quot;q&quot; value=&quot;{{ q }}&quot; placeholder=&quot;도서명&quot;&gt;</span>
+<span class="ln">      &lt;button type=&quot;submit&quot;&gt;검색&lt;/button&gt;</span>
+<span class="ln">    &lt;/form&gt;</span>
+<span class="ln">    &lt;p class=&quot;summary&quot;&gt;{{ rows | length }}건&lt;/p&gt;</span>
+<span class="ln">    &lt;table&gt;</span>
+<span class="ln">      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;번호&lt;/th&gt;&lt;th&gt;도서명&lt;/th&gt;&lt;th&gt;출판사&lt;/th&gt;&lt;th&gt;가격&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;</span>
+<span class="ln">      &lt;tbody&gt;</span>
+<span class="ln">{% for r in rows %}</span>
+<span class="ln">        &lt;tr&gt;{% for v in r %}&lt;td&gt;{{ v }}&lt;/td&gt;{% endfor %}&lt;/tr&gt;</span>
+<span class="ln">{% else %}</span>
+<span class="ln">        &lt;tr&gt;&lt;td colspan=&quot;4&quot;&gt;찾은 도서가 없습니다.&lt;/td&gt;&lt;/tr&gt;</span>
+<span class="ln">{% endfor %}</span>
+<span class="ln">      &lt;/tbody&gt;</span>
+<span class="ln">    &lt;/table&gt;</span>
+<span class="ln">{% endblock %}</span></code></pre>
+    </details>
+    <details class="source" data-path="/home/student/secure_app/templates/login.html">
+      <summary>secure_app/templates/login.html <span class="muted src-lines"><span lang="en">18 lines</span><span lang="ko">18줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
+      <pre class="code"><code><span class="ln">{% extends &quot;base.html&quot; %}</span>
+<span class="ln">{% block title %}로그인{% endblock %}</span>
+<span class="ln">{% block content %}</span>
+<span class="ln">    &lt;h1&gt;로그인&lt;/h1&gt;</span>
+<span class="ln">{% if tried %}</span>
+<span class="ln">{% if user %}</span>
+<span class="ln">    &lt;p class=&quot;flash&quot;&gt;로그인 성공: {{ user }}&lt;/p&gt;</span>
+<span class="ln">{% else %}</span>
+<span class="ln">    &lt;p class=&quot;flash error&quot;&gt;로그인 실패: 아이디나 비밀번호가 틀렸습니다.&lt;/p&gt;</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">    &lt;form class=&quot;order&quot; method=&quot;post&quot;&gt;</span>
+<span class="ln">      &lt;label&gt;아이디 &lt;input name=&quot;username&quot; value=&quot;{{ username }}&quot; autocomplete=&quot;username&quot;&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;label&gt;비밀번호 &lt;input type=&quot;password&quot; name=&quot;password&quot; autocomplete=&quot;current-password&quot;&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;button type=&quot;submit&quot;&gt;로그인&lt;/button&gt;</span>
+<span class="ln">    &lt;/form&gt;</span>
+<span class="ln">    &lt;p class=&quot;muted&quot;&gt;시험용 계정: admin / madang-admin, jisung / madang1&lt;/p&gt;</span>
+<span class="ln">{% endblock %}</span></code></pre>
+    </details>
+    <details class="source" data-path="/home/student/secure_app/templates/reviews.html">
+      <summary>secure_app/templates/reviews.html <span class="muted src-lines"><span lang="en">25 lines</span><span lang="ko">25줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
+      <pre class="code"><code><span class="ln">{% extends &quot;base.html&quot; %}</span>
+<span class="ln">{% block title %}서평{% endblock %}</span>
+<span class="ln">{% block content %}</span>
+<span class="ln">    &lt;h1&gt;서평&lt;/h1&gt;</span>
+<span class="ln">{% for r in reviews %}</span>
+<span class="ln">    &lt;article&gt;</span>
+<span class="ln">      &lt;h2&gt;{{ r.name }}&lt;/h2&gt;</span>
+<span class="ln">{# 위험: |safe 는 이스케이프하지 않고 HTML로 그대로 낸다.</span>
+<span class="ln">   안전: Jinja2가 &lt; &gt; &amp; &quot; ' 를 &amp;lt; &amp;gt; &amp;amp; &amp;#34; &amp;#39; 로 바꿔서 글자로만 보인다. #}</span>
+<span class="ln">{% if mode == &quot;bad&quot; %}</span>
+<span class="ln">      &lt;div&gt;{{ r.body | safe }}&lt;/div&gt;</span>
+<span class="ln">{% else %}</span>
+<span class="ln">      &lt;div&gt;{{ r.body }}&lt;/div&gt;</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">    &lt;/article&gt;</span>
+<span class="ln">{% endfor %}</span>
+<span class="ln">    &lt;h2&gt;서평 쓰기&lt;/h2&gt;</span>
+<span class="ln">    &lt;form class=&quot;order&quot; method=&quot;post&quot; action=&quot;{{ url_for('add_review') }}&quot;&gt;</span>
+<span class="ln">      &lt;input type=&quot;hidden&quot; name=&quot;back&quot; value=&quot;{{ mode }}&quot;&gt;</span>
+<span class="ln">      &lt;label&gt;이름 &lt;input name=&quot;name&quot; placeholder=&quot;손님&quot;&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;label&gt;서평 &lt;textarea name=&quot;body&quot; rows=&quot;3&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;</span>
+<span class="ln">      &lt;button type=&quot;submit&quot;&gt;올리기&lt;/button&gt;</span>
+<span class="ln">    &lt;/form&gt;</span>
+<span class="ln">    &lt;p class=&quot;muted&quot;&gt;미리보기 창은 스크립트를 막아 두어서 &amp;lt;script&amp;gt;가 실행되지 않습니다. 내 PC에서 python3 app.py로 띄운 진짜 브라우저에서는 위험한 화면에서 실행됩니다.&lt;/p&gt;</span>
+<span class="ln">{% endblock %}</span></code></pre>
+    </details>
+    <details class="source" data-path="/home/student/secure_app/templates/base.html">
+      <summary>secure_app/templates/base.html <span class="muted src-lines"><span lang="en">41 lines</span><span lang="ko">41줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
+      <pre class="code"><code><span class="ln">&lt;!doctype html&gt;</span>
+<span class="ln">&lt;html lang=&quot;ko&quot;&gt;</span>
+<span class="ln">&lt;head&gt;</span>
+<span class="ln">  &lt;meta charset=&quot;utf-8&quot;&gt;</span>
+<span class="ln">  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</span>
+<span class="ln">  &lt;title&gt;{% block title %}응용 보안{% endblock %} · 마당서점&lt;/title&gt;</span>
+<span class="ln">  &lt;link rel=&quot;stylesheet&quot; href=&quot;{{ url_for('static', filename='style.css') }}&quot;&gt;</span>
+<span class="ln">&lt;/head&gt;</span>
+<span class="ln">&lt;body&gt;</span>
+<span class="ln">  &lt;header class=&quot;top&quot;&gt;</span>
+<span class="ln">    &lt;a class=&quot;brand&quot; href=&quot;{{ url_for('index') }}&quot;&gt;마당서점 · 응용 보안&lt;/a&gt;</span>
+<span class="ln">    &lt;nav&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('bad_search') }}&quot;&gt;검색(위험)&lt;/a&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('good_search') }}&quot;&gt;검색(안전)&lt;/a&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('bad_login') }}&quot;&gt;로그인(위험)&lt;/a&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('good_login') }}&quot;&gt;로그인(안전)&lt;/a&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('members') }}&quot;&gt;저장된 비밀번호&lt;/a&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('bad_reviews') }}&quot;&gt;서평(위험)&lt;/a&gt;</span>
+<span class="ln">      &lt;a href=&quot;{{ url_for('good_reviews') }}&quot;&gt;서평(안전)&lt;/a&gt;</span>
+<span class="ln">    &lt;/nav&gt;</span>
+<span class="ln">  &lt;/header&gt;</span>
+<span class="ln">  &lt;main&gt;</span>
+<span class="ln">{% if mode == &quot;bad&quot; %}</span>
+<span class="ln">    &lt;p class=&quot;flash error&quot;&gt;위험한 코드: 입력을 SQL이나 HTML에 그대로 이어 붙입니다.&lt;/p&gt;</span>
+<span class="ln">{% elif mode == &quot;good&quot; %}</span>
+<span class="ln">    &lt;p class=&quot;flash&quot;&gt;안전한 코드: 값은 ? 자리로 따로 넘기고, 출력은 이스케이프합니다.&lt;/p&gt;</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">{% block content %}{% endblock %}</span>
+<span class="ln">{% if sql %}</span>
+<span class="ln">    &lt;h2&gt;실행한 SQL&lt;/h2&gt;</span>
+<span class="ln">    &lt;p class=&quot;sql&quot;&gt;{{ sql }}&lt;/p&gt;</span>
+<span class="ln">{% if values is not none %}</span>
+<span class="ln">    &lt;p class=&quot;muted&quot;&gt;값: {{ values }}&lt;/p&gt;</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">{% if error %}</span>
+<span class="ln">    &lt;p class=&quot;flash error&quot;&gt;DB 오류 {{ error }}&lt;/p&gt;</span>
+<span class="ln">{% endif %}</span>
+<span class="ln">  &lt;/main&gt;</span>
+<span class="ln">&lt;/body&gt;</span>
+<span class="ln">&lt;/html&gt;</span></code></pre>
+    </details>
+    </div>
     <div class="ex-sources" data-ex="my_app" hidden>
     <details class="source" open data-path="/home/student/my_app/README.md">
       <summary>my_app/README.md <span class="muted src-lines"><span lang="en">8 lines</span><span lang="ko">8줄</span></span><span class="src-edited" hidden><span lang="en">edited in the terminal</span><span lang="ko">터미널에서 수정됨</span></span></summary>
@@ -2465,7 +2836,7 @@ web get /</code></div>
     <tr><td>Virtual machine</td><td>Copied from Python Lab's image: Linux 6.12 i686, 256 MB, Python 3.14 of Alpine 3.24 (the full standard library with the <code>sqlite3</code> module) and nano. The sqlite3 shell is added</td></tr>
     <tr><td>Flask</td><td>One file, <code>/opt/py/flask.zip</code> on the 9p share (Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker), downloaded on the first <code>import flask</code></td></tr>
     <tr><td>Network</td><td>Only <code>127.0.0.1</code> inside the guest. See the app with the <code>web</code> command and the page's app preview panel</td></tr>
-    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/search_app</code> (search and pages, port 5051), <code>~/crud_app</code> (book admin, 5052), <code>~/rest_api</code> (JSON API, 5053), <code>~/login_app</code> (login and sessions, 5054), <code>~/shop_app</code> (stock and transactions, 5055), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
+    <tr><td>Examples</td><td><code>~/flask_hello</code> (Python Lab's smallest app), <code>~/madang_web</code> (the bookstore app), <code>~/search_app</code> (search and pages, port 5051), <code>~/crud_app</code> (book admin, 5052), <code>~/rest_api</code> (JSON API, 5053), <code>~/login_app</code> (login and sessions, 5054), <code>~/shop_app</code> (stock and transactions, 5055), <code>~/secure_app</code> (SQL injection and XSS, 5056), <code>~/my_app</code> (build your own), <code>~/vscode</code> (connected local folder)</td></tr>
     <tr><td>Reset</td><td>Reloading or rebooting returns to the initial state. To keep a file, copy it to <code>/mnt/host</code> and Download it</td></tr>
   </tbody>
 </table>
@@ -2512,6 +2883,7 @@ with db:                                      # a transaction: commit on success
     db.execute("INSERT INTO Orders (custid, bookid, saleprice, orderdate) VALUES (?, ?, ?, ?)", values)</code></pre>
 <ul>
   <li>Values from outside always go through <code>?</code> placeholders. What placeholders cannot carry, such as column names or <code>ORDER BY</code>, is picked only from a fixed table (a whitelist).</li>
+  <li>Jinja2 escapes <code>{{ value }}</code> in templates by itself (<code>&lt;</code> → <code>&amp;lt;</code>). Adding <code>|safe</code> or <code>Markup()</code> to text users wrote opens the door to XSS (the <code>secure_app</code> example).</li>
   <li>INSERT, UPDATE and DELETE are saved only after <code>commit()</code>. A <code>with db:</code> block does it for you.</li>
   <li>After handling a form, show another address with <code>redirect(…, code=303)</code> (Post/Redirect/Get). Reloading then cannot add the same order twice.</li>
 </ul>
@@ -2544,7 +2916,7 @@ python3 app.py                                         # open http://127.0.0.1:5
     <tr><td>가상 머신</td><td>Python Lab의 이미지를 복사: Linux 6.12 i686, 256 MB, Alpine 3.24의 Python 3.14(표준 라이브러리 전체, <code>sqlite3</code> 모듈 포함)와 nano. 여기에 sqlite3 셸을 더했습니다</td></tr>
     <tr><td>Flask</td><td>9p 공유 폴더의 <code>/opt/py/flask.zip</code> 하나(Flask, Werkzeug, Jinja2, MarkupSafe, click, itsdangerous, blinker). 처음 <code>import flask</code>할 때 내려받습니다</td></tr>
     <tr><td>네트워크</td><td>게스트 안의 <code>127.0.0.1</code>만 있습니다. 앱 화면은 <code>web</code> 명령과 페이지의 앱 미리보기 창으로 봅니다</td></tr>
-    <tr><td>예제</td><td><code>~/flask_hello</code>(Python Lab의 가장 작은 앱), <code>~/madang_web</code>(마당서점 앱), <code>~/search_app</code>(검색과 페이지 나누기, 포트 5051), <code>~/crud_app</code>(도서 관리, 5052), <code>~/rest_api</code>(JSON API, 5053), <code>~/login_app</code>(로그인과 세션, 5054), <code>~/shop_app</code>(재고와 트랜잭션, 5055), <code>~/my_app</code>(직접 만들기), <code>~/vscode</code>(로컬 폴더 연결)</td></tr>
+    <tr><td>예제</td><td><code>~/flask_hello</code>(Python Lab의 가장 작은 앱), <code>~/madang_web</code>(마당서점 앱), <code>~/search_app</code>(검색과 페이지 나누기, 포트 5051), <code>~/crud_app</code>(도서 관리, 5052), <code>~/rest_api</code>(JSON API, 5053), <code>~/login_app</code>(로그인과 세션, 5054), <code>~/shop_app</code>(재고와 트랜잭션, 5055), <code>~/secure_app</code>(SQL 주입과 XSS, 5056), <code>~/my_app</code>(직접 만들기), <code>~/vscode</code>(로컬 폴더 연결)</td></tr>
     <tr><td>초기화</td><td>새로 고치거나 재부팅하면 처음 상태로 돌아갑니다. 남길 파일은 <code>/mnt/host</code>에 복사해 받기로 내려받습니다</td></tr>
   </tbody>
 </table>
@@ -2591,6 +2963,7 @@ with db:                                      # 트랜잭션: 성공하면 commi
     db.execute("INSERT INTO Orders (custid, bookid, saleprice, orderdate) VALUES (?, ?, ?, ?)", values)</code></pre>
 <ul>
   <li>바깥에서 온 값은 언제나 <code>?</code> 자리표시자로 넘깁니다. 열 이름이나 <code>ORDER BY</code>처럼 자리표시자로 넘길 수 없는 부분은 정해 둔 표(화이트리스트)에서만 고릅니다.</li>
+  <li>템플릿의 <code>{{ 값 }}</code>은 Jinja2가 자동으로 이스케이프합니다(<code>&lt;</code> → <code>&amp;lt;</code>). 사용자가 쓴 글에 <code>|safe</code>나 <code>Markup()</code>을 붙이면 XSS가 됩니다(<code>secure_app</code> 예제).</li>
   <li>INSERT, UPDATE, DELETE 뒤에는 <code>commit()</code>이 있어야 저장됩니다. <code>with db:</code> 블록이 대신 해 줍니다.</li>
   <li>폼을 처리한 뒤에는 <code>redirect(…, code=303)</code>로 다른 주소를 보여 줍니다(Post/Redirect/Get). 새로 고쳐도 같은 주문이 두 번 들어가지 않습니다.</li>
 </ul>

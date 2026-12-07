@@ -50,6 +50,19 @@ sqlite3                                               # no file: an in-memory da
   </tbody>
 </table>
 
+<h2>Advanced topics of the textbook in SQLite</h2>
+<p>The syntax used by the examples on recursive queries and triggers, logs and crash recovery, and the spatial index, with what PostgreSQL (the textbook's examples and the course server) does instead.</p>
+<table>
+  <thead><tr><th>Topic</th><th>SQLite</th><th>PostgreSQL</th></tr></thead>
+  <tbody>
+    <tr><td>Recursive query</td><td><code>WITH RECURSIVE r AS (base SELECT UNION recursive SELECT) SELECT … FROM r</code></td><td>The same syntax</td></tr>
+    <tr><td>Trigger</td><td><code>CREATE TRIGGER t AFTER UPDATE OF grade ON takes WHEN condition BEGIN … END;</code> with SQL statements in the body. Refuse with <code>SELECT RAISE(ABORT, 'message')</code></td><td>A trigger function (PL/pgSQL) first, then <code>CREATE TRIGGER … EXECUTE FUNCTION f()</code>. Refuse with <code>RAISE EXCEPTION</code></td></tr>
+    <tr><td>Functions, procedures</td><td>No <code>CREATE FUNCTION</code> or <code>CREATE PROCEDURE</code>. The program registers them (Python's <code>conn.create_function</code>)</td><td><code>CREATE FUNCTION … LANGUAGE plpgsql</code>, <code>CREATE PROCEDURE</code></td></tr>
+    <tr><td>Recovery log</td><td><code>PRAGMA journal_mode;</code> delete (default, rollback journal = undo) or wal (redo). <code>PRAGMA wal_checkpoint;</code></td><td>Always WAL (the <code>pg_wal</code> folder). <code>CHECKPOINT;</code></td></tr>
+    <tr><td>Spatial index</td><td><code>CREATE VIRTUAL TABLE t USING rtree(id, minx, maxx, miny, maxy);</code> Nodes with <code>rtreenode(2, data)</code>, depth with <code>rtreedepth(data)</code></td><td>PostGIS geometry columns with a GiST index (<code>CREATE INDEX … USING gist (geom)</code>)</td></tr>
+  </tbody>
+</table>
+
 <h2>This virtual machine</h2>
 <table>
   <thead><tr><th>Item</th><th>Details</th></tr></thead>

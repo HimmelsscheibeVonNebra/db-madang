@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}서평{% endblock %}
+{% block content %}
+    <h1>서평</h1>
+{% for r in reviews %}
+    <article>
+      <h2>{{ r.name }}</h2>
+{# 위험: |safe 는 이스케이프하지 않고 HTML로 그대로 낸다.
+   안전: Jinja2가 < > & " ' 를 &lt; &gt; &amp; &#34; &#39; 로 바꿔서 글자로만 보인다. #}
+{% if mode == "bad" %}
+      <div>{{ r.body | safe }}</div>
+{% else %}
+      <div>{{ r.body }}</div>
+{% endif %}
+    </article>
+{% endfor %}
+    <h2>서평 쓰기</h2>
+    <form class="order" method="post" action="{{ url_for('add_review') }}">
+      <input type="hidden" name="back" value="{{ mode }}">
+      <label>이름 <input name="name" placeholder="손님"></label>
+      <label>서평 <textarea name="body" rows="3"></textarea></label>
+      <button type="submit">올리기</button>
+    </form>
+    <p class="muted">미리보기 창은 스크립트를 막아 두어서 &lt;script&gt;가 실행되지 않습니다. 내 PC에서 python3 app.py로 띄운 진짜 브라우저에서는 위험한 화면에서 실행됩니다.</p>
+{% endblock %}

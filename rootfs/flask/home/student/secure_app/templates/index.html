@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>입력은 믿지 않는다</h1>
+    <p class="summary">같은 기능을 위험한 코드(/bad)와 안전한 코드(/good)로 두 벌 만들었습니다. 아래 입력을 위험한 쪽과 안전한 쪽에 똑같이 넣어 보세요.</p>
+    <table>
+      <thead><tr><th>공격</th><th>넣어 볼 입력</th><th>화면</th></tr></thead>
+      <tbody>
+        <tr><td>SQL 주입: 다른 테이블 훔쳐보기</td>
+            <td><code>없는책' UNION SELECT custid, name, address, phone FROM Customer --</code></td>
+            <td><a href="{{ url_for('bad_search') }}">검색(위험)</a>, <a href="{{ url_for('good_search') }}">검색(안전)</a></td></tr>
+        <tr><td>SQL 주입: 비밀번호 없이 로그인</td>
+            <td>아이디 <code>admin' --</code>, 비밀번호는 아무것이나</td>
+            <td><a href="{{ url_for('bad_login') }}">로그인(위험)</a>, <a href="{{ url_for('good_login') }}">로그인(안전)</a></td></tr>
+        <tr><td>XSS: 남의 화면에 HTML, 스크립트 넣기</td>
+            <td><code>&lt;h1 style="color:#a12020"&gt;이 서점은 문을 닫았습니다&lt;/h1&gt;</code></td>
+            <td><a href="{{ url_for('bad_reviews') }}">서평(위험)</a>, <a href="{{ url_for('good_reviews') }}">서평(안전)</a></td></tr>
+      </tbody>
+    </table>
+    <h2>막는 법</h2>
+    <ul>
+      <li>SQL 주입: SQL 문장은 고정하고 값은 <code>?</code> 자리로 따로 넘긴다. ORDER BY처럼 값이 아닌 부분은 정해 둔 목록에서만 고른다.</li>
+      <li>비밀번호: 그대로 저장하지 않고 솔트를 넣은 해시로 저장한다(<a href="{{ url_for('members') }}">저장된 비밀번호</a>).</li>
+      <li>XSS: 사용자가 쓴 글을 화면에 낼 때 <code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, 따옴표를 바꾼다. Jinja2는 기본으로 해 주고, <code>|safe</code>를 붙이면 하지 않는다.</li>
+    </ul>
+{% endblock %}

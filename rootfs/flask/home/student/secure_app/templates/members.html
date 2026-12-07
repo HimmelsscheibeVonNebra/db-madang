@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}저장된 비밀번호{% endblock %}
+{% block content %}
+    <h1>DB가 새어 나가면</h1>
+    <p class="summary">공격자가 DB 파일을 손에 넣었다고 해 봅시다. 두 테이블에서 무엇이 보일까요?</p>
+    <h2>BadMember: 비밀번호를 그대로 저장</h2>
+    <table>
+      <thead><tr><th>username</th><th>password</th></tr></thead>
+      <tbody>
+{% for m in bad %}
+        <tr><td>{{ m.username }}</td><td>{{ m.password }}</td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <h2>Member: 솔트를 넣은 해시로 저장</h2>
+    <table>
+      <thead><tr><th>username</th><th>password_hash (방식$솔트$해시)</th></tr></thead>
+      <tbody>
+{% for m in good %}
+        <tr><td>{{ m.username }}</td><td><code>{{ m.password_hash }}</code></td></tr>
+{% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">jisung과 yuna는 비밀번호가 같지만 솔트가 달라서 해시도 다릅니다. 해시에서 비밀번호를 거꾸로 계산할 수는 없고, 로그인할 때는 입력을 같은 솔트로 해시해 비교합니다.</p>
+{% endblock %}
