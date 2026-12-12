@@ -3,6 +3,10 @@ export LANG=C.UTF-8
 # Korea Standard Time without tzdata (POSIX TZ string)
 export TZ=KST-9
 export EDITOR=nano
+# PostgreSQL (the GIS examples): where the server keeps its data (pg start
+# makes it), and the database psql opens when it is not told one
+export PGDATA=$HOME/pgdata
+export PGDATABASE=madang
 # The serial terminal on the web page is 100x30 (js/lab.js).
 case "$(tty)" in /dev/ttyS*) stty rows 30 cols 100 ;; esac
 

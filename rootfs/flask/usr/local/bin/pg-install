@@ -1,0 +1,15 @@
+#!/bin/sh
+# Copies PostgreSQL + PostGIS from the 9p share into / the first time
+# "pg start" asks for it.  The Flask image keeps them on the share
+# (/mnt/9p/pg/pg.tar) so that only the GIS examples download them, and / is
+# not writable for student: this runs as root, started by inittab.
+#
+#   /tmp/.pg-install        the request   (pg writes)
+#   /tmp/.pg-install.log    tar's messages
+#   /tmp/.pg-install.done   tar's exit status, when finished
+while :; do
+    [ -f /tmp/.pg-install ] || { sleep 1; continue; }
+    rm -f /tmp/.pg-install /tmp/.pg-install.done
+    tar -xf /mnt/9p/pg/pg.tar -C / >/tmp/.pg-install.log 2>&1
+    echo $? >/tmp/.pg-install.done
+done

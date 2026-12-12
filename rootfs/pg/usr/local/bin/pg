@@ -1,0 +1,102 @@
+#!/bin/sh
+# pg: PostgreSQL (with PostGIS) for the labs.
+#
+#   pg start        start the server and wait until it accepts connections
+#   pg stop         stop it (open transactions are cancelled; a clean shutdown)
+#   pg status       running or not
+#   pg reset        stop it, throw the data directory away and start over from
+#                   the lab's ready-made copy
+#   pg log          the server's log (errors of the last sessions)
+#   pg psql [DB]    psql on the server (the default database is madang)
+#   pg              this help
+#
+# The server keeps its data in $PGDATA (~/pgdata).  The first start makes it
+# from the lab's ready-made copy -- the madang bookstore database with the GIS
+# tables and PostGIS -- because initdb takes 90 seconds inside the emulator.
+# "pg reset" makes it again from that copy.
+#
+# With the server running, PostgreSQL's own commands work as they are:
+#   psql -d madang        pg_ctl status        pg_dump madang > madang.sql
+PGDATA=${PGDATA:-$HOME/pgdata}
+LOG=$PGDATA.log
+TEMPLATE=/usr/local/share/pgdata.tar.gz
+PGBIN=/usr/libexec/postgresql18
+
+install_pg() {
+    # The Flask image keeps PostgreSQL's files on the 9p share (/mnt/9p/pg) so
+    # that only the GIS examples download them.  / is not writable for
+    # student: pg-install (root, started by inittab) copies them when asked.
+    if [ ! -f /mnt/9p/pg/pg.tar ]; then
+        echo "PostgreSQL is not available on this machine." >&2
+        return 1
+    fi
+    echo "Installing PostgreSQL into the machine (once; about 20 seconds) ..."
+    rm -f /tmp/.pg-install.done
+    touch /tmp/.pg-install
+    n=0
+    while [ ! -f /tmp/.pg-install.done ]; do
+        sleep 1
+        n=$((n + 1))
+        if [ $n -ge 300 ]; then
+            echo "The installation did not finish (see /tmp/.pg-install.log)." >&2
+            return 1
+        fi
+    done
+    read -r code < /tmp/.pg-install.done
+    rm -f /tmp/.pg-install.done
+    if [ "$code" != 0 ]; then
+        echo "The installation failed (exit $code):" >&2
+        cat /tmp/.pg-install.log >&2
+        return 1
+    fi
+}
+
+running() {
+    pg_ctl status >/dev/null 2>&1
+}
+
+start_pg() {
+    if running; then
+        return 0
+    fi
+    [ -x "$PGBIN/postgres" ] || install_pg || return 1
+    if [ ! -s "$PGDATA/PG_VERSION" ]; then
+        [ -f "$TEMPLATE" ] || TEMPLATE=/mnt/9p/pg/pgdata.tar.gz
+        echo "Making ~/pgdata from the lab's ready-made copy ..."
+        tar -xzf "$TEMPLATE" -C "$HOME" || return 1
+    fi
+    pg_ctl -w -t 90 -l "$LOG" start || {
+        echo "The server did not start:" >&2
+        tail -n 20 "$LOG" >&2 2>/dev/null
+        return 1
+    }
+}
+
+stop_pg() {
+    if running; then
+        pg_ctl -w -t 60 stop -m fast
+    else
+        echo "PostgreSQL is not running."
+    fi
+}
+
+case "$1" in
+    start) start_pg ;;
+    stop) stop_pg ;;
+    status)
+        if running; then
+            echo "PostgreSQL is running (data: $PGDATA, log: $LOG)"
+        else
+            echo "PostgreSQL is not running. Start it: pg start"
+        fi ;;
+    reset)
+        stop_pg
+        if [ -n "$PGDATA" ] && [ -d "$PGDATA" ]; then
+            rm -rf "$PGDATA" "$LOG"
+        fi
+        start_pg ;;
+    log)
+        [ -f "$LOG" ] && tail -n 40 "$LOG" || echo "No server log yet." ;;
+    psql) shift; exec psql -d "${1:-madang}" ;;
+    *) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//' ;;
+esac

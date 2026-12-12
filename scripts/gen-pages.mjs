@@ -2,9 +2,10 @@
 // Every page carries both languages; js/lang.js shows one (English by
 // default, the reader's choice is remembered) -- as in Python Lab.
 //
-//   index.html            hub: the two labs, how they work, VS Code question
-//   sqlite/index.html     SQLite CLI lab   (content/sqlite.json, images/sqlite)
-//   flask/index.html      Flask lab        (content/flask.json,  images/flask)
+//   index.html            hub: the three labs, how they work, VS Code question
+//   sqlite/index.html     SQLite CLI lab   (content/sqlite.json,     images/sqlite)
+//   postgresql/index.html PostgreSQL lab  (content/postgresql.json, images/postgresql)
+//   flask/index.html      Flask lab       (content/flask.json,      images/flask)
 //
 //   node scripts/gen-pages.mjs
 //
@@ -12,7 +13,9 @@
 //   {
 //     "id": "sqlite", "image": "sqlite", "memory": 128,   page dir, images/<image>, MB
 //     "nav": "...", "title": "...", "eyebrow": "...", "lead": "...",
-//     "db": "madang.db",              database an SQL step opens (sqlite3 <db>)
+//     "db": "madang.db",              database an SQL step opens (sqlite3 <db>, psql -d <db>)
+//     "host": "pgsql-lab",            (optional) the guest's host name (default: <image>-lab)
+//     "madang": "data/madang_pg.sql", (optional) the file shown for the source madang.sql
 //     "notes": "content/notes/sqlite.html",   reference under the page
 //     "examples": [{
 //       "name": "start",              #ex=<name>
@@ -25,6 +28,7 @@
 //       "steps": [
 //         { "cmd": "ls -l", "note": "..." },          typed at the shell prompt
 //         { "sql": ".tables", "note": "..." },        typed at the sqlite> prompt
+//         { "psql": "\\dt", "note": "..." },           typed at the <db>=# prompt (psql)
 //         { "cmd": "nano x", "manual": true }         the test does not run it
 //       ],
 //       "expect": "text" | ["text", ...],  must appear in the output (tests)
@@ -43,7 +47,8 @@
 // A missing English text falls back to the Korean one (listed at the end).
 //
 // Files shown under 소스 are read from rootfs/<image>/home/student/<path>;
-// madang.sql comes from data/madang.sql (scripts/build-images.py copies it).
+// madang.sql comes from data/madang.sql (or the lab's "madang" file), which
+// scripts/build-images.py copies.
 // All text is plain text (escaped here), except the notes, which are HTML
 // fragments checked against a short list of tags.
 
@@ -105,13 +110,13 @@ function loadLab(id) {
   return lab;
 }
 
-const labs = ["sqlite", "flask"].map(loadLab);
+const labs = ["sqlite", "postgresql", "flask"].map(loadLab);
 
 // The file as the guest has it under /home/student
 function homeFile(lab, rel) {
   const p = `rootfs/${lab.image}/home/student/${rel}`;
   if (exists(p)) return p;
-  if (path.posix.basename(rel) === "madang.sql") return "data/madang.sql";
+  if (path.posix.basename(rel) === "madang.sql") return lab.madang || "data/madang.sql";
   throw new Error(`${lab.id}: no ${p}`);
 }
 
@@ -164,7 +169,7 @@ ${lab ? `  <script src="${root}js/lab.js"></script>\n` : ""}</body>
 }
 
 function machine(lab, hint) {
-  const host = `student@${lab.image}-lab`;
+  const host = `student@${lab.host || lab.image}-lab`;
   return `    <section class="machine">
       <div class="toolbar">
         <button id="reset" type="button">${bothText("Reboot", "재부팅")}</button>
@@ -213,16 +218,17 @@ const COMMON_HINT = {
     "새로 고치거나 재부팅하면 처음 상태로 돌아갑니다.",
 };
 
-// steps: [{ cmd | sql, note: { en, ko } | undefined, manual }]
-function stepsHtml(steps) {
+// steps: [{ cmd | sql | psql, note: { en, ko } | undefined, manual }]
+// db: the database psql steps open, for the prompt shown (madang=#)
+function stepsHtml(steps, db) {
   return `<ol class="steps">
 ${steps
   .map((s) => {
-    const where = s.sql !== undefined ? "sql" : "shell";
-    const text = s.sql ?? s.cmd;
-    const prompt = where === "sql" ? "sqlite&gt;" : "$";
+    const where = s.sql !== undefined ? "sql" : s.psql !== undefined ? "psql" : "shell";
+    const text = s.sql ?? s.psql ?? s.cmd;
+    const prompt = where === "sql" ? "sqlite&gt;" : where === "psql" ? `${esc(db)}=#` : "$";
     return `          <li${s.manual ? ' class="manual"' : ""}>
-            <div class="cmd"><button type="button" data-cmd="${esc(text)}"${where === "sql" ? ' data-where="sql"' : ""} title="Run in the terminal / 터미널에서 실행" aria-label="Run: ${esc(text)}">▶</button><code><span class="where ${where}" aria-hidden="true">${prompt}</span>${esc(text)}</code></div>
+            <div class="cmd"><button type="button" data-cmd="${esc(text)}"${where === "shell" ? "" : ` data-where="${where}"`} title="Run in the terminal / 터미널에서 실행" aria-label="Run: ${esc(text)}">▶</button><code><span class="where ${where}" aria-hidden="true">${prompt}</span>${esc(text)}</code></div>
 ${s.note ? `            <p>${bothText(s.note.en, s.note.ko)}</p>\n` : ""}          </li>`;
   })
   .join("\n")}
@@ -284,24 +290,48 @@ function loadNotes(rel) {
 
 // ---------------------------------------------------------------- lab pages
 
-const ZIPS = { sqlite: "madang_sqlite.zip", flask: "madang_web.zip" };
+const ZIPS = { sqlite: "madang_sqlite.zip", postgresql: "madang_postgresql.zip", flask: "madang_web.zip" };
+
+// What a SQL step of the lab opens at the shell prompt, and the callout that explains it
+const CLIENTS = {
+  sqlite: (db) => ({
+    open: `sqlite3 ${db}`,
+    quit: ".quit",
+    prompt: '<span class="where sql">sqlite&gt;</span>',
+    en: "steps run inside the sqlite3 shell.",
+    ko: "단계는 sqlite3 셸 안에서 실행됩니다.",
+  }),
+  psql: (db) => ({
+    open: `pg start && psql -d ${db}`,
+    quit: "\\q",
+    prompt: `<span class="where psql">${esc(db)}=#</span>`,
+    en: "steps run inside psql. The first one starts the PostgreSQL server if it is not running (the first start makes <code>~/pgdata</code> from the lab's ready-made copy and takes a few seconds).",
+    ko: "단계는 psql 안에서 실행됩니다. 서버가 꺼져 있으면 첫 단계에서 시작합니다(처음 시작할 때는 실습용 준비본에서 <code>~/pgdata</code>를 만들어 몇 초 걸립니다).",
+  }),
+};
 
 function examplePanel(lab, ex, first) {
   const dir = ex.dir || "";
-  const db = ex.db && ex.db !== lab.db ? ` data-db="${esc(ex.db)}"` : "";
-  const hasSql = ex.steps.some((s) => s.sql !== undefined);
+  const db = ex.db || lab.db || "";
+  const extraDb = ex.db && ex.db !== lab.db ? ` data-db="${esc(ex.db)}"` : "";
   const zip = ZIPS[lab.id];
   const steps = ex.steps.map((s, k) => ({ ...s, note: s.note ? txt((ex.en.steps || [])[k], s.note) : undefined }));
-  const openCmd = esc(`sqlite3 ${ex.db || lab.db}`);
-  const panel = `      <section class="ex-panel" data-ex="${esc(ex.name)}" data-dir="${esc(dir)}"${db}${first ? "" : " hidden"}>
+  const callouts = ["sql", "psql"]
+    .filter((kind) => ex.steps.some((s) => s[kind] !== undefined))
+    .map((kind) => {
+      const c = CLIENTS[kind](db);
+      return callout({
+        en: `${c.prompt} ${c.en} At the shell prompt ($), ▶ first types <code>${esc(c.open)}</code>; a <span class="where shell">$</span> step inside it first types <code>${esc(c.quit)}</code>.`,
+        ko: `${c.prompt} ${c.ko} 셸($)에 있으면 ▶가 먼저 <code>${esc(c.open)}</code>를 입력하고, <span class="where shell">$</span> 단계는 반대로 <code>${esc(c.quit)}</code>를 먼저 입력합니다.`,
+      });
+    })
+    .join("");
+  const panel = `      <section class="ex-panel" data-ex="${esc(ex.name)}" data-dir="${esc(dir)}"${extraDb}${first ? "" : " hidden"}>
         <h2>${bothText(ex.en.title, ex.title)} <span class="muted">~${dir ? "/" + esc(dir) : ""}</span></h2>
         <p>${bothText(ex.en.summary, ex.summary)}</p>
 ${ex.name === "vscode" ? `        <p class="download-zip"><a class="btn primary" href="../downloads/${zip}" download>${bothText(`Download ${zip}`, `${zip} 받기`)}</a> <span class="muted">${bothText("the example folder, to open in VS Code", "예제 폴더 (VS Code로 열기)")}</span></p>\n` : ""}        <h3>${bothText("Steps", "실행 순서")}</h3>
-        ${stepsHtml(steps)}
-${hasSql ? callout({
-  en: `<span class="where sql">sqlite&gt;</span> steps run inside the sqlite3 shell. At the shell prompt ($), ▶ first types <code>${openCmd}</code>; a <span class="where shell">$</span> step inside sqlite3 first types <code>.quit</code>.`,
-  ko: `<span class="where sql">sqlite&gt;</span> 단계는 sqlite3 셸 안에서 실행됩니다. 셸($)에 있으면 ▶가 먼저 <code>${openCmd}</code>를 입력하고, <span class="where shell">$</span> 단계는 반대로 <code>.quit</code>를 먼저 입력합니다.`,
-}) : ""}${ex.manual || ex.steps.some((s) => s.manual) ? callout({
+        ${stepsHtml(steps, db)}
+        ${callouts}${ex.manual || ex.steps.some((s) => s.manual) ? callout({
   en: "Some steps need your own typing, or happen outside the page. Click the terminal and type (stop: <kbd>Ctrl</kbd>+<kbd>C</kbd>).",
   ko: "직접 입력하거나 페이지 밖에서 해야 하는 단계가 있습니다. 터미널을 클릭한 뒤 입력하세요 (중단: <kbd>Ctrl</kbd>+<kbd>C</kbd>).",
 }) : ""}${ex.slow ? callout({
@@ -322,7 +352,8 @@ function labPage(lab) {
     names.add(ex.name);
     if (ex.dir && ex.dir !== "vscode" && !exists(`rootfs/${lab.image}/home/student/${ex.dir}`)) throw new Error(`${lab.id}/${ex.name}: no ~/${ex.dir} in the image`);
     for (const s of ex.steps) {
-      if ((s.cmd === undefined) === (s.sql === undefined)) throw new Error(`${lab.id}/${ex.name}: a step needs "cmd" or "sql"`);
+      const kinds = ["cmd", "sql", "psql"].filter((k) => s[k] !== undefined);
+      if (kinds.length !== 1) throw new Error(`${lab.id}/${ex.name}: a step needs one of "cmd", "sql", "psql" (${kinds.join(", ") || "none"})`);
     }
   }
   const built = lab.examples.map((ex, i) => examplePanel(lab, ex, i === 0));
@@ -369,9 +400,11 @@ for (const lab of labs) write(`${lab.id}/index.html`, labPage(lab));
 
 // ---------------------------------------------------------------- hub
 
+const TAGS = { sqlite: "SQL", postgresql: "PG", flask: "Py" };
+
 const card = (lab, blurb, meta) => `      <article class="chapter-card">
         <a class="chapter-card-head" href="${lab.id}/index.html">
-          <span class="ch-num">${lab.image === "sqlite" ? "SQL" : "Py"}</span>
+          <span class="ch-num">${TAGS[lab.image]}</span>
           <span class="ch-name">${bothText(lab.en.title, lab.title)}<small>${bothText(lab.en.eyebrow, lab.eyebrow)}</small></span>
           <span class="ch-go" aria-hidden="true">→</span>
         </a>
@@ -382,7 +415,7 @@ ${lab.examples.map((ex) => `          <li><a href="${lab.id}/index.html#ex=${esc
         <p class="ch-short">${both(meta)}</p>
       </article>`;
 
-const [sqliteLab, flaskLab] = labs;
+const [sqliteLab, postgresqlLab, flaskLab] = labs;
 const vscodeNotes = {
   en: `
     <h2 class="notes-title">Can VS Code connect?</h2>
@@ -395,7 +428,7 @@ const vscodeNotes = {
     </ol>
     <h3>Connect local folder</h3>
     <ol>
-      <li>Download an example folder, unzip it and open it in VS Code: <a href="downloads/madang_web.zip">madang_web.zip</a> (Flask) · <a href="downloads/madang_sqlite.zip">madang_sqlite.zip</a> (SQLite)</li>
+      <li>Download an example folder, unzip it and open it in VS Code: <a href="downloads/madang_web.zip">madang_web.zip</a> (Flask) · <a href="downloads/madang_postgresql.zip">madang_postgresql.zip</a> (PostgreSQL) · <a href="downloads/madang_sqlite.zip">madang_sqlite.zip</a> (SQLite)</li>
       <li>On a lab page, press <strong>[Connect local folder]</strong> above the terminal and choose that folder.</li>
       <li>The page reads the folder and copies it to <code>~/vscode</code> in the virtual machine, then checks every second and copies changed files again.</li>
       <li>Flask: <code>cd ~/vscode &amp;&amp; flask --app app init-db &amp;&amp; web start</code>. From then on, every save in VS Code restarts the app and redraws the preview panel.</li>
@@ -413,7 +446,7 @@ const vscodeNotes = {
     </ol>
     <h3>로컬 폴더 연결</h3>
     <ol>
-      <li>예제 폴더를 받아 풀고 VS Code로 엽니다: <a href="downloads/madang_web.zip">madang_web.zip</a> (Flask) · <a href="downloads/madang_sqlite.zip">madang_sqlite.zip</a> (SQLite)</li>
+      <li>예제 폴더를 받아 풀고 VS Code로 엽니다: <a href="downloads/madang_web.zip">madang_web.zip</a> (Flask) · <a href="downloads/madang_postgresql.zip">madang_postgresql.zip</a> (PostgreSQL) · <a href="downloads/madang_sqlite.zip">madang_sqlite.zip</a> (SQLite)</li>
       <li>실습 페이지의 터미널 위에 있는 <strong>[로컬 폴더 연결]</strong>을 누르고 그 폴더를 고릅니다.</li>
       <li>페이지가 폴더를 읽어 가상 머신의 <code>~/vscode</code>로 복사하고, 1초마다 확인해 바뀐 파일을 다시 복사합니다.</li>
       <li>Flask: <code>cd ~/vscode &amp;&amp; flask --app app init-db &amp;&amp; web start</code>. 이후 VS Code에서 저장하면 앱이 저절로 다시 시작하고 미리보기 창이 새로 그려집니다.</li>
@@ -431,13 +464,14 @@ write(
     body: `  <header class="hero">
     <div class="hero-text">
       <p class="eyebrow">${bothText("Database lab · the madang bookstore database", "데이터베이스 실습 · 마당서점 DB")}</p>
-      <h1>${bothText("SQLite and Flask, right in your browser", "브라우저에서 바로 쓰는 SQLite와 Flask")}</h1>
+      <h1>${bothText("SQLite, PostgreSQL and Flask, right in your browser", "브라우저에서 바로 쓰는 SQLite·PostgreSQL·Flask")}</h1>
       <p class="lead">${bothText(
-        "Nothing to install. A small x86 Linux boots inside your browser: query the madang bookstore database with the sqlite3 shell, or build and run a Flask web app on it. Pick an example and press ▶ to type its commands into the terminal.",
-        "설치할 것이 없습니다. 페이지를 열면 브라우저 안에서 작은 x86 Linux가 부팅되고, sqlite3 셸로 마당서점 DB에 질의하거나 Flask로 그 DB를 쓰는 웹 앱을 만들어 실행합니다. 예제를 고르고 ▶를 누르면 명령이 터미널에 입력됩니다."
+        "Nothing to install. A small x86 Linux boots inside your browser: query the madang bookstore database with the sqlite3 shell or on a PostgreSQL server (psql, PostGIS), or build and run a Flask web app on it. Pick an example and press ▶ to type its commands into the terminal.",
+        "설치할 것이 없습니다. 페이지를 열면 브라우저 안에서 작은 x86 Linux가 부팅되고, sqlite3 셸이나 PostgreSQL 서버(psql, PostGIS)로 마당서점 DB에 질의하거나 Flask로 그 DB를 쓰는 웹 앱을 만들어 실행합니다. 예제를 고르고 ▶를 누르면 명령이 터미널에 입력됩니다."
       )}</p>
       <div class="hero-actions">
         <a class="btn primary" href="sqlite/index.html">${bothText("SQLite CLI lab", "SQLite CLI 실습")}</a>
+        <a class="btn" href="postgresql/index.html">${bothText("PostgreSQL lab", "PostgreSQL 실습")}</a>
         <a class="btn" href="flask/index.html">${bothText("Flask web lab", "Flask 웹 실습")}</a>
       </div>
     </div>
@@ -463,22 +497,26 @@ ${card(sqliteLab, {
   en: "Open the madang bookstore database with the sqlite3 command-line shell: dot commands (.tables, .schema, .mode, .import, .dump, .backup), SELECT, aggregates, joins and subqueries, changing data and transactions, constraints, indexes, views and triggers, step by step.",
   ko: "sqlite3 명령줄 셸로 마당서점 DB를 엽니다. dot 명령(.tables, .schema, .mode, .import, .dump, .backup), SELECT·집계·조인·부속질의, 데이터 변경과 트랜잭션, 제약 조건·인덱스·뷰·트리거를 단계별로 실행합니다.",
 }, { en: "BusyBox + sqlite 3.53 · 128 MB · about 9 MB download", ko: "BusyBox + sqlite 3.53 · 128 MB · 약 9 MB 내려받기" })}
+${card(postgresqlLab, {
+  en: "The same bookstore database on a real PostgreSQL server, right in the browser: start the server (pg start) and use psql and its meta-commands (\\dt, \\d, \\x, \\timing, \\copy); the SQL of the SQLite lab and what PostgreSQL adds to it (IDENTITY columns, RETURNING, ON CONFLICT, window functions, EXPLAIN); users and privileges; backup with pg_dump. With PostGIS, the first GIS steps in SQL too: geometry columns, distances, spatial indexes and GeoJSON.",
+  ko: "같은 마당서점 DB를 브라우저 안의 진짜 PostgreSQL 서버로 다룹니다. 서버를 시작하고(pg start) psql과 메타 명령(\\dt, \\d, \\x, \\timing, \\copy)을 쓰고, SQLite 실습의 SQL에 PostgreSQL이 더하는 것(IDENTITY 열, RETURNING, ON CONFLICT, 윈도우 함수, EXPLAIN)과 사용자·권한, pg_dump 백업을 실행합니다. PostGIS로 SQL 안에서 GIS도 시작합니다: geometry 열, 거리, 공간 인덱스, GeoJSON.",
+}, { en: "PostgreSQL 18 + PostGIS 3.6 · 256 MB · about 28 MB download", ko: "PostgreSQL 18 + PostGIS 3.6 · 256 MB · 약 28 MB 내려받기" })}
 ${card(flaskLab, {
-  en: "Python Lab's Flask virtual machine plus the sqlite3 shell. From the smallest app to a web app on the bookstore database (list, search, new orders, statistics, a JSON API) and an app of your own: start the server and see it in the app preview panel.",
-  ko: "Python Lab의 Flask 가상 머신에 sqlite3 셸을 더했습니다. 가장 작은 앱부터 마당서점 DB를 쓰는 웹 앱(목록·검색·주문 추가·통계·JSON API), 직접 만드는 앱까지 서버를 띄우고 앱 미리보기 창에서 확인합니다.",
-}, { en: "Python 3.14 + Flask · 256 MB · about 25 MB download", ko: "Python 3.14 + Flask · 256 MB · 약 25 MB 내려받기" })}
+  en: "Python Lab's Flask virtual machine plus the sqlite3 shell. From the smallest app to a web app on the bookstore database (list, search, new orders, statistics, a JSON API), GIS pages on PostgreSQL + PostGIS (a map with Leaflet, the nearest branch, subway stations around it) and an app of your own: start the server and see it in the app preview panel.",
+  ko: "Python Lab의 Flask 가상 머신에 sqlite3 셸을 더했습니다. 가장 작은 앱부터 마당서점 DB를 쓰는 웹 앱(목록·검색·주문 추가·통계·JSON API), PostgreSQL + PostGIS를 쓰는 GIS 페이지(Leaflet 지도, 가까운 지점, 주변 지하철역), 직접 만드는 앱까지 서버를 띄우고 앱 미리보기 창에서 확인합니다.",
+}, { en: "Python 3.14 + Flask · 384 MB · about 25 MB download (+ 20 MB for the GIS examples)", ko: "Python 3.14 + Flask · 384 MB · 약 25 MB 내려받기 (GIS 예제는 + 20 MB)" })}
     </div>
   </main>
 
   <section class="howto" aria-label="How to use / 사용법">
     <ol>
       <li><span class="n">1</span><div><strong>${bothText("Pick a lab", "실습 고르기")}</strong><p>${bothText(
-        "SQLite CLI is about SQL and the sqlite3 shell; Flask web is web programming on the same database.",
-        "SQLite CLI는 SQL과 sqlite3 셸 명령, Flask 웹은 그 DB를 쓰는 웹 프로그래밍입니다."
+        "SQLite CLI and PostgreSQL are about SQL, with the sqlite3 shell and with psql on a server; Flask web is web programming on the same database.",
+        "SQLite CLI와 PostgreSQL 실습은 SQL입니다(sqlite3 셸로, 서버를 둔 psql로). Flask 웹은 그 DB를 쓰는 웹 프로그래밍입니다."
       )}</p></div></li>
       <li><span class="n">2</span><div><strong>${bothText("Press ▶", "▶ 누르기")}</strong><p>${both({
-        en: 'Each step\'s command is typed into the terminal. <span class="where sql">sqlite&gt;</span> steps run inside the sqlite3 shell, <span class="where shell">$</span> steps at the shell.',
-        ko: '단계마다 명령이 터미널에 입력됩니다. <span class="where sql">sqlite&gt;</span> 단계는 sqlite3 셸 안에서, <span class="where shell">$</span> 단계는 셸에서 실행됩니다.',
+        en: 'Each step\'s command is typed into the terminal. <span class="where sql">sqlite&gt;</span> steps run inside the sqlite3 shell, <span class="where psql">madang=#</span> steps inside psql, <span class="where shell">$</span> steps at the shell.',
+        ko: '단계마다 명령이 터미널에 입력됩니다. <span class="where sql">sqlite&gt;</span> 단계는 sqlite3 셸 안에서, <span class="where psql">madang=#</span> 단계는 psql 안에서, <span class="where shell">$</span> 단계는 셸에서 실행됩니다.',
       })}</p></div></li>
       <li><span class="n">3</span><div><strong>${bothText("Change things", "고쳐 보기")}</strong><p>${both({
         en: "Edit with <code>nano</code>, or in VS Code on your computer with [Connect local folder]. The source listing follows your edits.",
